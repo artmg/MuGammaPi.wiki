@@ -32,7 +32,11 @@ From one terminal on your Linux client, connect SSH
 
 	ssh pi@192.168.x.x -L 5901:localhost:5901
 
-From another terminal on your Linux client, run the VNC viewer 
+Once SSH is connects the remote session, run the command... 
+
+	vncserver
+
+Then, from another terminal on your Linux client, run the VNC viewer 
 
 	xtightvncviewer localhost:1
 
