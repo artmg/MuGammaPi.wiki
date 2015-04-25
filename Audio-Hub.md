@@ -13,6 +13,63 @@
 For squeezebox also see Logitech Squeezebox Touch hardware
 
 
+watch
+-----
+
+XBMC <https://www.youtube.com/watch?v=1TjN_j5TcLk>
+
+links
+-----
+
+<http://www.techsupportalert.com/content/best-free-mobile-media-player.htm>
+<http://lifehacker.com/tag/media-center>
+
+Troubleshooting
+---------------
+
+are there any HDMI diagnostics e.g. display EDID, such as linux apps
+read-edid (in repos) and xFree86?
+
+XBMC
+----
+
+### Guides
+
+<http://wiki.xbmc.org/?title=XBMC_Quick_Start_Guide#Adding_music_to_the_library>
+<http://download.xtreamer.net/Drivers/Ultra/PDF/XBMC-User-Guide-Rev1.pdf>
+<http://tbueter.com/?page_id=324>
+<http://lifehacker.com/5900626/create-a-kickass-seamless-play-everything-media-center-the-complete-guide>
+
+### XMBC config
+
+<http://wiki.xbmc.org/index.php?title=Media_sources>
+
+### XMBC addons
+
+Hulu - free TV content
+
+<http://www.makeuseof.com/tag/5-amazing-addons-xbmc-media-center/>
+
+NaxiX - loads and loads of sources
+<http://www.makeuseof.com/tag/navix-ultimate-internet-media-source-xbmc-boxee/>
+
+What is Bluecop repo?
+
+Paid but recommended Apps
+-------------------------
+
+Mizuu
+
+Plex
+
+Network Sync
+------------
+
+WinAMP syncs with Windows boxes - what about SMB?
+
+
+
+
 ### Appliance alternative
 
 Before settling on Raspberry Pi as a hardware platform, we considered using a dedicated audio appliance.
