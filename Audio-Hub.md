@@ -1,7 +1,8 @@
 ## Requirement
 
-* Software to play audio files and online streams with remote control from android app.
-* Raspberry Pi hardware
+* Software to play audio files and online streams
+* headless Raspberry Pi hardware (no screen or keyboard)
+* remote control from android app
 
 
 ### other candidate software
