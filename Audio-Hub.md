@@ -4,12 +4,29 @@
 * headless Raspberry Pi hardware (no screen or keyboard)
 * remote control from android app
 
+## Software
+
+### Music Player Daemon (MPD)
+
+Linux Music Player Daemon (MPD) is a client-server architecture where MPD is controlled by Music Player Clients (MPC). It is available for the Pi with dedicated distros, such as mpdpup
+
+For an exhaustive list of MPC clients see http://mpd.wikia.com/wiki/Clients
+
+Simple way to use MPD with android client: http://www.instructables.com/id/Linux-music-server-controlled-by-an-Android-device/
+
+## Research notes
+
+### headless pi music articles
+
+* some software and a couple of hardware suggestions: https://www.raspberrypi.org/forums/viewtopic.php?f=35&t=83616
+* more about hardware and sound subsystems than player software: https://www.raspberrypi.org/forums/viewtopic.php?f=35&t=27304 
+* some common players and explanations around: https://www.raspberrypi.org/forums/viewtopic.php?f=35&t=88088
+* Older but detailed on MPD and also UpnP: http://lesbonscomptes.com/pages/raspmpd.html
 
 ### other candidate software
 #### Server s/w:
+
 * Squeezebox - e.g. http://www.computerweekly.com/blogs/it-fud-blog/2011/06/weekend-project-linux-squeezeb.html
-* linux MPD (music player daemon) also has dedicated distros like mpdpup
-* MPC ?
 
 #### Remote S/w:
 * XBMC Remote
@@ -17,6 +34,9 @@
 
 For squeezebox also see Logitech Squeezebox Touch hardware
 
+### Popular media centers
+
+#### XBMC
 
 watch
 -----
