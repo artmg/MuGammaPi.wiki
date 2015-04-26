@@ -30,10 +30,15 @@ Simple way to use MPD with android client: http://www.instructables.com/id/Linux
     
     sudo /etc/init.d/mpd restart
 
+    # other packages required?
+
     # alternative using archlinux (quicker boot if you don't need HDMI)
     # http://hempeldesigngroup.com/embedded/stories/raspberry-pi-setup-as-mpd-sever/
     
     # troubleshooting - http://mpd.wikia.com/wiki/Music_Player_Daemon_HOWTO_Troubleshoot
+    # ArchLinux page on setup - https://wiki.archlinux.org/index.php/Music_Player_Daemon
+    # ArchLinux page on troubleshooting https://wiki.archlinux.org/index.php/Music_Player_Daemon/Troubleshooting
+    # or consider whether mopidy might be simpler https://docs.mopidy.com/en/latest/installation/raspberrypi/
 
 ## Research notes
 
