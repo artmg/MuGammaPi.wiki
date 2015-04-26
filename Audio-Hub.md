@@ -47,6 +47,8 @@ Simple way to use MPD with android client: http://www.instructables.com/id/Linux
 
     # other packages required?
 
+    # does this sort perms issues? - http://www.reddit.com/r/raspberry_pi/comments/1w8ia0/raspberry_pi_mpd_server/
+
     # alternative using archlinux (quicker boot if you don't need HDMI)
     # http://hempeldesigngroup.com/embedded/stories/raspberry-pi-setup-as-mpd-sever/
     
