@@ -57,6 +57,22 @@ Simple way to use MPD with android client: http://www.instructables.com/id/Linux
     # ArchLinux page on troubleshooting https://wiki.archlinux.org/index.php/Music_Player_Daemon/Troubleshooting
     # or consider whether mopidy might be simpler https://docs.mopidy.com/en/latest/installation/raspberrypi/
 
+## Volumio
+
+This is a dedicated distro, copied onto SD using dd, at which point it is ready to go
+
+https://volumio.org/
+
+download the installer, unzip it and dd it on
+
+This creates a small 79MB FAT boot partition and a main EXT3 parition (currently 1.7G). 
+If you want to add songs directly onto the SD card media, create an extra FAT (/32) partition on the end.
+
+#### console access
+
+By default, ssh as user=root and password=volumio
+
+
 ## Research notes
 
 ### headless pi music articles
