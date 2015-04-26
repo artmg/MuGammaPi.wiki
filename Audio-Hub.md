@@ -6,6 +6,21 @@
 
 ## Software
 
+### Dedicated Distros
+
+These are aimed at RPi hardware and use MPD as (part of) their music system:
+* volumio (previous Raspyfi) - https://volumio.org/
+* Archphile - http://archphile.org/
+
+others may include:
+* PiMusicBox - http://pimusicbox.com/
+* Voyage
+
+'personal' projects include:
+* http://www.woutervanwijk.nl/pimusicbox/
+
+
+
 ### Music Player Daemon (MPD)
 
 Linux Music Player Daemon (MPD) is a client-server architecture where MPD is controlled by Music Player Clients (MPC). It is available for the Pi with dedicated distros, such as mpdpup
