@@ -18,9 +18,22 @@ Simple way to use MPD with android client: http://www.instructables.com/id/Linux
 
 ### setup
 
+    # mkdir /media/Music
+    # chmod -R 777 /media/Music
+    # credit - http://www.raspyfi.com/ho-to-install-mpd-on-an-existing-debian-installation-on-raspberry-pi/
 
     # credit - http://www.instructables.com/id/Linux-music-server-controlled-by-an-Android-device/
     sudo apt-get update && sudo apt-get install -y mpd
+    
+    sudo nano /etc/mpd.conf
+    # ? bind_to_address "any"
+    
+    sudo /etc/init.d/mpd restart
+
+    # alternative using archlinux (quicker boot if you don't need HDMI)
+    # http://hempeldesigngroup.com/embedded/stories/raspberry-pi-setup-as-mpd-sever/
+    
+    # troubleshooting - http://mpd.wikia.com/wiki/Music_Player_Daemon_HOWTO_Troubleshoot
 
 ## Research notes
 
