@@ -12,7 +12,7 @@ Linux Music Player Daemon (MPD) is a client-server architecture where MPD is con
 
 see http://www.musicpd.org/ the MPD wiki
 
-For an exhaustive list of MPC clients see http://mpd.wikia.com/wiki/Clients
+For an exhaustive list of MPC clients see http://mpd.wikia.com/wiki/Clients but to get started on Android consider MPDroid and Lubuntu perhaps QMpdClient
 
 Simple way to use MPD with android client: http://www.instructables.com/id/Linux-music-server-controlled-by-an-Android-device/
 
