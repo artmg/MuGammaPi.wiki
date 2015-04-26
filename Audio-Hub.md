@@ -66,7 +66,14 @@ https://volumio.org/
 download the installer, unzip it and dd it on
 
 This creates a small 79MB FAT boot partition and a main EXT3 parition (currently 1.7G). 
-If you want to add songs directly onto the SD card media, create an extra FAT (/32) partition on the end.
+
+If you want to add songs directly onto the SD card media, expand the partition as per FAQ entry: https://volumio.org/forum/faq-and-the-answers-for-t1545.html 
+
+The alternative, to create an extra FAT32 partition on the end, would still leave you having to add an extra mount option for the partition and then create the symlink (see in FAQ https://volumio.org/forum/faq-and-the-answers-for-t1545.html ) and you still risk loosing the partition when re-flashing newer version.
+
+Once you have done this you may copy files into /var/lib/mpd/music - if you are doing this remotely, then use the WEBRADIO share as this one is non symlinked to a mount point, but is just a folder containing .pls files
+
+
 
 #### console access
 
