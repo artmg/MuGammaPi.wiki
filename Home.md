@@ -8,6 +8,6 @@ Welcome to the MuGammaPi solutions and documentation wiki!
 * [Coding sites](https://github.com/artmg/MuGammaPi/wiki/Coding-sites)
 
 
-Technicalities
+## Technicalities
 * [Disks](https://github.com/artmg/MuGammaPi/wiki/Disks)
 * [Power](https://github.com/artmg/MuGammaPi/wiki/Power)
