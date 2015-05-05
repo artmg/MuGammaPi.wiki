@@ -24,7 +24,7 @@ Prepare the Raspberry Pi
 Prepare your linux client
 
 	# credit - http://www.penguintutor.com/linux/tightvnc
-	sudo apt-get install xtightvncviewer
+	sudo apt-get install -y xtightvncviewer libnss-mdns 
 
 ## each time you want to connect
 
@@ -41,3 +41,42 @@ Then, from another terminal on your Linux client, run the VNC viewer
 	xtightvncviewer localhost:1
 
 For ideas on Windows clients, using PUTTY, see http://raspisimon.no-ip.org/tunnelvnc.php
+
+## simple instructions to connect
+
+`# set up as per https://github.com/artmg/MuGammaPi/wiki/Remote-Desktop`
+`# if you prefer to pass the ssh password on the commandline install sshpass `
+
+`# start up a terminal session and paste in these commands...`
+
+`ssh pi@raspberrypi.local -L 5901:localhost:5901`
+`# type in your password`
+
+`# now you have your ssh connection`
+`vncserver -geometry 800x480 `
+
+`# this was a bit too big to fit`
+`# vncserver -geometry 1024x600 `
+
+
+`# start a separate terminal window`
+`# and run...`
+
+`echo raspbe|xtightvncviewer -autopass localhost:1`
+
+`# when you have finished, close the vnc viewer program`
+`# then close that separate (local) terminal window`
+`exit`
+
+
+`# go back to your ssh terminal window`
+
+`# stop the remote desktop server`
+`vncserver -kill :1`
+
+`# come out of the ssh session`
+`exit`
+
+`# and finally close that original terminal session`
+`exit`
+
