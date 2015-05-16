@@ -21,10 +21,25 @@ A Media Centre (for those who prefer the European spelling)...
  * Remotes - http://kodi.wiki/view/Smartphone/tablet_remotes
 
 The Distros
-* OSMC 
-* Rasbmc
-* OpenElec
+* OpenElec - http://kodi.wiki/view/OpenELEC
+ * aimed at wide variety of hardware
+ * bare Kodi
+ * extend using plugins (not packages)
+ * more mature and popular
+* OSMC (was Raspbmc) - http://kodi.wiki/view/OSMC
+ * Pi specific
+ * debian with no desktop but with Kodi
+ * simple and automatic
+ * easy upgrades and access to software repos
+* XBian
+ * based on debian
+ * has various options pre-installed and allows extensive customisation
+ * includes SuperRepo
+ * volume is btrfs so allows snapshots
+ * fits on 2GB
+* GeeXboX
 
+#### Plex
 
 * RasPlex - Plex front end for Plex server (it forked way back from XBMC and split front and back ends)
   * front end is light, leaving the backend to do the grunt work
@@ -32,7 +47,11 @@ The Distros
   * remote via LIRC or using Plex App on Android/iOS
   * see http://www.makeuseof.com/tag/easiest-raspberry-pi-media-centre-rasplex/
 
-* RaspyFi (more audio-oriented?)
+#### other
+
+* Volumio (was RaspyFi) is more audio-oriented? - see Audi Hub for more
+* PiMusicBox is also audio, more focused on social and streaming music
+  
 
 
 
