@@ -35,6 +35,8 @@ According to gamepedia http://minecraft.gamepedia.com/.minecraft the worlds are 
  ~/.minecraft/saves/WorldName
 
 
+Is there a world.ini file with a Generator section than controls
+
 
 ### worlds on network shares
 
@@ -45,5 +47,8 @@ According to gamepedia http://minecraft.gamepedia.com/.minecraft the worlds are 
 
 According to the Pi Minecraft ReadMe ... "Networked game - If multiple people connect Raspberry Pis to a local network they can join the same Minecraft world and play together. Players can see each other in the Minecraft world."
 
-how to install Minecraft PE server http://richard.mackney.com/minecraft-pe-server-on-raspberry-pi-2/
+* how to install Minecraft PE server - http://richard.mackney.com/minecraft-pe-server-on-raspberry-pi-2/
+* Using Mojang server download - http://www.stuffaboutcode.com/2015/02/raspberry-pi-2-minecraft-server.html
+
+
 
