@@ -1,6 +1,14 @@
 
 ## Minecraft Pi edition
 
+### About
+
+* The Raspberry Pi **ReadMe** 'official documentation' for Minecraft - https://www.raspberrypi.org/documentation/usage/minecraft/README.md 
+* Gamepedia's independent page on Pi Edition - http://minecraft.gamepedia.com/Pi_Edition
+* Gamepedia's introduction to different Editions - http://minecraft.gamepedia.com/Minecraft#Platforms
+
+### installing
+
 If you use a recent NOOBS distro, Minecraft Pi edition is installed. If you have another distro, you can install it...
 
  sudo apt-get update
@@ -9,6 +17,12 @@ If you use a recent NOOBS distro, Minecraft Pi edition is installed. If you have
 
 ### modes
 
+The main purpose of Pi Edition is the ability to make calls to Minecraft from Python code, as a way to learn programming. The ReadMe has snippets to introduce some of the things you can do.
+
+Introductory course for Minecraft Pi - https://www.raspberrypi.org/learning/getting-started-with-minecraft-pi/
+
+Fuller documentation for the Minecraft Python API - http://www.stuffaboutcode.com/p/minecraft-api-reference.html
+
 The world is in Creative Mode by default, but according to https://www.raspberrypi.org/updates-to-minecraft-documentation/#comment-1026720 there are scripts to set or emulate Survival Mode at http://www.ledgerlabs.us/raspberrypi/files/minecraft/patches/mcpipatched_survival_binary.zip
  
 
@@ -16,7 +30,20 @@ The world is in Creative Mode by default, but according to https://www.raspberry
 
 How to transfer worlds in and out of the Pi
 
+According to gamepedia http://minecraft.gamepedia.com/.minecraft the worlds are stored in
+
+ ~/.minecraft/saves/WorldName
+
+
+
+### worlds on network shares
+
+* Can we make Minecraft look at a network share for its worlds? 
+* Will it be too slow?
+
 ## Server
+
+According to the Pi Minecraft ReadMe ... "Networked game - If multiple people connect Raspberry Pis to a local network they can join the same Minecraft world and play together. Players can see each other in the Minecraft world."
 
 how to install Minecraft PE server http://richard.mackney.com/minecraft-pe-server-on-raspberry-pi-2/
 
