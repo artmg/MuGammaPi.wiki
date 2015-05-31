@@ -37,6 +37,13 @@ According to gamepedia http://minecraft.gamepedia.com/.minecraft the worlds are 
 
 Is there a world.ini file with a Generator section than controls
 
+### renaming
+
+Credit - https://mcpionline.wordpress.com/2013/02/19/installing-and-renaming-worlds/
+
+You can use File Manager or Terminal to rename the worlds in their saved folder, simply by changing the folder name (Rename in File Manager or **mv** in Terminal).
+
+ ~/.minecraft/games/com.mojang/minecraftWorlds/
 
 ### worlds on network shares
 
