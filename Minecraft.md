@@ -52,10 +52,31 @@ You can use File Manager or Terminal to rename the worlds in their saved folder,
 
 ## Server
 
+### general server setup  
+
+The official download site for Minecraft Server is the same as the client - http://minecraft.net/download.jsp
+
+Normally running a Minecraft server requires a host running Java 6 JRE (or newer). Java JDK is a subset of JRE so will also work. OpenJDK 6 on Linux _might_ work but some issues have been reported (credit - http://minecraft.gamepedia.com/Server/Requirements )
+
+* Linux command line server install - http://www.minecraftforum.net/viewtopic.php?t=628
+* Linux explained server install - http://minecraft.gamepedia.com/Setting_up_a_server#Linux_instructions
+
+### pi auto server
+
 According to the Pi Minecraft ReadMe ... "Networked game - If multiple people connect Raspberry Pis to a local network they can join the same Minecraft world and play together. Players can see each other in the Minecraft world."
+
+_(have not yet validated this)_
+
+### pi server setup
+
+The ArchLinux ARMv7 instructions at http://minecraft.gamepedia.com/Setting_up_a_server#Arch_Linux_ARMv7 claim to be tested on a Pi2.
 
 * how to install Minecraft PE server - http://richard.mackney.com/minecraft-pe-server-on-raspberry-pi-2/
 * Using Mojang server download - http://www.stuffaboutcode.com/2015/02/raspberry-pi-2-minecraft-server.html
+
+According to http://minecraft.gamepedia.com/Custom_server_list#Survival there are two custom servers that support Pocket Edition (PE) on which Minecraft Pi is based:
+* Dragonet
+* PocketMine-MP
 
 
 
