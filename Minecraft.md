@@ -15,13 +15,20 @@ If you use a recent NOOBS distro, Minecraft Pi edition is installed. If you have
  sudo apt-get install minecraft-pi
  # credit https://www.raspberrypi.org/updates-to-minecraft-documentation/
 
-### modes
+#### on other platforms
+
+The Pi (and pocket) editions are coded and compiled to execute on ARM hardware (socket on chip devices such as smartphones). If you want to code with Minecraft on other platforms like regular PCs, you need to use plugins such as RaspberryJuice - http://www.stuffaboutcode.com/2014/10/minecraft-raspberryjuice-and-canarymod.html
+
+
+### Using Pi Edition to code...
 
 The main purpose of Pi Edition is the ability to make calls to Minecraft from Python code, as a way to learn programming. The ReadMe has snippets to introduce some of the things you can do.
 
 Introductory course for Minecraft Pi - https://www.raspberrypi.org/learning/getting-started-with-minecraft-pi/
 
 Fuller documentation for the Minecraft Python API (including a full list of **Block IDs** and **Data Codes** for setBlock commands) - http://www.stuffaboutcode.com/p/minecraft-api-reference.html
+
+#### modes
 
 The world is in Creative Mode by default, but according to https://www.raspberrypi.org/updates-to-minecraft-documentation/#comment-1026720 there are scripts to set or emulate Survival Mode at http://www.ledgerlabs.us/raspberrypi/files/minecraft/patches/mcpipatched_survival_binary.zip
  
@@ -67,12 +74,13 @@ How to allow other people on your network to join you in your current world, ent
 
 credit - http://minecraft.gamepedia.com/Multiplayer#Local_area_network
 
-
 ### pi auto server
 
 According to the Pi Minecraft ReadMe ... "Networked game - If multiple people connect Raspberry Pis to a local network they can join the same Minecraft world and play together. Players can see each other in the Minecraft world."
 
 _(have not yet validated this)_
+
+However you may not be able to mix and match editions (PC, Pocket, Pi) , according to http://www.minecraftforum.net/forums/other-platforms/minecraft-pi-edition/2294625
 
 ### pi server setup
 
