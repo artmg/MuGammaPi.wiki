@@ -21,7 +21,7 @@ The main purpose of Pi Edition is the ability to make calls to Minecraft from Py
 
 Introductory course for Minecraft Pi - https://www.raspberrypi.org/learning/getting-started-with-minecraft-pi/
 
-Fuller documentation for the Minecraft Python API - http://www.stuffaboutcode.com/p/minecraft-api-reference.html
+Fuller documentation for the Minecraft Python API (including a full list of **Block IDs** and **Data Codes** for setBlock commands) - http://www.stuffaboutcode.com/p/minecraft-api-reference.html
 
 The world is in Creative Mode by default, but according to https://www.raspberrypi.org/updates-to-minecraft-documentation/#comment-1026720 there are scripts to set or emulate Survival Mode at http://www.ledgerlabs.us/raspberrypi/files/minecraft/patches/mcpipatched_survival_binary.zip
  
