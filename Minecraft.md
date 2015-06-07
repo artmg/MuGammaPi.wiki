@@ -61,6 +61,13 @@ Normally running a Minecraft server requires a host running Java 6 JRE (or newer
 * Linux command line server install - http://www.minecraftforum.net/viewtopic.php?t=628
 * Linux explained server install - http://minecraft.gamepedia.com/Setting_up_a_server#Linux_instructions
 
+### quick server
+
+How to allow other people on your network to join you in your current world, enter chat and send **/publish**
+
+credit - http://minecraft.gamepedia.com/Multiplayer#Local_area_network
+
+
 ### pi auto server
 
 According to the Pi Minecraft ReadMe ... "Networked game - If multiple people connect Raspberry Pis to a local network they can join the same Minecraft world and play together. Players can see each other in the Minecraft world."
