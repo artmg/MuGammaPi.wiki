@@ -22,7 +22,7 @@ https://www.youtube.com/watch?v=H3-TfdZVBCc
 
 We don't want to solder permanent circuits, we just want to put together experiments, so we use a breadboard
 
-Have a look at the video at: 
+Have a look at the video at: https://www.youtube.com/watch?v=oiqNaSPTI7w 
 
 
 https://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/robot/breadboard/
