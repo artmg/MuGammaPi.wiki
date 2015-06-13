@@ -35,7 +35,7 @@ https://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/robot/breadboard/
 
 # sensors
 
-The "Sintron Ultimate 37 in 1 Sensor Modules Kit" is sold as being for the Arduino, but as they are simply electronic components they can of course be used with the Pi.
+The "Sintron Ultimate 37 in 1 Sensor Modules Kit" is sold as being for the Arduino, but as they are simply electronic components they can of course be used with the Pi. http://www.sintron-hk.com/Ultimate-37-in-1-Sensor-Modules-Kit-for-Arduino-MCU-Education-User-P3112448.aspx or http://www.amazon.co.uk/Sintron-Raspberry-Education-Documents-Available/dp/B00DU2IQ10#productDetails
 
 The documents can be downloaded from https://www.dropbox.com/s/oitqcijo9za7j9w/37%20in%201%20sensor%20pdf%20files.zip
 
