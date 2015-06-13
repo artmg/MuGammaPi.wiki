@@ -33,3 +33,10 @@ Have a look at the video at: https://www.youtube.com/watch?v=oiqNaSPTI7w
 
 https://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/robot/breadboard/
 
+# sensors
+
+The "Sintron Ultimate 37 in 1 Sensor Modules Kit" is sold as being for the Arduino, but as they are simply electronic components they can of course be used with the Pi.
+
+The documents can be downloaded from https://www.dropbox.com/s/oitqcijo9za7j9w/37%20in%201%20sensor%20pdf%20files.zip
+
+
