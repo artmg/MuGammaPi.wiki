@@ -6,7 +6,13 @@
 
 # basics
 
+## electronic components
+
+Components are the individual little pieces used in electronic devices. Different kinds have different shapes or colours but they all have silver metal leads (sometimes called legs or pins) 
+
 ## electronic circuits
+
+A circuit is a combination of components put together to do a particular thing.
 
 Electricity flows when it has a way to go around. When simple electrical components are connected to each other 'all the way round in a circle' they form a simple 'circuit'. 
 
