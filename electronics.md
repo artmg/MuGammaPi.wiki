@@ -30,6 +30,8 @@ We don't want to solder permanent circuits, we just want to put together experim
 
 Have a look at the video at: https://www.youtube.com/watch?v=oiqNaSPTI7w 
 
+To make connections easily from the breadboard to the Pi we use the Vilros Cobbler breakout module https://www.vilros.com/raspberry-pi/rasp-pi-acc/raspberry-pi-cobbler.html
+
 
 https://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/robot/breadboard/
 
