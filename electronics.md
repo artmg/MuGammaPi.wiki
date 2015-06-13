@@ -41,4 +41,12 @@ The "Sintron Ultimate 37 in 1 Sensor Modules Kit" is sold as being for the Ardui
 
 The documents can be downloaded from https://www.dropbox.com/s/oitqcijo9za7j9w/37%20in%201%20sensor%20pdf%20files.zip
 
+# projects
+
+## to check out
+
+* http://www.bristolwatch.com/
+ ** lots of different projects for different platforms - need to work through and see which are simple enough
+* https://learn.adafruit.com/category/learn-raspberry-pi
+ ** this reseller has plenty of clear and informative how-to pages to learn about putting the components they sell to good use
 
