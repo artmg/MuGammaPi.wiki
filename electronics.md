@@ -32,8 +32,22 @@ Have a look at the video at: https://www.youtube.com/watch?v=oiqNaSPTI7w
 
 To make connections easily from the breadboard to the Pi we use the Vilros Cobbler breakout module https://www.vilros.com/raspberry-pi/rasp-pi-acc/raspberry-pi-cobbler.html
 
+see also https://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/robot/breadboard/
 
-https://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/robot/breadboard/
+## GPIO 
+
+GPIO stands for General Purpose Input Output, and is the parallel rows of pins on one long side of the Pi. 
+
+It gives the connections (sometimes called an Interface) that the Raspberry Pi uses to connect to external electronics, to read signals (input) or send them (output).
+
+For pictures and explanations see https://www.raspberrypi.org/documentation/usage/gpio/  
+
+A 'pinout' is a list of the pin numbers, saying what each of them does - see http://pi.gadgetoid.com/pinout
+
+
+## Light Emitting Diode (LED)
+
+These are  
 
 # sensors
 
@@ -45,10 +59,22 @@ The documents can be downloaded from https://www.dropbox.com/s/oitqcijo9za7j9w/3
 
 ## getting started
 
+### Python GPIO library
+
+make sure this library is installed, from the command
+
+ sudo apt-get update
+ sudo apt-get install python-rpi.gpio 
+
+### simple LED
+
 There is a simple to follow steps to light an LED at http://www.thirdeyevis.com/pi-page-2.php
 
-This does not use a breadboard, but is simple to understand
+This does not use a breadboard, but is simple to understand. If you still feel unsure, have a look at the pictures in the next project 
 
+### 
+
+On the other hand you might want to see something being done on a breadboard, so you could check out this 
 simple button and led, also bi-colour led http://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/turing-machine/two.html
 
 ### not used
