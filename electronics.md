@@ -1,8 +1,12 @@
 # components
 
+As well as the usual Raspberry Pi, this is the additional equipment we used for electronics experiments. Don't worry if you don't understand what any of these mean or do, we'll explain these as we go along.
+
 * Vilros RasberryPi Cobbler breakout
 * Vilros Breadboard
 * Sintron Ultimate 37 in 1 Sensor modules (for Arduino)
+
+The first two were part of a Vilros starter kit, which also included some common electronic components, like resistors, LEDs and button switches.
 
 # basics
 
@@ -42,29 +46,51 @@ It gives the connections (sometimes called an Interface) that the Raspberry Pi u
 
 For pictures and explanations see https://www.raspberrypi.org/documentation/usage/gpio/  
 
-A 'pinout' is a list of the pin numbers, saying what each of them does - see http://pi.gadgetoid.com/pinout
-
+The pins are numbered from 1, starting at the end where the ribbon cable has a red stripe, and alternating sides: 1 & 2 are at one end, then 3 & 4, 5 & 6, etc. A 'pinout' is a list of the pin numbers, saying what each of them does - see http://pi.gadgetoid.com/pinout
 
 ## Light Emitting Diode (LED)
 
-These are  
+These are often used as indicator lights in electronic circuits, as they are cheap and use very little power. They must be connected the right way round as the "Diode" part of the name means 'only lets electricity pass one way'.
 
-# sensors
+# Sensors
 
-The "Sintron Ultimate 37 in 1 Sensor Modules Kit" is sold as being for the Arduino, but as they are simply electronic components they can of course be used with the Pi. http://www.sintron-hk.com/Ultimate-37-in-1-Sensor-Modules-Kit-for-Arduino-MCU-Education-User-P3112448.aspx or http://www.amazon.co.uk/Sintron-Raspberry-Education-Documents-Available/dp/B00DU2IQ10#productDetails
+The "Sintron Ultimate 37 in 1 Sensor Modules Kit" is sold as being for the Arduino, another popular experimental computer board. However, they are simply electronic components, so they may of course be used with the Pi, or any other electronic experiments you would like to make. To find out more see http://www.sintron-hk.com/Ultimate-37-in-1-Sensor-Modules-Kit-for-Arduino-MCU-Education-User-P3112448.aspx or to look at the list of sensors try http://www.amazon.co.uk/Sintron-Raspberry-Education-Documents-Available/dp/B00DU2IQ10#productDetails and for documentation and code (albeit arduino C programmes rather than Pi Python) download from https://www.dropbox.com/s/oitqcijo9za7j9w/37%20in%201%20sensor%20pdf%20files.zip
 
-The documents can be downloaded from https://www.dropbox.com/s/oitqcijo9za7j9w/37%20in%201%20sensor%20pdf%20files.zip
+# preparing your Pi
 
-# projects
-
-## getting started
+## software installs
 
 ### Python GPIO library
 
 make sure this library is installed, from the command
 
  sudo apt-get update
- sudo apt-get install python-rpi.gpio 
+ sudo apt-get -y install python-rpi.gpio 
+ 
+ # if you use Python 3 then install...
+ sudo apt-get -y install python3-rpi.gpio
+ # credit http://raspberrypi.stackexchange.com/questions/8220/
+
+
+## configuration
+
+When you first install RPi.GPIO it uses something called _/dev/mem_, which is the name for a system memory device. Because this is an important part of your system, only the '_root_' user can normally access it, using **sudo**.
+
+So write your code, save it, then run it using
+
+ sudo python myprog.py
+
+NEED TO CHECK if using one of the install methods from the project page avoids needing root - see https://pythonhosted.org/RPIO/#installation
+
+alternatively see https://www.raspberrypi.org/forums/viewtopic.php?f=32&t=26934 
+
+You could use a gpio group which has the relevant rights - see https://www.raspberrypi.org/forums/viewtopic.php?f=32&t=7370
+
+pigpio uses a daemon (program which is always running) to avoid needing to http://abyz.co.uk/rpi/pigpio/python.html
+
+# projects
+
+## getting started
 
 ### simple LED
 
