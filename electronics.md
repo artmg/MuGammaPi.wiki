@@ -1,8 +1,8 @@
 # components
 
-* Vilros RasberryPi Cobbler
-* vilros breadboard
-* sintron ultimate 37 in 1 sensor modules (for Arduino)
+* Vilros RasberryPi Cobbler breakout
+* Vilros Breadboard
+* Sintron Ultimate 37 in 1 Sensor modules (for Arduino)
 
 # basics
 
@@ -42,6 +42,29 @@ The "Sintron Ultimate 37 in 1 Sensor Modules Kit" is sold as being for the Ardui
 The documents can be downloaded from https://www.dropbox.com/s/oitqcijo9za7j9w/37%20in%201%20sensor%20pdf%20files.zip
 
 # projects
+
+## getting started
+
+There is a simple to follow steps to light an LED at http://www.thirdeyevis.com/pi-page-2.php
+
+This does not use a breadboard, but is simple to understand
+
+simple button and led, also bi-colour led http://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/turing-machine/two.html
+
+### not used
+
+Gordon Drogon's projects are visually simple, and use a breadboard, but do not use the breakout and the coding is in C - https://projects.drogon.net/raspberry-pi/gpio-examples/tux-crossing/3-more-leds-and-a-button/
+
+
+## doing more
+
+### more buttons and LEDs
+
+This project shows a circuit with more buttons and LEDs, and uses Python. It is not as clear and step-by-step, but gives useful ideas http://openmicros.org/index.php/articles/94-ciseco-product-documentation/raspberry-pi/217-getting-started-with-raspberry-pi-gpio-and-python
+
+### sensing temperature
+
+https://learn.adafruit.com/adafruits-raspberry-pi-lesson-11-ds18b20-temperature-sensing
 
 ## to check out
 
