@@ -15,7 +15,7 @@ A Media Centre (for those who prefer the European spelling)...
 
 ### Dedicated Distros
 
-#### Kodi = Ex-BMC project
+#### Kodi = eX-BMC project
 
  * Intro - see http://kodi.wiki/view/Raspberry_Pi
  * Remotes - http://kodi.wiki/view/Smartphone/tablet_remotes
@@ -52,8 +52,83 @@ The Distros
 * Volumio (was RaspyFi) is more audio-oriented? - see Audi Hub for more
 * PiMusicBox is also audio, more focused on social and streaming music
   
+## OSMC
+
+### install options 
+
+* direct install from OSMC site (used below)
+* Install via NOOBS now fully supported
+
+### prepare SD card
+
+OSMC site's linux installer loads specialist SD creator, which then asks for root
+
+This creates a 255MB FAT32 partition to expand on SD
+
+### initial boot 
+
+10 minutes of unattended install
+Choose Country
+Accept license
+done
+
+### Settings
+
+Check DST on clock
+
+### addons 
+
+* Iplayer ( + settings / enable subtitles)
+* You Tube
+
+The default repo for OSMC addons is ... ????
+
+There are additional repos for addons such as https://superrepo.org/
+
+#### Iplayer
+
+Using BBC Iplayer assumes you have a UK-based ISP. Some people claim to use proxy-type internet services to circumvent this, which is naturally against terms of service
+
+BBC have recently modified their feed service from _Dynamite_ to _Nitro_ www.bbc.co.uk/blogs/internet/entries/bc82562e-ea9d-4655-982d-e6219b2c877b which has broken the most common iplayer plugin (written by https://github.com/joolswills JoolsWills).
+
+The **get_iplayer** linux command line download https://squarepenguin.co.uk/guides/tv-download-guide/ is apparently still working, but not exactly a _ten-foot-interface_ way of watching TV. The official BBC iplayer website does work, but a browser is not something that Kodi currently offers, and the web interface is more touch oriented than TV remote controllable. 
+
+There is an alternative to the broken iplayer plugin, mentioned at http://forum.kodi.tv/showthread.php?tid=221699&pid=2023859#pid2023859   
+
+ 
+
+### other notes
+
+#### other software 
+
+RPi Foundation sell codecs for h/w decoding HD MPEG2 and VC1
+https://osmc.tv/help/wiki/pi2-codec
+The purchased key is bound to the device serial #
+
+#### devices 
+
+##### keyboard
+
+If you have issues with keyboard mappings,
+first consider standard keyboard shortcuts
+http://www.htpcbeginner.com/15-xbmc-keyboard-shortcuts/
+
+will obkey fix specific issues? http://forum.kodi.tv/showthread.php?tid=210939
+
+apparently, where the OS has shortcuts defined, Kodi will not see OnKey events
+See how to resolve this for Ubuntu - http://forum.kodi.tv/showthread.php?tid=215696
+
+##### media remote
+
+##### drives
+
+USB ports can perform faster RW than SD card, 
+so consider booting from SD to s/w installed on USB drive
+Also despite Pi only has USB 2.0, a USB 3.0 media drive may throughput more  
+https://osmc.tv/help/wiki/pi-usb
 
 
+## OLD NOTES to file
 
 ### Popular media centers
 
