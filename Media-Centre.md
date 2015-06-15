@@ -76,14 +76,40 @@ done
 
 Check DST on clock
 
+### skin
+
+The style of the interface can be changed by using different skins. OSMC uses ????? whereas RaspBMC uses Confluence.
+
 ### addons 
+
+Add-ons are additional software to allow Kodi to do more. 
 
 * Iplayer ( + settings / enable subtitles)
 * You Tube
 
-The default repo for OSMC addons is ... ????
+Lists of "current top 10 addons" often crop up, like http://www.htpcbeginner.com/best-kodi-addons-2015-for-cordcutters/ 
 
-There are additional repos for addons such as https://superrepo.org/
+Addons are either scripts or plugins, written in Python - http://kodi.wiki/view/Python_development
+
+#### addon repos
+
+The default repository for OSMC addons is ... ????
+
+There are additional addon repos, such as the list in http://kodi.wiki/view/3rd_party_add-on_repositories and there are also agregator repos like https://superrepo.org/ 
+
+#### manual addon installation 
+
+If you don't want to fully trust an entire repo, but just wish to install a single addon
+
+http://kodi.wiki/view/HOW-TO:Install_add-ons_from_zip_files
+
+Settings - Addons - .. - install from zip file 
+
+Of course you will not get the updates, as you would with a repo, but you do retain full control.
+
+If you wish to push the file from another computer you can use SCP
+
+    scp Downloads/plugin.video.pluginname.1.1.1.zip osmc@192.168.1.2:.
 
 #### Iplayer
 
@@ -95,7 +121,7 @@ The **get_iplayer** linux command line download https://squarepenguin.co.uk/guid
 
 There is an alternative to the broken iplayer plugin, mentioned at http://forum.kodi.tv/showthread.php?tid=221699&pid=2023859#pid2023859   
 
- 
+
 
 ### other notes
 
