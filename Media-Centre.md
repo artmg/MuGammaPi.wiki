@@ -113,15 +113,13 @@ If you wish to push the file from another computer you can use SCP
 
 #### Iplayer
 
-Using BBC Iplayer assumes you have a UK-based ISP. Some people claim to use proxy-type internet services to circumvent this, which is naturally against terms of service
+Using BBC Iplayer assumes you have a UK-based ISP. Some people claim to use proxy-type internet services to circumvent this, but this is of course against their terms of service.
 
 BBC have recently modified their feed service from _Dynamite_ to _Nitro_ www.bbc.co.uk/blogs/internet/entries/bc82562e-ea9d-4655-982d-e6219b2c877b which has broken the most common iplayer plugin (written by https://github.com/joolswills JoolsWills).
 
 The **get_iplayer** linux command line download https://squarepenguin.co.uk/guides/tv-download-guide/ is apparently still working, but not exactly a _ten-foot-interface_ way of watching TV. The official BBC iplayer website does work, but a browser is not something that Kodi currently offers, and the web interface is more touch oriented than TV remote controllable. 
 
-There is an alternative to the broken iplayer plugin, mentioned at http://forum.kodi.tv/showthread.php?tid=221699&pid=2023859#pid2023859   
-
-
+There is an alternative to the broken iplayer plugin, mentioned at http://forum.kodi.tv/showthread.php?tid=221699&pid=2023859#pid2023859 which you can install using [manual addon installation](#manual-addon-installation)
 
 ### other notes
 
