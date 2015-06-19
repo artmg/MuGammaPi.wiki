@@ -11,3 +11,5 @@ Most SD cards are judged on sequential read/write speeds, like when you save or 
 For notes see https://www.raspberrypi.org/forums/viewtopic.php?p=53159
 
 A lot of tests mention the Freeware [Crystal Disk Mark](http://crystalmark.info/download/index-e.html) which is compiled for Windows but may work under Wine?
+
+For fuller details of how to test the read and/or write speed of media see [https://github.com/artmg/lubuild/wiki/Disks-and-layout#Speed_and_Capacity_tests](https://github.com/artmg/lubuild/wiki/Disks-and-layout#Speed_and_Capacity_tests) 
