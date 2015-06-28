@@ -140,7 +140,23 @@ http://www.codingclub.co.uk/pi_controller.php
 
 https://learn.adafruit.com/adafruits-raspberry-pi-lesson-11-ds18b20-temperature-sensing
 
+## Analog to Digital
+
+ADC links
+http://www.rpiblog.com/search/label/ADC
+
+using mcp3008
+http://www.raspberrypi-spy.co.uk/2013/10/analogue-sensors-on-the-raspberry-pi-using-an-mcp3008/
+
+more code for mcp3008
+https://learn.adafruit.com/reading-a-analog-in-and-controlling-audio-volume-with-the-raspberry-pi/script
+
+If you don't want the fun of making it yourself you can buy a £20 board
+
+
 ## to check out
+
+some various bits of GPIO Python code https://www.raspberrypi.org/forums/viewtopic.php?f=32&t=98140
 
 * http://www.bristolwatch.com/
  ** lots of different projects for different platforms - need to work through and see which are simple enough
