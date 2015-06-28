@@ -105,9 +105,21 @@ simple button and led, also bi-colour led http://www.cl.cam.ac.uk/projects/raspb
 
 ### light detector
 
+The simplest component for detecting light is a [Photo-resistor](https://en.wikipedia.org/wiki/Photoresistor) or Light Dependent Resistor (LDR). In the dark it does not let much electricity through (high resistance), but the more it is exposed to light, the more electricity it allows through (lower resistance)
+
+We will time how long it takes to charge a [Capacitor](https://en.wikipedia.org/wiki/Capacitor), the longer it takes the more resistance their was through our photoresistor, therefore the darker it was. 
+
+The idea behind this circuit comes from http://raspberrypi.stackexchange.com/a/5169, which uses what is known as an RC Charging Circuit (Resistor - Capacitor Charging). Later, if you want to calculate the timings to expect from different values check out the rather technical low-down on RC Charging at http://www.electronics-tutorials.ws/rc/rc_1.html
+
 To recognise the components we will use, see the photos in http://www.ninjagecko.co.uk/how-to-measure-the-amount-of-light-in-a-room-using-a-light-dependent-resistor/
 
+For code ideas see:
+* http://www.raspberrypi-spy.co.uk/2012/08/reading-analogue-sensors-with-one-gpio-pin/
+* https://learn.adafruit.com/basic-resistor-sensor-reading-on-raspberry-pi/basic-photocell-reading
 
+#### with a laser
+
+see http://blog.christianperone.com/?p=2383
 
 ### not used
 
@@ -119,6 +131,10 @@ Gordon Drogon's projects are visually simple, and use a breadboard, but do not u
 ### more buttons and LEDs
 
 This project shows a circuit with more buttons and LEDs, and uses Python. It is not as clear and step-by-step, but gives useful ideas http://openmicros.org/index.php/articles/94-ciseco-product-documentation/raspberry-pi/217-getting-started-with-raspberry-pi-gpio-and-python
+
+#### hacking more buttons
+
+http://www.codingclub.co.uk/pi_controller.php
 
 ### sensing temperature
 
