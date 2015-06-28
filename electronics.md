@@ -98,10 +98,16 @@ There is a simple to follow steps to light an LED at http://www.thirdeyevis.com/
 
 This does not use a breadboard, but is simple to understand. If you still feel unsure, have a look at the pictures in the next project 
 
-### 
+### button and LED
 
 On the other hand you might want to see something being done on a breadboard, so you could check out this 
 simple button and led, also bi-colour led http://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/turing-machine/two.html
+
+### light detector
+
+To recognise the components we will use, see the photos in http://www.ninjagecko.co.uk/how-to-measure-the-amount-of-light-in-a-room-using-a-light-dependent-resistor/
+
+
 
 ### not used
 
