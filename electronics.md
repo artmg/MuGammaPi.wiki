@@ -2,11 +2,26 @@
 
 As well as the usual Raspberry Pi, this is the additional equipment we used for electronics experiments. Don't worry if you don't understand what any of these mean or do, we'll explain these as we go along.
 
+## Starter kit
+
 * Vilros RasberryPi Cobbler breakout
 * Vilros Breadboard
-* Sintron Ultimate 37 in 1 Sensor modules (for Arduino)
 
 The first two were part of a Vilros starter kit, which also included some common electronic components, like resistors, LEDs and button switches.
+
+By butchering old circuits from broken devices, and chopping or de-soldering them, we also got some 
+
+* Capacitors, an assortment of low power components with various ratings 
+
+To make ad-hoc connections easier 
+
+* crocodile clips, with shielded cables
+ 
+
+## sensors
+
+* Sintron Ultimate 37 in 1 Sensor modules (for Arduino)
+
 
 # basics
 
