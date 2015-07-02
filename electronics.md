@@ -118,6 +118,21 @@ This does not use a breadboard, but is simple to understand. If you still feel u
 On the other hand you might want to see something being done on a breadboard, so you could check out this 
 simple button and led, also bi-colour led http://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/turing-machine/two.html
 
+## understanding input
+
+Input means facts or information that we PUT IN to a computer. Or if you imagine yourself being 'inside' the computer, that are "read in". The I in GPIO stands for Input, so clearly reading information from the real world is something that the Pi was made for.
+
+### Digital or Analogue
+
+Some people explain the difference between Digital and Analogue in terms of clocks. An analogue clock is one where the hands sweep around and rarely point at a precise number, but we know how to read "how far between" they are, and we know by how close the hands are when it's about to change minutes or hours. A digital clock very clearly and distinctly tells you a precise number of hours and minutes, but you are unlikely to know when the digits are "about to change", you just have to catch them as they do.
+
+As far as the Pi's inputs are concerned digital essential means it is sensing something or it isn't ... there is a voltage (electrical current) flowing into the input, or there isn't ... True or False in the language of logic. This is why a button is so simple, it is pressed or it is not. Yes or No is the answer, which computers know as 1 or 0 in their language called "binary". 
+
+Now imagine you want to read "hot" or "cold", or more precisely "heat" or "lack of heat". When it is burning, it knows it's hot. When it is freezing it knows it's not. Great! but what about when it's warmish? What actually happens on the GPIO pins is it reads False when there is not much electrical current flowing, True when there is lots, and when it's in between it might read either True or False. So it's not reliable for reading "in-between".
+
+The next circuit offers an interesting way to read between the 0 and the 1, the true and the false, by creating a circuit which turns strength into time - it sounds magic but it's really simple. Imagine a tap: it is turned off, or it is turned on. So how can we measure how much it is turned on? Simple ... and you can do this experiment with your eyes closed! Hold a cup under the tap and count how many seconds until you feel wet all over your hand, because the cup is overflowing. If it's a gush, it may only be two seconds, medium you make need five or ten seconds, a dribble you might need to count up to a minute or more. And if you fall asleep whilst counting, then when you finally wake up again you will know, if your hand is still dry, that the tap is turned firmly off. There, you have built a reasonably accurate flow meter "with your bare hands".
+
+
 ### light detector
 
 The simplest component for detecting light is a [Photo-resistor](https://en.wikipedia.org/wiki/Photoresistor) or Light Dependent Resistor (LDR). In the dark it does not let much electricity through (high resistance), but the more it is exposed to light, the more electricity it allows through (lower resistance)
@@ -155,7 +170,13 @@ http://www.codingclub.co.uk/pi_controller.php
 
 https://learn.adafruit.com/adafruits-raspberry-pi-lesson-11-ds18b20-temperature-sensing
 
-## Analog to Digital
+## more precise input
+
+### Analog to Digital
+
+The following experiments use a ADC called the MCP3008, from Microchip Technologies. https://www.adafruit.com/products/856 Fortunately it is common so plenty of people have posted examples of using them, but it is also cheap, and you can pick them up from many electronic suppliers. 
+
+
 
 ADC links
 http://www.rpiblog.com/search/label/ADC
