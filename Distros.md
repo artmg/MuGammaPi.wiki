@@ -1,0 +1,34 @@
+
+On one hand the Pi is about mucking around to learn, 
+but on the other hand it can also be a pretty cool, cheap and quick to deploy solution 
+for some of those common "how could I ..." questions around the edge of IT, media, gaming, robotics, security, etc, etc
+
+The **quick to deploy** bit hinges on the _Ready to Rock_ **Distributions** (or _'Distro'_ s) 
+that kindly geeks out there have already _Rolled_ on your behalf 
+(well their behalf, normally, but in a very altruistic way :)
+
+Here is a collection of some of the interesting Distros we have come across
+
+### Media Centres ###
+
+* **OSMC** (was Raspbmc) - http://kodi.wiki/view/OSMC - Pi-centric Kodi on Debian with no Desktop - Simple quick and automatic XBMC-style media center - see [MuGammaPi Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Centre)
+* OpenELEC - http://kodi.wiki/view/OpenELEC - Barebones Kodi - widely used minimal install, extended through "plugins". Works on many platforms but Packages are not available.
+* XBian - _ - Debian super Kodi with options coming out of your ears
+* RasPlex - Plex front end for Plex server (old forked from XBMC) - see http://www.makeuseof.com/tag/easiest-raspberry-pi-media-centre-rasplex/
+
+### Media Servers ###
+
+* **Volumio** (was RaspyFi) - Quick and simple audio server - MPD sends sound out of the headphone jack, and media is served over the Network via Samba and other protocols. See [MuGammaPi Audi Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub) for more
+* PiMusicBox is also audio, more focused on social and streaming music
+
+### Networking and Security ###
+
+* OpenWRT - http://wiki.openwrt.org/toh/raspberry_pi - or see [step by step OpenWRT on Pi](http://computers.tutsplus.com/articles/installing-openwrt-on-a-raspberry-pi-as-a-new-home-firewall--mac-55984)
+* IPFire
+* _(or ZeroShell? or NST? or PacketFence?)_
+
+Some of these might be better if you added a [second Ethernet](http://elinux.org/RPi_USB_Ethernet_adapters) - check out some [different performance measures via Wifi vs. Fast Ethernet vs. Gigabit Ethernet](http://www.midwesternmac.com/blogs/jeff-geerling/getting-gigabit-networking). 
+
+### Games ###
+
+* **RetroPie** - play old fashioned games using a variety of proper game controllers (including PlayStation and XBox)
