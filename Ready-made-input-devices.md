@@ -1,4 +1,11 @@
 
+## Bluetooth ##
+
+See the [ELinux list of USB Bluetooth Adapters](http://elinux.org/RPi_USB_Bluetooth_adapters) for guidance on compatible hardware.
+
+
+
+
 ## PS3 Controller ##
 
 This is using a Sony DualShock 3 Controller for the PlayStation (model number CECHZC2E which was sold as an authentic device).
