@@ -60,7 +60,9 @@ However FUZE BASIC is a commercial derivitive of [RTB Return To Basic](https://p
     * [or](https://www.raspberrypi.org/forums/viewtopic.php?f=10&t=4088)
 * Liz Quilty's [article on hacking the arm](http://www.slideshare.net/LizQuilty/hacking-the-owi-robotic-arm-presentation-liz-quilty-26037816)
 * [Poly's Python for control](http://python-poly.blogspot.co.uk/search?updated-min=2011-01-01T00:00:00Z&updated-max=2012-01-01T00:00:00Z&max-results=17) - look in reverse order for the best understanding
- 
+* [Matt Dyson's Python arm control project](http://mattdyson.org/projects/robotarm/) that also demonstrates integration with an XBOX controller
+
+
 ### Robot Operating System (ROS) ###
 
 The ROS wiki has an [article on the OWI 535](http://answers.ros.org/question/10541/owi-535usb-robotic-arm/)
