@@ -1,10 +1,28 @@
+```
+# This page uses Raspbian Wheezy on a Raspberry Pi 2
+sudo apt-get install -y lsb-release
+
+lsb_release -d
+# Description:	Debian GNU/Linux 7.8 (wheezy)
+
+cat /proc/cpuinfo|grep Revision
+# Revision	: a21041       indicates Raspberry Pi 2
+# help - http://elinux.org/RPi_HardwareHistory
+```
 
 ## Bluetooth ##
 
 See the [ELinux list of USB Bluetooth Adapters](http://elinux.org/RPi_USB_Bluetooth_adapters) for guidance on compatible hardware.
 
+If you want to be sure what hardware your adapter is, run **lsusb** before and after inserting the dongle, to check which line appears.
 
-
+### bluetooth stack ###
+```
+# Install the drivers you need to use bluetooth
+sudo apt-get update
+sudo apt-get install -y bluetooth bluez-utils blueman
+# credit - https://www.thinkpenguin.com/gnu-linux/bluetooth-usb-adapter-setup-raspbian-raspberry-pi
+```
 
 ## PS3 Controller ##
 
