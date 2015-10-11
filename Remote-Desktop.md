@@ -9,6 +9,16 @@
 
 As SSH is configured by default on Pi, we will use SSH to Tunnel VNC. The "Secure" part of the name **S**ecure **SH**ell indicates that all traffic will be encrypted, including VNC. Also, however SSH is altered, to increase security or make it available across the internet, VNC will follow suit.
 
+## Basics
+
+you can connect to the terminal simply using SSH
+
+	ssh pi@192.168.x.x
+
+If you don't know the IP address then use Samba Lookup...
+
+	nmblookup raspberrypi
+
 # VNC
 
 ## one time only setup
