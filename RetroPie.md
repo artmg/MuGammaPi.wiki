@@ -86,3 +86,19 @@ Simply browse the network for the samba share on RETROPIE
 Copy the ROMs and paste them to the appropriate desination (see above)
 
 
+
+
+## Quake III Arena 
+
+This classic game works perfectly out of the box, 
+but it's configured for a keyboard & mouse combo.
+
+See the list in [Quake on RetroPie wiki](https://github.com/RetroPie/RetroPie-Setup/wiki/Quake#quake-iii-arena)
+
+The port is based on [ioquake3](https://github.com/raspberrypi/quake3) 
+
+Changes to the key mappings appear to go into 
+
+ ~/.q3a/baseq3/q3config.cfg
+
+
