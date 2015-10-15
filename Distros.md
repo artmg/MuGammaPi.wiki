@@ -31,4 +31,4 @@ Some of these might be better if you added a [second Ethernet](http://elinux.org
 
 ### Games ###
 
-* **RetroPie** - play old fashioned games using a variety of proper game controllers (including PlayStation and XBox)
+* **RetroPie** - play old fashioned games using a variety of proper game controllers (including PlayStation and XBox) (see [MuGammaPi RetroPie](https://github.com/artmg/MuGammaPi/wiki/RetroPie))
