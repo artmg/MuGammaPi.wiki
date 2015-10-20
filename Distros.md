@@ -24,7 +24,7 @@ Here is a collection of some of the interesting Distros we have come across
 ### Networking and Security ###
 
 * OpenWRT - http://wiki.openwrt.org/toh/raspberry_pi - or see [step by step OpenWRT on Pi](http://computers.tutsplus.com/articles/installing-openwrt-on-a-raspberry-pi-as-a-new-home-firewall--mac-55984)
-* IPFire - dedicated firewall with Stateful Packet Inspection (SPI) and numerious other features including Content Filtering, VPN. There is also Dialup modem support, but that would rely on a USB ADSL modem with compatible drivers. 
+* IPFire - dedicated firewall with Stateful Packet Inspection (SPI) and numerious other features including Content Filtering, VPN. There is also Dialup modem support, but that would rely on a USB ADSL modem with compatible drivers. Unfortunately IPFire [state](http://wiki.ipfire.org/en/hardware/arm/start) that they are not strong on ARM architecture, and currently support only the Pi 1 B, with no plans to support the Pi2.
 * pfSense ?
 * _(or ZeroShell? or NST? or PacketFence?)_
 
