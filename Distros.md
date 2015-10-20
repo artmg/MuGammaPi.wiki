@@ -24,7 +24,8 @@ Here is a collection of some of the interesting Distros we have come across
 ### Networking and Security ###
 
 * OpenWRT - http://wiki.openwrt.org/toh/raspberry_pi - or see [step by step OpenWRT on Pi](http://computers.tutsplus.com/articles/installing-openwrt-on-a-raspberry-pi-as-a-new-home-firewall--mac-55984)
-* IPFire
+* IPFire - dedicated firewall with Stateful Packet Inspection (SPI) and numerious other features including Content Filtering, VPN. There is also Dialup modem support, but that would rely on a USB ADSL modem with compatible drivers. 
+* pfSense ?
 * _(or ZeroShell? or NST? or PacketFence?)_
 
 Some of these might be better if you added a [second Ethernet](http://elinux.org/RPi_USB_Ethernet_adapters) - check out some [different performance measures via Wifi vs. Fast Ethernet vs. Gigabit Ethernet](http://www.midwesternmac.com/blogs/jeff-geerling/getting-gigabit-networking). 
@@ -32,3 +33,10 @@ Some of these might be better if you added a [second Ethernet](http://elinux.org
 ### Games ###
 
 * **RetroPie** - play old fashioned games using a variety of proper game controllers (including PlayStation and XBox) (see [MuGammaPi RetroPie](https://github.com/artmg/MuGammaPi/wiki/RetroPie))
+
+### and more ###
+
+The Embedded Linux project has an extensive list of distributions that have been customised or adapted for the Raspberry Pi:
+
+* http://elinux.org/RPi_Distributions
+
