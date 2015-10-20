@@ -33,7 +33,8 @@ Some of these might be better if you added a [second Ethernet](http://elinux.org
 ### Games ###
 
 * **RetroPie** - play old fashioned games using a variety of proper game controllers (including PlayStation and XBox) (see [MuGammaPi RetroPie](https://github.com/artmg/MuGammaPi/wiki/RetroPie))
-
+* **Minecraft Pi** is a great, fun and visually engaging introduction to coding using Python. It is built onto the 'default' NOOBS distro, but you can also find it on the slimmed down [Kano](http://www.kano.me/downloads) distro along with Chromium browser.
+   
 ### and more ###
 
 The Embedded Linux project has an extensive list of distributions that have been customised or adapted for the Raspberry Pi:
