@@ -103,6 +103,21 @@ You could use a gpio group which has the relevant rights - see https://www.raspb
 
 pigpio uses a daemon (program which is always running) to avoid needing to http://abyz.co.uk/rpi/pigpio/python.html
 
+## Troubleshooting
+
+If you have any issues with control software, such as the Python GPIO libraries, after basic debugging, you can try direct control from the bash command line in Terminal:
+
+```
+' turn BCM7 / CE1 / pin 26 ON then OFF
+PIN=7
+echo "$PIN" > /sys/class/gpio/export
+echo "out" | sudo tee /sys/class/gpio/gpio$PIN/direction
+echo "1"   | sudo tee /sys/class/gpio/gpio$PIN/value
+sleep 1
+echo "0"   | sudo tee /sys/class/gpio/gpio$PIN/value
+# credit http://raspberrypi-aa.github.io/session2/bash.html
+```
+
 # projects
 
 ## getting started
@@ -111,12 +126,20 @@ pigpio uses a daemon (program which is always running) to avoid needing to http:
 
 There is a simple to follow steps to light an LED at http://www.thirdeyevis.com/pi-page-2.php
 
-This does not use a breadboard, but is simple to understand. If you still feel unsure, have a look at the pictures in the next project 
+This does not use a breadboard, but is simple to understand. If you still feel unsure, have a look at the pictures in the next project.
+
+Remember:
+
+* the long, knobbled leg goes to the **+** Signal and the short, flat leg goes to the **-** Ground 
+* put a resistor between the LED and the rest of the circuit
+    * between 50 Ohm and 350 Ohm should be fine
+    * it can be attached via either leg, to either + or -
+    * without the resistor the LED may draw too much current and burn itself out
 
 ### button and LED
 
 On the other hand you might want to see something being done on a breadboard, so you could check out this 
-simple button and led, also bi-colour led http://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/turing-machine/two.html
+simple button and led, also bi-colour led [http://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/turing-machine/two.html] - beware the typo getting the LED legs the wrong way round - Long is **+** and short is **-**
 
 ## understanding input
 
@@ -176,26 +199,47 @@ https://learn.adafruit.com/adafruits-raspberry-pi-lesson-11-ds18b20-temperature-
 
 The following experiments use a ADC called the MCP3008, from Microchip Technologies. https://www.adafruit.com/products/856 Fortunately it is common so plenty of people have posted examples of using them, but it is also cheap, and you can pick them up from many electronic suppliers. 
 
+#### ADC links ####
 
-
-ADC links
-http://www.rpiblog.com/search/label/ADC
-
-using mcp3008
-http://www.raspberrypi-spy.co.uk/2013/10/analogue-sensors-on-the-raspberry-pi-using-an-mcp3008/
-
-more code for mcp3008
-https://learn.adafruit.com/reading-a-analog-in-and-controlling-audio-volume-with-the-raspberry-pi/script
+* [http://www.rpiblog.com/search/label/ADC]
+* [using mcp3008](http://www.raspberrypi-spy.co.uk/2013/10/analogue-sensors-on-the-raspberry-pi-using-an-mcp3008/)
+* [more code for mcp3008](https://learn.adafruit.com/reading-a-analog-in-and-controlling-audio-volume-with-the-raspberry-pi/script)
 
 If you don't want the fun of making it yourself you can buy a £20 board
+
+## more powerful control
+
+### using a Relay ###
+
+The power from the GPIO pins is not that great, so if you want to control something more powerful you can use a relay. The Sintron Component Kit included a relay (labelled __Sintron_SRly__)
+
+A relay is a switch which controls high powered equipment. Whether it's mains-voltage lighting, fans or screens, or just needs more current from bigger battery packs like motors, the puny signal from the GPIO pins cannot give the power they need. What it __can__ do however is make the magnetic coils inside the  relay pull the metal switch across to make contact, turning the switch on and off.
+
+Different Relay circuits may use different markings, but they generally have slim connecting pins for the input side and fat screw-terminals for the output side - obvious if you think about how much power each side is designed for. See [a photo and a control circuit diagram](http://www.elecfreaks.com/wiki/index.php?title=Relay_Module_%28Arduino_Compatible%29) by way of example.
+
+* Inputs
+    * GND / G / Ground / Negative / -
+        * connect to Ground (for the control circuit and the signal)
+    * VCC / V / Voltage / Positive / +
+        * connect to +5V to power the control circuit
+    * IN / S / Signal / Input / S
+        * connect to the GPIO pin to switch the relay as desired
+
+* Outputs
+    * COM / Common
+        * This is always one side of the switch - pick ONE of the next two to connect the other side
+    * NO / Normally Open
+        * the switch is open (turned off) until the Signal is activated - in other words "I'll tell you when to turn the device ON" 
+    * NC / Normally Closed
+        * the switch is closed (turned on) __until__ the Signal is activated - in other words "You can stay running, but I'll tell you when to stop" 
 
 
 ## to check out
 
 some various bits of GPIO Python code https://www.raspberrypi.org/forums/viewtopic.php?f=32&t=98140
 
-* http://www.bristolwatch.com/
+* [http://www.bristolwatch.com/]
  ** lots of different projects for different platforms - need to work through and see which are simple enough
-* https://learn.adafruit.com/category/learn-raspberry-pi
+* [https://learn.adafruit.com/category/learn-raspberry-pi]
  ** this reseller has plenty of clear and informative how-to pages to learn about putting the components they sell to good use
 
