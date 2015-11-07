@@ -20,37 +20,26 @@ Note that the device is controlled by motors not servos, so the **precise positi
 
 ### Protocol ###
 
-The [OWI Robotic Arm Edge USB Protocol](http://notbrainsurgery.livejournal.com/38622.html)  
-sends 3-byte movement commands which then need to be stopped.
+The [OWI Robotic Arm Edge USB Protocol](http://notbrainsurgery.livejournal.com/38622.html) requires 3-byte movement commands to be sent via usb, with each bit relating to a specific action. The movement will continue until you send byte codes telling it to stop.
 
 ## Software and Drivers ##
 
-### Windows ###
-
-The product ships with a CDROM containing unsigned Windows drivers and a Windows GUI interface to control the motors, with option to record and replay sequences of movement.  
-
 ### Linux ###
-
-#### kernel drivers ####
-
-Maxin B. John has developed an [alpha linux kernel driver](https://github.com/maxinbjohn/robotic_arm_driver)
-but the linux community [recommended](http://article.gmane.org/gmane.linux.kernel/1379933) using a userspace control via libusb as the preferred way forward.
 
 #### libusb ####
 
-    sudo apt-get install libusb-1.0-0
+```
+sudo apt-get install libusb-1.0-0
+# add udev rule so you can send commands without being SU
+echo ACTION==\"add\", SUBSYSTEM==\"usb\", ATTR{idVendor}==\"1267\" ,ATTR{idProduct}==\"0000\", MODE=\"0666\" \
+| sudo tee -a /etc/udev/rules.d/95-robot.rules 
+```
+Once you have installed libusb you can use:
 
-and if you want to avoid needing to be SU 
-echo to create 
+* PyUSB ctrl_transfer command
+* C libusb_control_transfer command
 
-     /etc/udev/rules.d/95-robot.rules 
-     ACTION==”add”, SUBSYSTEM==”usb”, ATTR{idVendor}==”1267″ ,ATTR{idProduct}==”0000″, MODE=”0666″
-
-##### Fuse Basic #####
-
-FUZE BASIC can control the arm: http://www.fuze.co.uk/2014/03/robot-arm/
-
-However FUZE BASIC is a commercial derivitive of [RTB Return To Basic](https://projects.drogon.net/rtb/)
+I have yet to find a way to send USB Control Transfer messages directly from the command shell. 
 
 
 ### Raspberry Pi ###
@@ -58,9 +47,23 @@ However FUZE BASIC is a commercial derivitive of [RTB Return To Basic](https://p
 * The Maplin online store refers to the a [WikiHow article on using the arm with the Pi](http://www.wikihow.com/Use-a-USB-Robotic-Arm-with-a-Raspberry-Pi-%28Maplin%29) 
     * See also the [Pi forum article](https://www.raspberrypi.org/forums/viewtopic.php?f=37&t=4088)
     * [or](https://www.raspberrypi.org/forums/viewtopic.php?f=10&t=4088)
-* Liz Quilty's [article on hacking the arm](http://www.slideshare.net/LizQuilty/hacking-the-owi-robotic-arm-presentation-liz-quilty-26037816)
+* Liz Quilty's [article on hacking the arm](http://www.slideshare.net/LizQuilty/hacking-the-owi-robotic-arm-presentation-liz-quilty-26037816) 
+* [Liz Quilty's Web-based Python control](https://github.com/lizquilty/roboticarm/)
+* [Peter Lavelle's Python control 'psuedo languange'](https://github.com/peterlavelle/maplinarm)
 * [Poly's Python for control](http://python-poly.blogspot.co.uk/search?updated-min=2011-01-01T00:00:00Z&updated-max=2012-01-01T00:00:00Z&max-results=17) - look in reverse order for the best understanding
 * [Matt Dyson's Python arm control project](http://mattdyson.org/projects/robotarm/) that also demonstrates integration with an XBOX controller
+
+
+#### kernel drivers ####
+
+Maxin B. John has developed an [alpha linux kernel driver](https://github.com/maxinbjohn/robotic_arm_driver)
+but the linux community [recommended](http://article.gmane.org/gmane.linux.kernel/1379933) using a userspace control via libusb as the preferred way forward.
+
+##### Fuse Basic #####
+
+FUZE BASIC can control the arm: http://www.fuze.co.uk/2014/03/robot-arm/
+
+However FUZE BASIC is a commercial derivitive of [RTB Return To Basic](https://projects.drogon.net/rtb/)
 
 
 ### Robot Operating System (ROS) ###
@@ -70,3 +73,9 @@ The ROS wiki has an [article on the OWI 535](http://answers.ros.org/question/105
 ### Arduino ###
 
 This [article](http://www.instructables.com/id/Intro-and-what-youll-need/) shows how to skip the internal USB controller and drive the motors directly
+
+### Windows ###
+
+The product ships with a CDROM containing unsigned Windows drivers and a Windows GUI interface to control the motors, with option to record and replay sequences of movement.  
+
+There is a win32 version of libusb available, which some say works fine with python on Windows. Search for libusb-win32 and the function usb_control_msg() (apparently timeout value must be set, and not be 0).
