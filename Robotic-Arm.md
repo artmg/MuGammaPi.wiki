@@ -53,6 +53,7 @@ I have yet to find a way to send USB Control Transfer messages directly from the
 
 ```
 # install apache2
+sudo apt-get install -y apache2 git-core
 # add httpd config Directory section to end of
 sudo nano /etc/apache2/apache2.conf
 # restart apache to pick up new config
