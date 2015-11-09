@@ -49,6 +49,17 @@ I have yet to find a way to send USB Control Transfer messages directly from the
     * [or](https://www.raspberrypi.org/forums/viewtopic.php?f=10&t=4088)
 * Liz Quilty's [article on hacking the arm](http://www.slideshare.net/LizQuilty/hacking-the-owi-robotic-arm-presentation-liz-quilty-26037816) 
 * [Liz Quilty's Web-based Python control](https://github.com/lizquilty/roboticarm/)
+    * download code needs tweaking
+
+```
+# install apache2
+# add httpd config Directory section to end of
+sudo nano /etc/apache2/apache2.conf
+# restart apache to pick up new config
+sudo service apache2 restart
+
+```
+
 * [Peter Lavelle's Python control 'psuedo languange'](https://github.com/peterlavelle/maplinarm)
 * [Poly's Python for control](http://python-poly.blogspot.co.uk/search?updated-min=2011-01-01T00:00:00Z&updated-max=2012-01-01T00:00:00Z&max-results=17) - look in reverse order for the best understanding
 * [Matt Dyson's Python arm control project](http://mattdyson.org/projects/robotarm/) that also demonstrates integration with an XBOX controller
