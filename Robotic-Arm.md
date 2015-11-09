@@ -60,6 +60,10 @@ sudo nano /etc/apache2/apache2.conf
 sudo service apache2 restart
 # creating folder and downloading lisquilty's python code
 git clone https://github.com/lizquilty/roboticarm.git $HOME/web
+
+# Troubleshooting
+# check apache error log
+less /var/log/apache2/error.log
 ```
 
 * [Peter Lavelle's Python control 'psuedo languange'](https://github.com/peterlavelle/maplinarm)
