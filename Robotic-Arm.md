@@ -54,12 +54,15 @@ I have yet to find a way to send USB Control Transfer messages directly from the
 ```
 # install apache2
 sudo apt-get install -y apache2 git-core
-# add httpd config Directory section to end of
-sudo nano /etc/apache2/apache2.conf
+# create folder and downloading lisquilty's python code
+sudo git clone https://github.com/lizquilty/roboticarm.git /var/www/robot
+# add the suggested httpd config Directory section using /var/www/robot
+sudo nano /etc/apache2/sites-available/default
 # restart apache to pick up new config
 sudo service apache2 restart
-# creating folder and downloading lisquilty's python code
-git clone https://github.com/lizquilty/roboticarm.git $HOME/web
+
+# Now try browsing to 
+#    http://pi-ip-addr/robot/armtrol.py
 
 # Troubleshooting
 # check apache error log
