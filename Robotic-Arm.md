@@ -58,7 +58,8 @@ sudo apt-get install -y apache2 git-core
 sudo nano /etc/apache2/apache2.conf
 # restart apache to pick up new config
 sudo service apache2 restart
-
+# creating folder and downloading lisquilty's python code
+git clone https://github.com/lizquilty/roboticarm.git $HOME/web
 ```
 
 * [Peter Lavelle's Python control 'psuedo languange'](https://github.com/peterlavelle/maplinarm)
