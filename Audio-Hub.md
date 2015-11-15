@@ -90,6 +90,8 @@ If you modify your network configuration and can't connect over the network beca
 * /etc/hostname
     * computer name
 
+Note that your changes here will NOT be reflected if you go into Volumio's configuration interface.
+
 ## Research notes
 
 ### headless pi music articles
