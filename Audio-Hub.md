@@ -79,6 +79,16 @@ Once you have done this you may copy files into /var/lib/mpd/music - if you are 
 
 By default, ssh as user=root and password=volumio
 
+#### reconfigure
+
+If you modify your network configuration and can't connect over the network because you had fixed IP addresses, you can whip out the SD card and modify the files:
+
+* /etc/network/interfaces
+    * fixed IP and gateway
+* /etc/resolve.conf
+    * nameserver IP address
+* /etc/hostname
+    * computer name
 
 ## Research notes
 
