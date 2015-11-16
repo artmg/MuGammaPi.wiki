@@ -71,6 +71,8 @@ If you want to add songs directly onto the SD card media, expand the partition a
 
 The alternative, to create an extra FAT32 partition on the end, would still leave you having to add an extra mount option for the partition and then create the symlink (see in FAQ https://volumio.org/forum/faq-and-the-answers-for-t1545.html ) and you still risk loosing the partition when re-flashing newer version.
 
+See [Disks # Distro Images](https://github.com/artmg/MuGammaPi/wiki/Disks/_edit) for more information.
+
 Once you have done this you may copy files into /var/lib/mpd/music - if you are doing this remotely, then use the WEBRADIO share as this one is non symlinked to a mount point, but is just a folder containing .pls files
 
 
