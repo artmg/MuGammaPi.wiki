@@ -41,3 +41,14 @@ The Embedded Linux project has an extensive list of distributions that have been
 
 * http://elinux.org/RPi_Distributions
 
+## Installing ##
+
+Although different Distros have their own specific installation instructions, most of them are based on the following process:
+
+* download the distro image
+* write the image to an SD card
+* insert the SD card into your Pi
+* (optionally expand partitions where required)
+* continue with the distro-specific installation instructions
+
+For help with writing your distro image to the SD card please see [https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images]
