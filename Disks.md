@@ -13,3 +13,25 @@ For notes see https://www.raspberrypi.org/forums/viewtopic.php?p=53159
 A lot of tests mention the Freeware [Crystal Disk Mark](http://crystalmark.info/download/index-e.html) which is compiled for Windows but may work under Wine?
 
 For fuller details of how to test the read and/or write speed of media see [https://github.com/artmg/lubuild/wiki/Disks-and-layout#Speed_and_Capacity_tests](https://github.com/artmg/lubuild/wiki/Disks-and-layout#Speed_and_Capacity_tests) 
+
+## Distro images ##
+
+Most Distributions (distros) you are likely to install on your Raspberry Pi will come as a downloadable image file, which you can copy onto an SD card ready to set up and use.
+
+These instructions assume you are on a debian-like linux operating system, such as Ubuntu, or even Raspbian on a Pi. If you use Windows or a Mac then please see (_link TBC_).
+
+### Expanding the filesystem ###
+
+Most distributions come as a partition image which is sized just large enough for the files needed for the base installation. This does not leave room for any data, additional programs, or even the temporary files you will inevitably need when actually using the distro. You generally have two options:
+
+#### Expand to the full SD card size ####
+
+If you do nothing special yourself, this is what will happen by default. The distro installer's Expand Filesystem option will make the main filesystem take over all the space on the SD card.
+
+#### Create a secondary data partition ####
+
+You may optionally wish to create a separate data partition to use up some of the SD card. The advantage to this approach is that your data will remain in place if ever you repeat the _Copy Distro Image to SD card_ process, for example if you later do a fresh installation of a new upgraded version.
+
+Use your Disk Partition management program (e.g. **gnome-disk**) to create a new parititon to occupy the _rest_ of the SD card, from wherever you want the main filesystem to end (say half way through the SD card) all the way to the last sector.
+
+Note that _some_ distros come with multiple partitions, and therefore expect to be written to the disk (e.g. _/dev/sdc_) rather than to an individual parititon (e.g. _/dev/sdc**1**_). In these cases the upgrade procedure would make you loose your secondary data partiton and all its data. Still, as long as you have kept a copy of this data somewhere, you can always recreate the secondary data partition before re-doing the expand filesystem. 
