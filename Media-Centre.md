@@ -61,9 +61,10 @@ The Distros
 
 ### prepare SD card
 
-OSMC site's linux installer loads specialist SD creator, which then asks for root
+OSMC site's linux installer loads specialist SD creator, which then asks for root. This creates a 255MB FAT32 partition to expand on SD
 
-This creates a 255MB FAT32 partition to expand on SD
+See [Disks # Distro Images](https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images) for more information.
+
 
 ### initial boot 
 
