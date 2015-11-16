@@ -35,3 +35,22 @@ You may optionally wish to create a separate data partition to use up some of th
 Use your Disk Partition management program (e.g. **gnome-disk**) to create a new parititon to occupy the _rest_ of the SD card, from wherever you want the main filesystem to end (say half way through the SD card) all the way to the last sector.
 
 Note that _some_ distros come with multiple partitions, and therefore expect to be written to the disk (e.g. _/dev/sdc_) rather than to an individual parititon (e.g. _/dev/sdc**1**_). In these cases the upgrade procedure would make you loose your secondary data partiton and all its data. Still, as long as you have kept a copy of this data somewhere, you can always recreate the secondary data partition before re-doing the expand filesystem. 
+
+### Headless setup ###
+
+It may be that you can't (or don't want) to connect a screen, keyboard and mouse to your Pi when you set it up - this is known as a _headless_ configuration. You will find some useful resources explaining the process in the following links:
+
+* [Tristan Collins' succinct commands](http://www.tristancollins.me/computing/headless-raspbian-installation/) to prepare and install headless
+* [Peter Legierski's wider list of commands](http://blog.self.li/post/63281257339/raspberry-pi-part-1-basic-setup-without-cables) showing you how to prep most of the things you're likely to want
+* [Robert A. Woods' reassuring rambling how-to](http://www.robertawood.com/blog/raspberry-pi/raspberry-pi-initial-setup-headless-no-monitor-or-keyboard-needed.html) with plenty of background for people who are unsure, and would like a better explanation of what they're actually doing at each step.
+* [Foundation Forum on Headless NOOBS](https://www.raspberrypi.org/forums/viewtopic.php?f=63&t=52992) explaining how to remove other images if you insist on using the 'default' distro rather than picking the specific one you want to download
+
+The most important command I use to prep the SD image, as we are a multi-Pi-household is:
+
+    # choose a different computer name to help you identify your NEW headless Pi 
+    sudo nano /path/to/sd/card/etc/hostname
+
+I'm fortunate that my home router will resolve host names into the newly assigned DHCP addresses, as long as I add the **.lan** suffix: e.g.
+
+    ssh pi@MyNewPiHostname.lan
+
