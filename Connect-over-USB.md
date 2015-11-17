@@ -39,6 +39,23 @@ Because you are connecting using the humble old Serial connection standard (RS23
 
 ### connecting it up
 
+First you must make sure that you connect only **3.3v** signals to the GPIO signal pins - 5v is too much for the circuits on the Pi. If you have a FT232RL breakout, you will find a jumper that you can move between positions to change between 5v and 3.3v logic levels.
+
+Some cables and boards have a 5v power wire that comes straight from the USB on your client computer. You can theoretically use this to power the Pi (see **option** below). You should probably still power the Pi via the normal 5v Micro USB socket, however, as:
+
+* the microUSB power socket has voltage regulation, to prevent flucuating levels in your power line from frying the Pi's circuitry. The **GPIO power pin does NOT** have that protection.
+* if you unplug the USB to reset the data signals into the Pi, you would also cut the power to the Pi - it might be easier to have data and power connected independently
+
+My board does not a 5v power line anyhow, so I have no choice :)
+
+FTL PIN | GPIO PIN        | Comment
+--------|-----------------|---------
+RXD     | Pin 10 (GPIO15) |
+TXD     | Pin 8 (GPIO14)  |
+GND     | Pin 6 (Ground)  | Recommended
+_5VCC_  | _Pin 2 (5V)_    | Preferably NOT connected (see above)
+
+
 * http://elinux.org/RPi_Serial_Connection
 * http://raspi.tv/2012/how-to-run-raspberry-pi-with-no-monitor-or-network
 
