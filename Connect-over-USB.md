@@ -1,3 +1,5 @@
+This is the ultimate "headless" solution, and includes a way to remotely use your Pi via nothing but a couple of GPIO pins!
+
 ## Requirements ##
 
 Connect to a Raspberry Pi session without using any of the following
@@ -14,7 +16,10 @@ The three most commonly referenced solutions are:
 2. USBnet connection via USB Host-to-Host cable or adapter
 3. SSH from Android via USB cabled tethering  
 
-Notes: this may not be an exhaustive list. Also note that it is probably as simple to use the Serial SSH from 1 with the USB Host-to-Host from 2.
+footnotes: 
+* this may not be an exhaustive list.
+* it is probably as simple to use the Serial SSH from 1 with the USB Host-to-Host from 2.
+* you could probably achieve the same effect by bending the requirements to allow using the built-in ethernet, if you had a cross-over network cable. However you would have the complication of IP addresses and subnets.
 
 ## Serial SSH over USB-TTL ##
 
@@ -30,11 +35,12 @@ In case you care TTL stands for Transistor-Transistor Logic, which was the origi
 
 ### the software ###
 
-Using the humble old Serial connection standard, the mainstay of computer communications from the 1970s to the 1990s, means the software solution is almost _built-in_.
+Because you are connecting using the humble old Serial connection standard (RS232), the mainstay of computer communications from the 1970s to the 1990s, it means the software solution is almost always _built-in_ - **telnet**.
+
+### connecting it up
 
 * http://elinux.org/RPi_Serial_Connection
 * http://raspi.tv/2012/how-to-run-raspberry-pi-with-no-monitor-or-network
-
 
 ## USBnet host-to-host ##
 
