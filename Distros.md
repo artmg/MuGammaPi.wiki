@@ -11,12 +11,16 @@ Here is a collection of some of the interesting Distros we have come across
 
 ### Media Centres ###
 
+Sitting in front of a screen and speakers to consume audio and video (AV) content, especially with a simple interface that works with a handful of remote buttons.
+
 * **OSMC** (was Raspbmc) - http://kodi.wiki/view/OSMC - Pi-centric Kodi on Debian with no Desktop - Simple quick and automatic XBMC-style media center - see [MuGammaPi Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Centre)
 * OpenELEC - http://kodi.wiki/view/OpenELEC - Barebones Kodi - widely used minimal install, extended through "plugins". Works on many platforms but Packages are not available.
 * XBian - _ - Debian super Kodi with options coming out of your ears
 * RasPlex - Plex front end for Plex server (old forked from XBMC) - see http://www.makeuseof.com/tag/easiest-raspberry-pi-media-centre-rasplex/
 
 ### Media Servers ###
+
+Throwing AV content to where it is wanted
 
 * **Volumio** (was RaspyFi) - Quick and simple audio server - MPD sends sound out of the headphone jack, and media is served over the Network via Samba and other protocols. See [MuGammaPi Audi Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub) for more
 * PiMusicBox is also audio, more focused on social and streaming music
@@ -34,7 +38,20 @@ Some of these might be better if you added a [second Ethernet](http://elinux.org
 
 * **RetroPie** - play old fashioned games using a variety of proper game controllers (including PlayStation and XBox) (see [MuGammaPi RetroPie](https://github.com/artmg/MuGammaPi/wiki/RetroPie))
 * **Minecraft Pi** is a great, fun and visually engaging introduction to coding using Python. It is built onto the 'default' NOOBS distro, but you can also find it on the slimmed down [Kano](http://www.kano.me/downloads) distro along with Chromium browser.
-   
+
+### minimalist ###
+
+Keeping things light and quick, with only the minimum required - these are good for building on to make dedicated devices for a specific project.
+
+* **Minibian** - starting from a command line terminal with only the bare essentials, you can add in your own choice of components from the rich variety of packages in the Raspbian universe (backed by Debian).
+
+Other candidates to be reviewed for this section include:
+
+    Yocto, Tiny Core Linux (using a more 'embedded' style of running in memory), DietPi, Arch
+
+Also rans include:
+* SliTaz tries to be lightweight but still cram in as many mini server tools as it can, and a smattering of clients too. 
+
 ### and more ###
 
 The Embedded Linux project has an extensive list of distributions that have been customised or adapted for the Raspberry Pi:
