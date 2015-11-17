@@ -35,7 +35,7 @@ In case you care TTL stands for Transistor-Transistor Logic, which was the origi
 
 ### the software ###
 
-Because you are connecting using the humble old Serial connection standard (RS232), the mainstay of computer communications from the 1970s to the 1990s, it means the software solution is almost always _built-in_ - **telnet**.
+Because you are connecting using the humble old Serial connection standard (RS232), the mainstay of computer communications from the 1970s to the 1990s, it means the software solution will be available on virtually _any_ system.
 
 ### connecting it up
 
@@ -55,7 +55,40 @@ TXD     | Pin 8 (GPIO14)  |
 GND     | Pin 6 (Ground)  | Recommended
 _5VCC_  | _Pin 2 (5V)_    | Preferably NOT connected (see above)
 
+### Software - setup
 
+# check you are a member of the tty group
+groups
+
+# if not add yourself
+sudo usermod -a -G tty $USER
+# you may need to log off and on again to make this setting take effect
+
+# check the USB adapter can be seen
+lsusb
+
+# check which device it is on
+ls -l /dev/ttyUSB*
+
+# install the software
+sudo apt-get install minicom
+
+# configure Serial Port Setup:
+# 
+# A - Serial device: /dev/ttyS0
+# E - Bps/Par/Bits: 115200 8N1
+# F - Hardware Flow Control : No
+# A - Init string: <empty>
+
+minicom -s
+
+### Connecting
+
+Simply use the minicom program. If you prefer a GUI program you could use **screen** instead.
+
+### other research
+
+See also:
 * http://elinux.org/RPi_Serial_Connection
 * http://raspi.tv/2012/how-to-run-raspberry-pi-with-no-monitor-or-network
 
