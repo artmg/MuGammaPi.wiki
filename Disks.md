@@ -28,10 +28,10 @@ sudo fdisk -l
 # supposing your SD card is mmcblk0 then use pne of the following...
 
 # for an img.gz file use 
-gunzip -c path/to/imagefile.img.gz | dd of=/dev/mmcblk0_CHECK_AND_REMOVE_ME
+gunzip -c path/to/imagefile.img.gz | sudo dd of=/dev/mmcblk0_CHECK_AND_REMOVE_ME
 
 # or for a tar.gz file use
-tar xzOf path/to/imagefile.tar.gz | dd bs=1M of=/dev/mmcblk0_CHECK_AND_REMOVE_ME
+tar xzOf path/to/imagefile.tar.gz | sudo dd bs=1M of=/dev/mmcblk0_CHECK_AND_REMOVE_ME
 ```
 As you can see, you cannot just paste these in without **checking the destination drive is correct** and removing from that underscore to the end of the line. Remember if you _dd of=_ to the wrong place **you WILL loose your precious data**. 
 
