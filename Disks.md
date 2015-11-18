@@ -20,6 +20,21 @@ Most Distributions (distros) you are likely to install on your Raspberry Pi will
 
 These instructions assume you are on a debian-like linux operating system, such as Ubuntu, or even Raspbian on a Pi. If you use Windows or a Mac then please see (_link TBC_).
 
+**Beware**: if you specify the **wrong** destination with the _dd_ command you risk loosing data.
+```
+# find the device id of your SD card reader 
+sudo fdisk -l
+
+# supposing your SD card is mmcblk0 then use pne of the following...
+
+# for an img.gz file use 
+gunzip -c path/to/imagefile.img.gz | dd of=/dev/mmcblk0_CHECK_AND_REMOVE_ME
+
+# or for a tar.gz file use
+tar xzOf path/to/imagefile.tar.gz | dd bs=1M of=/dev/mmcblk0_CHECK_AND_REMOVE_ME
+```
+As you can see, you cannot just paste these in without **checking the destination drive is correct** and removing from that underscore to the end of the line. Remember if you _dd of=_ to the wrong place **you WILL loose your precious data**. 
+
 ### Expanding the filesystem ###
 
 Most distributions come as a partition image which is sized just large enough for the files needed for the base installation. This does not leave room for any data, additional programs, or even the temporary files you will inevitably need when actually using the distro. You generally have two options:
