@@ -34,7 +34,12 @@ Printers already have USB cables and power, and a spare ethernet port is availab
 
 * minibian
     * Lieghtweight Operating System but with full range of Raspbian packages available
-* 
+    * 
+* samba
+    * 
+* CUPS 
+    * printing system with a browser-based admin screen 
+*
 
 ## Setup
 
