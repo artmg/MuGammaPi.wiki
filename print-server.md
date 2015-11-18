@@ -15,7 +15,7 @@ Having to go to the printer and manually connect it in to their computer, especi
 1. No need to manually operate
 2. No screen or keyboard	X
 3. Automatic updates and reboot at night time
-4. Automatic IP address
+4. Automatic IP address X
 5. Automatic discovery – others computers can easily find the print server on the network
 6. Always turned on
 
@@ -34,12 +34,13 @@ Printers already have USB cables and power, and a spare ethernet port is availab
 
 * minibian
     * Lieghtweight Operating System but with full range of Raspbian packages available
-    * 
+    * DHCP for automatic IP address
 * samba
     * 
 * CUPS 
     * printing system with a browser-based admin screen 
-*
+* avahi-discover
+    * allows people with devices on to automatically discover printers on this print server 
 
 ## Setup
 
@@ -54,4 +55,4 @@ ssh root@print-server
 ```
 * [manually expand partition](http://elinux.org/RPi_Resize_Flash_Partitions#Manually_resizing_the_SD_card_on_Raspberry_Pi)
 
- 
+* allow any remote device to access CUPS control panel
