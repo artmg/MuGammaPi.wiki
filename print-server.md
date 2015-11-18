@@ -31,3 +31,22 @@ Having to go to the printer and manually connect it in to their computer, especi
 Printers already have USB cables and power, and a spare ethernet port is available
 
 ### Software Specification
+
+* minibian
+    * Lieghtweight Operating System but with full range of Raspbian packages available
+* 
+
+## Setup
+
+* download minibian image from http://sourceforge.net/projects/minibian/files/latest/download?source=files
+* copied onto sd card - see [instructions](https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images)
+* edited /etc/hostname (see [here](https://github.com/artmg/MuGammaPi/wiki/Disks#headless-setup)) to **print-server**
+* inserted SD Card into Pi, connected to ethernet, powered on
+
+```
+# connect to pi console
+ssh root@print-server
+```
+* [manually expand partition](http://elinux.org/RPi_Resize_Flash_Partitions#Manually_resizing_the_SD_card_on_Raspberry_Pi)
+
+ 
