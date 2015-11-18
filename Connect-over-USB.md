@@ -46,7 +46,16 @@ Some cables and boards have a 5v power wire that comes straight from the USB on 
 * the microUSB power socket has voltage regulation, to prevent flucuating levels in your power line from frying the Pi's circuitry. The **GPIO power pin does NOT** have that protection.
 * if you unplug the USB to reset the data signals into the Pi, you would also cut the power to the Pi - it might be easier to have data and power connected independently
 
-My board does not a 5v power line anyhow, so I have no choice :)
+My FT232RL board does not a 5v power line anyhow, so I have no choice :)
+
+#### Precautions ####
+
+5 volts and up to 2 amps is not going to give your fingers more than a little tingle if you touch something wrong. However if you slip as you are making connections with live circuits, you may accidentally connect (or '_short_') components with more current than they can tolerate, so you could damage (or '_fry_') the electronics on your Pi circuit board. 
+
+* start with no power - do **not** connect _either_ your Pi nor your USB-TTL board to the power adaptor not to a computer's USB (which will supply power) **UNTIL** you have finished connecting your data wiring leads, and have verified that the right pin on one side goes to the right pin on the other side, following the table below
+* you should always be cautious with the two 5V pins (pin 2 and pin 4, on the outer corner of the GPIO header) - most other pins can only tolerate up to 3.3v, so do not connect or short them to these two pins. 
+
+#### pin connection table
 
 FTL PIN | GPIO PIN        | Comment
 --------|-----------------|---------
@@ -57,6 +66,7 @@ _5VCC_  | _Pin 2 (5V)_    | Preferably NOT connected (see above)
 
 ### Software - setup
 
+```
 # check you are a member of the tty group
 groups
 
@@ -81,6 +91,7 @@ sudo apt-get install minicom
 # A - Init string: <empty>
 
 minicom -s
+```
 
 ### Connecting
 
