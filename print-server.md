@@ -60,7 +60,7 @@ apt-get update
 apt-get install -y samba cups avahi-discover
 # Add current user to printer admins group
 usermod -a -G lpadmin $USER
-vi /etc/cups/cupds.conf
+vi /etc/cups/cupsd.conf
 ```
 and change the sections as follows
 
@@ -95,9 +95,38 @@ Port 631
 
 ```
 
+then 
+```
+vi /etc/samba/smb.conf
+```
+and change the sections as follows
+
+```
+
+   workgroup = WORKGROUP
+   wins support = yes
+
+   printing = cups
+   printcap name = cups
+
+[printers]
+   comment = All Printers
+   browseable = yes
+   printable = yes
+   guest ok = yes
+
+# Windows clients look for this share name as a source of downloadable
+# printer drivers
+[print$]
+   comment = Printer Drivers
+   path = /usr/share/cups/drivers
+   browseable = yes
+   read only = yes
+   guest ok = yes
+
+```
 
 
-* allow any remote device to access CUPS control panel
 
 
 * credit
