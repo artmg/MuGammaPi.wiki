@@ -58,6 +58,8 @@ ssh root@print-server
 # as root on minibian no need for sudo
 apt-get update
 apt-get install -y samba cups avahi-discover
+# Add current user to printer admins group
+usermod -a -G lpadmin $USER
 ```
 
 
