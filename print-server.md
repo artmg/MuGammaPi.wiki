@@ -60,7 +60,41 @@ apt-get update
 apt-get install -y samba cups avahi-discover
 # Add current user to printer admins group
 usermod -a -G lpadmin $USER
+vi /etc/cups/cupds.conf
 ```
+and change the sections as follows
+
+```
+## Only listen for connections from the local machine.
+#Listen localhost:631
+#Listen /var/run/cups/cups.sock
+
+# Listen on any interface to port 631
+Port 631
+# credit - https://help.ubuntu.com/lts/serverguide/cups.html
+
+# Restrict access to the server...
+<Location />
+  Order allow,deny
+  Allow all #### Anyone can access
+</Location>
+
+# Restrict access to the admin pages...
+<Location /admin>
+  Order allow,deny
+  Allow all #### Anyone can administer
+</Location>
+
+# Restrict access to configuration files...
+<Location /admin/conf>
+#  AuthType Default
+#  Require user @SYSTEM
+  Order allow,deny
+  Allow all #### Anyone can change config
+</Location>
+
+```
+
 
 
 * allow any remote device to access CUPS control panel
