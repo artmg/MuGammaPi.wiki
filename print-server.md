@@ -54,5 +54,23 @@ Printers already have USB cables and power, and a spare ethernet port is availab
 ssh root@print-server
 ```
 * [manually expand partition](http://elinux.org/RPi_Resize_Flash_Partitions#Manually_resizing_the_SD_card_on_Raspberry_Pi)
+```
+# as root on minibian no need for sudo
+apt-get update
+apt-get install -y samba cups avahi-discover
+```
+
 
 * allow any remote device to access CUPS control panel
+
+
+* credit
+    * [http://www.linuxuser.co.uk/tutorials/wireless-raspberry-pi-print-server]
+    * [http://oliverbusse.notesx.net/Privat/raspberry.nsf/id/JUND-95VRCY]
+* help
+    * [https://www.raspberrypi.org/forums/viewtopic.php?f=36&t=17662]
+    * [https://wiki.samba.org/index.php/Setup_a_Samba_print_server]
+
+## potential improvements
+
+* run the services as a user which is NOT root
