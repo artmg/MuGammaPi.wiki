@@ -33,12 +33,20 @@ Printers already have USB cables and power, and a spare ethernet port is availab
 ### Software Specification
 
 * minibian
-    * Lieghtweight Operating System but with full range of Raspbian packages available
-    * DHCP for automatic IP address
-* samba
-    * 
-* CUPS 
-    * printing system with a browser-based admin screen 
+    * features
+        * Light-weight Operating System but with full range of Raspbian packages available
+        * DHCP for automatic IP address
+    * settings
+        * use default root user (see Improvements below)
+* Samba
+    * share Printers (and Printer Drivers) with Windows users
+* CUPS
+    * features 
+        * Linux printing system
+        * makes drivers available to clients
+        * browser-based administrative control and operator panel
+    * settings
+        * no authentication (allow connected users to perform ANY action)
 * avahi-discover
     * allows people with devices on to automatically discover printers on this print server 
 
@@ -47,13 +55,15 @@ Printers already have USB cables and power, and a spare ethernet port is availab
 * download minibian image from http://sourceforge.net/projects/minibian/files/latest/download?source=files
 * copied onto sd card - see [instructions](https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images)
 * edited /etc/hostname (see [here](https://github.com/artmg/MuGammaPi/wiki/Disks#headless-setup)) to **print-server**
+* [manually expand partition](http://elinux.org/RPi_Resize_Flash_Partitions#Manually_resizing_the_SD_card_on_Raspberry_Pi)
 * inserted SD Card into Pi, connected to ethernet, powered on
 
 ```
 # connect to pi console
+# default password is raspberry
 ssh root@print-server
 ```
-* [manually expand partition](http://elinux.org/RPi_Resize_Flash_Partitions#Manually_resizing_the_SD_card_on_Raspberry_Pi)
+
 ```
 # as root on minibian no need for sudo
 apt-get update
@@ -72,6 +82,10 @@ and change the sections as follows
 # Listen on any interface to port 631
 Port 631
 # credit - https://help.ubuntu.com/lts/serverguide/cups.html
+
+# Default authentication type, when authentication is required...
+# DefaultAuthType Basic
+DefaultAuthType None
 
 # Restrict access to the server...
 <Location />
@@ -102,10 +116,16 @@ vi /etc/samba/smb.conf
 and change the sections as follows
 
 ```
+[global]
+
+## Browsing/Identification ###
 
    workgroup = WORKGROUP
    wins support = yes
 
+### Printer Services - using CUPS (NEW sub-section towards end of [global] )
+
+   load printers = yes
    printing = cups
    printcap name = cups
 
@@ -114,6 +134,11 @@ and change the sections as follows
    browseable = yes
    printable = yes
    guest ok = yes
+   path = /var/lib/samba/printers
+#   path = /var/spool/samba/
+
+# ?   use client driver = yes 
+
 
 # Windows clients look for this share name as a source of downloadable
 # printer drivers
@@ -123,10 +148,9 @@ and change the sections as follows
    browseable = yes
    read only = yes
    guest ok = yes
+   write list = root, @lpadmin
 
 ```
-
-
 
 
 * credit
@@ -135,7 +159,10 @@ and change the sections as follows
 * help
     * [https://www.raspberrypi.org/forums/viewtopic.php?f=36&t=17662]
     * [https://wiki.samba.org/index.php/Setup_a_Samba_print_server]
+    * [Samba manual - Chapter 22. CUPS Printing Support - Part III. Advanced Configuration](https://www.samba.org/samba/docs/man/Samba-HOWTO-Collection/CUPS-printing.html)
 
 ## potential improvements
 
 * run the services as a user which is NOT root
+    * best-practice security recommends only grant least privilege required
+
