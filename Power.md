@@ -21,6 +21,14 @@ In addition, by default there is up to **600mA** available in total across the f
 
 Devices like keyboards and mice do not have their own power, so may draw more current from the USB ports. Other devices have their own independent power supply (such as printers or externally powered disk drives), and these should draw very little current from the USB ports. If, however, the data connection cable has any extra circuitry, e.g. converting USB to Serial Port, then this will draw current from your Pi.
 
+#### turn USB off to save power 
+
+If you are very limited to the total power available (e.g. running on battery), BabaAwesam has [suggestions for reducing the drain from the USB controller](http://babaawesam.com/2014/01/24/power-saving-tips-for-raspberry-pi/) and the comments supply other suggestions for ways to shut down circuitry (like HDMI) to reduce consumption further. Some people recommend sticking to the older Model A if you want better longevity with a battery power supply.  
+
+### hard disk power
+
+See some [utilities and configurations to spin down hard disks](http://www.htpcguides.com/spin-down-and-manage-hard-drive-power-on-raspberry-pi/) to conserve power.
+
 ### total limit ###
 
 The micro USB power socket [limits the total draw](https://www.raspberrypi.org/forums/viewtopic.php?f=46&t=98664) into the Pi at 2A.
