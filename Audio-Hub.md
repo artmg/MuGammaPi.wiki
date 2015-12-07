@@ -94,6 +94,29 @@ If you modify your network configuration and can't connect over the network beca
 
 Note that your changes here will NOT be reflected if you go into Volumio's configuration interface.
 
+#### announce the shares
+
+Any local music files are shared automatically as part of the default configuration. 
+To improve your ability to see these shares on the network you could ensure that Avahi announces them. 
+
+```
+# Manually add a generic Samba entry into the local list of services to advertise 
+cat > /etc/avahi/services/smb.service <<EOF!
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+ <name replace-wildcards="yes">%h</name>
+ <service>
+   <type>_smb._tcp</type>
+   <port>445</port>
+ </service>
+</service-group>
+EOF!
+
+# restart the Avahi service
+service avahi-daemon restart
+```
+
 ## Research notes
 
 ### headless pi music articles
