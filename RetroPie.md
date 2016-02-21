@@ -77,7 +77,7 @@ searching for **FBA "0.2.97.36" romset** should give some hits
 # This should Expand With Paths ALL partXX files into the current dir
 unrar x -e path/*.part01.rar 
 # or maybe without -e ?
-# or for f in *.rar;do unrar x $f;done
+# or for f in *.rar;do unrar x -r -y "$f";done
 ```
 
 #### Copying ####

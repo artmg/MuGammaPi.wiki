@@ -68,4 +68,8 @@ Although different Distros have their own specific installation instructions, mo
 * (optionally expand partitions where required)
 * continue with the distro-specific installation instructions
 
-For help with writing your distro image to the SD card please see [https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images]
+For help with writing your distro image to the SD card please see:
+
+* [https://github.com/artmg/Lubuild/master/help/configure/write-Distro-to-flash.md]
+* [https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images]
+
