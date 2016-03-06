@@ -1,3 +1,4 @@
+
 ## Requirement
 
 * Software to play audio files and online streams
@@ -5,6 +6,13 @@
 * remote control from android app
 
 ## Software
+
+### Kodi (overkill?)
+
+The requirements CAN be met by using Kodi software, 
+but this actually offers a much wider range of features 
+and may therefore also take longer to configure. 
+For more on Kodi please see [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
 
 ### Dedicated Distros
 
@@ -56,6 +64,7 @@ Simple way to use MPD with android client: http://www.instructables.com/id/Linux
     # ArchLinux page on setup - https://wiki.archlinux.org/index.php/Music_Player_Daemon
     # ArchLinux page on troubleshooting https://wiki.archlinux.org/index.php/Music_Player_Daemon/Troubleshooting
     # or consider whether mopidy might be simpler https://docs.mopidy.com/en/latest/installation/raspberrypi/
+
 
 ## Volumio
 
@@ -117,6 +126,8 @@ EOF!
 service avahi-daemon restart
 ```
 
+
+
 ## Research notes
 
 ### headless pi music articles
@@ -138,10 +149,20 @@ service avahi-daemon restart
 For squeezebox also see Logitech Squeezebox Touch hardware
 
 see also [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
+
+### hardware extras
+
+As an alternative to the on-board audio chipset, use an external sound card or USB DAC. 
+Even cheap devices may give an improved sound quality:
+* Behringer UCA202
+* hifiberry
+
+
 Network Sync
 ------------
 
 WinAMP syncs with Windows boxes - what about SMB?
+
 
 
 

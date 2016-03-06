@@ -59,6 +59,9 @@ You can use File Manager or Terminal to rename the worlds in their saved folder,
 
 ## Server
 
+see also the more in-depth server configurations in Lubuild 
+[https://github.com/artmg/lubuild/blob/master/help/use/games-Minecraft.md]
+
 ### general server setup  
 
 The official download site for Minecraft Server is the same as the client - http://minecraft.net/download.jsp

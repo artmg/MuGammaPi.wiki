@@ -152,7 +152,6 @@ and change the sections as follows
 
 ```
 
-
 * credit
     * [http://www.linuxuser.co.uk/tutorials/wireless-raspberry-pi-print-server]
     * [http://oliverbusse.notesx.net/Privat/raspberry.nsf/id/JUND-95VRCY]
@@ -160,6 +159,10 @@ and change the sections as follows
     * [https://www.raspberrypi.org/forums/viewtopic.php?f=36&t=17662]
     * [https://wiki.samba.org/index.php/Setup_a_Samba_print_server]
     * [Samba manual - Chapter 22. CUPS Printing Support - Part III. Advanced Configuration](https://www.samba.org/samba/docs/man/Samba-HOWTO-Collection/CUPS-printing.html)
+
+For more information on using Samba, please 
+see [https://github.com/artmg/lubuild/blob/master/help/configure/network-shares-with-Samba.md]
+
 
 ## potential improvements
 

@@ -13,6 +13,11 @@ A Media Centre (for those who prefer the European spelling)...
 
 ## Software
 
+Note this is primarily about the installing the server software. 
+For more details on software, especially regarding remote control, 
+see [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+
+
 ### Dedicated Distros
 
 #### Kodi = eX-BMC project
@@ -49,9 +54,11 @@ The Distros
 
 #### other
 
-* Volumio (was RaspyFi) is more audio-oriented? - see Audi Hub for more
+* Volumio (was RaspyFi) is more audio-oriented
+    * for details see [Audio Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub)
 * PiMusicBox is also audio, more focused on social and streaming music
   
+
 ## OSMC
 
 ### install options 
@@ -151,6 +158,129 @@ USB ports can perform faster RW than SD card,
 so consider booting from SD to s/w installed on USB drive
 Also despite Pi only has USB 2.0, a USB 3.0 media drive may throughput more  
 https://osmc.tv/help/wiki/pi-usb
+
+
+## OpenELEC
+
+OpenELEC turns a generic piece of hardware into a dedicated Kodi appliance. 
+Rather than using an existing distro with Kodi pre-installed, it is a custom built Linux Embedded OS. 
+There are generic 64/32-bit builds for most common graphics chipsets, as well as a Raspberry Pi build. 
+
+See [http://wiki.openelec.tv/index.php/Main_Page]
+
+### Partitions ###
+
+Here is information about install OpenELEC 
+as Triple Boot on top of Windows and Ubuntu. 
+
+* OE_BOOT
+    * required
+    * bootable
+    * recommended 1GB
+    * contents: KERNEL and SYSTEM files from distro image
+* OE_DATA
+    * required (for persisting data - will it work 'live' without??)
+    * state data like thumbnails and meta-databases
+    * **also stores config??**
+    * using 6GB in this example
+
+credit - [http://wiki.openelec.tv/index.php/Dual_Boot]
+
+
+#### Partitioning issues ####
+
+* No free (unpartitioned) space on HDD.
+* can shrink Windows Partition to make space
+* This will put OpenELEC between Windows & Ubuntu
+* Need to expand the Extended Partition to make space for two new logical partitions at the start of the Extended
+* Must leave current partitions AS THEY ARE at the end of the repartitioning, so that data is left intact (non-destructively)
+* deleting partitions in FDISK and recreating them did NOT put the partitions back in the same places
+* had to use **gparted** to resize the Extended Partition forward to insert the two extra partitions required
+    * found gparted on Lubuntu "Live USB Installer"
+* 
+
+Move this **OUT** to Distros or Partitions?
+
+### Installation ###
+
+* credit - [http://wiki.openelec.tv/index.php/Dual_Boot]
+* see also [http://wiki.openelec.tv/index.php/Manual_Installation]
+
+* Copy Files
+* add to grub
+* ensure the partition was set as BOOTable
+
+
+```
+#!/bin/sh
+#
+# /etc/grub.d/40_custom
+# credit - http://wiki.openelec.tv/index.php/Dual_Boot
+#
+exec tail -n +3 $0
+# This file provides an easy way to add custom menu entries.  Simply type the
+# menu entries you want to add after this comment.  Be careful not to change
+# the 'exec tail' line above.
+#
+menuentry "OpenELEC" {
+   search --set=root --label OE_SYSTEM --hint hd0,msdos9
+   linux /KERNEL boot=LABEL=OE_SYSTEM disk=LABEL=OE_DATA quiet
+}
+menuentry "OpenELEC debugging" {
+   search --set=root --label OE_SYSTEM --hint hd0,msdos9
+   linux /KERNEL boot=LABEL=OE_SYSTEM disk=LABEL=OE_DATA debugging
+}
+
+```
+
+#### hardware compatibility ####
+
+DMI: Acer Aspire Revo R3600/MCP7A, BIOS P01-A02 04/30/2009
+
+```
+ A start job is running for Xorg Server
+
+ Started Xorg Server / Fluxbox / Started Kodi Media Center
+ Reached target Kodi Mediacenter interface
+ 
+ failed to start xorg.
+ is your GPU supported?
+```
+
+* lspci output
+    * most components NVIDIA Corporation MCP79 xxxxxxx
+    * except wifi is Qualcomm Atheros AR242x / AR542x Wireless Network Adapter
+    * VGA Compatible controller [0300]: NVIDIA Corporation ION VGA [10de:087d] (revb1)
+* Specs (from a review in 2009)
+    * Uses NVidia ION GPU (rather than integrated Intel GPU) for improved HD playback rendering
+    * 1.6GHz Atom 230 + NVidia GeForce 9400M graphics
+        * Graphic RAM: 256MB ?
+    * does it have HDMI out as well as VGA?
+    * 2GB RAM ?
+    * 160GB HDD
+
+Need to use the **OpenELEC Nvidia_Legacy Builds** for older devices including ION
+
+
+### Services
+
+#### UPnP / DLNA
+
+* Settings / Services / UPnP / Allow control of XBMC via UPnP: CHECK
+* (also Services / General / Device Name)
+* help - [http://kodi.wiki/view/UPnP/Client]
+* Issues:
+    * UPnP/DLNA Service does not appear
+        * SSDP cannot see server
+        * tried also enabling AirPlay - no change
+        * what does **kodi.log** show?
+        * try exiting and restarting Kodi
+            * option to start Kodi only after the network is available (OpenElec)
+            * [http://openelec.tv/forum/134-usage/75765#157229]
+        * others having similar? [http://forum.kodi.tv/showthread.php?tid=214187]
+        * try workaround in [https://discourse.osmc.tv/t/upnp-dlna-not-working/8020]
+
+
 
 
 ## OLD NOTES to file
