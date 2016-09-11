@@ -51,6 +51,22 @@ Use your Disk Partition management program (e.g. **gnome-disk**) to create a new
 
 Note that _some_ distros come with multiple partitions, and therefore expect to be written to the disk (e.g. _/dev/sdc_) rather than to an individual parititon (e.g. _/dev/sdc**1**_). In these cases the upgrade procedure would make you loose your secondary data partiton and all its data. Still, as long as you have kept a copy of this data somewhere, you can always recreate the secondary data partition before re-doing the expand filesystem. 
 
+### Alternative disk configurations ###
+
+<Could do with some comparative facts about USB speed vs SD speed of the Pi here>
+
+As an alternative to storing the main OS on the SD card, you can use USB-connected devices. 
+These might be USB thumb (flash) drives, USB Hard disk drives (USB HDD) or USB Solid State Drives (USB SSD).
+
+Your options for alternate boot paths include:
+* ReadOnly distro with Write files on USB
+* BootOnly from SD with main Root on USB
+ 
+For more info see:
+* step-by-step for BootOnly towards USB: [https://samhobbs.co.uk/2013/10/speed-up-your-pi-by-booting-to-a-usb-flash-drive]
+* the Pi's Boot Process explained: [https://thekandyancode.wordpress.com/2013/09/21/how-the-raspberry-pi-boots-up/]
+
+
 ### Headless setup ###
 
 It may be that you can't (or don't want) to connect a screen, keyboard and mouse to your Pi when you set it up - this is known as a _headless_ configuration. You will find some useful resources explaining the process in the following links:
