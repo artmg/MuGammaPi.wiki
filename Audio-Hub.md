@@ -5,6 +5,13 @@
 * headless Raspberry Pi hardware (no screen or keyboard)
 * remote control from android app
 
+see also:
+* [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
+    * Full media centre solutions for Pi, rather than simple audio
+* [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+    * For more details on software including clients and especially regarding remote control
+
+
 ## Software
 
 ### Kodi (overkill?)
@@ -14,10 +21,25 @@ but this actually offers a much wider range of features
 and may therefore also take longer to configure. 
 For more on Kodi please see [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
 
-### Dedicated Distros
+
+### Volumio
+
+https://volumio.org/
+
+Volumio is a dedicated distro, previously known as Raspyfi. 
+
+It is based on Linux MPD (Music Player Daemon - see below).
+It comes with a self-expanding installer ready to go onto an SD card (2GB or more)
+and a simple browser-based interface to configure all options. 
+
+Music can be based on an extended partition, another USB or on a NAS.
+
+For full details see [Service.IN\Setup\Pi Volumio.md]
+
+
+### Other Dedicated Distros
 
 These are aimed at RPi hardware and use MPD as (part of) their music system:
-* volumio (previous Raspyfi) - https://volumio.org/
 * Archphile - http://archphile.org/
 
 others may include:
@@ -66,67 +88,6 @@ Simple way to use MPD with android client: http://www.instructables.com/id/Linux
     # or consider whether mopidy might be simpler https://docs.mopidy.com/en/latest/installation/raspberrypi/
 
 
-## Volumio
-
-This is a dedicated distro, copied onto SD using dd, at which point it is ready to go
-
-https://volumio.org/
-
-download the installer, unzip it and dd it on
-
-This creates a small 79MB FAT boot partition and a main EXT3 parition (currently 1.7G). 
-
-If you want to add songs directly onto the SD card media, expand the partition as per FAQ entry: https://volumio.org/forum/faq-and-the-answers-for-t1545.html 
-
-The alternative, to create an extra FAT32 partition on the end, would still leave you having to add an extra mount option for the partition and then create the symlink (see in FAQ https://volumio.org/forum/faq-and-the-answers-for-t1545.html ) and you still risk loosing the partition when re-flashing newer version.
-
-See [Disks # Distro Images](https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images) for more information.
-
-Once you have done this you may copy files into /var/lib/mpd/music - if you are doing this remotely, then use the WEBRADIO share as this one is non symlinked to a mount point, but is just a folder containing .pls files
-
-
-
-#### console access
-
-By default, ssh as user=root and password=volumio
-
-#### reconfigure
-
-If you modify your network configuration and can't connect over the network because you had fixed IP addresses, you can whip out the SD card and modify the files:
-
-* /etc/network/interfaces
-    * fixed IP and gateway
-* /etc/resolve.conf
-    * nameserver IP address
-* /etc/hostname
-    * computer name
-
-Note that your changes here will NOT be reflected if you go into Volumio's configuration interface.
-
-#### announce the shares
-
-Any local music files are shared automatically as part of the default configuration. 
-To improve your ability to see these shares on the network you could ensure that Avahi announces them. 
-
-```
-# Manually add a generic Samba entry into the local list of services to advertise 
-cat > /etc/avahi/services/smb.service <<EOF!
-<?xml version="1.0" standalone='no'?>
-<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
-<service-group>
- <name replace-wildcards="yes">%h</name>
- <service>
-   <type>_smb._tcp</type>
-   <port>445</port>
- </service>
-</service-group>
-EOF!
-
-# restart the Avahi service
-service avahi-daemon restart
-```
-
-
 
 ## Research notes
 
@@ -152,8 +113,11 @@ see also [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
 
 ### hardware extras
 
-As an alternative to the on-board audio chipset, use an external sound card or USB DAC. 
-Even cheap devices may give an improved sound quality:
+As an alternative to the on-board audio chipset, use an external sound card or USB DAC 
+(Digital to Analogue Convertor). Some of these are available as HAT expansion boards
+for the Pi. Even cheap devices may give an improved sound quality. 
+
+* IQaudio Pi-DAC+ Full HD Audio Card
 * Behringer UCA202
 * hifiberry
 

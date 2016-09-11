@@ -11,11 +11,18 @@ A Media Centre (for those who prefer the European spelling)...
 * Connect a Blu Ray drive to play pre-recorded Blu Ray and DVD disks
   * optionally to burn additional discs from various sources
 
+
+see also:
+* [Audio Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub)
+    * Simpler solutions for rendering audio files and web radio streams
+* [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+    * For more details on software including clients and especially regarding remote control
+
+
 ## Software
 
 Note this is primarily about the installing the server software. 
-For more details on software, especially regarding remote control, 
-see [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+See other options above
 
 
 ### Dedicated Distros
