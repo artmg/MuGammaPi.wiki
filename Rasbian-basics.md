@@ -13,8 +13,15 @@ otherwise for a full desktop choose the regular Raspbian.
 
 ### write
 
-See [GitHub/Lubuild.files/help/configure/write-Distro-to-flash.md] 
-for safe **mkusb** image writing procedures or for links to the simple dd method
+* Simple
+    * dd
+* Safe
+    * mksub
+
+See https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md 
+for safe **mkusb** image writing procedures or for links to the simple dd method.
+
+### expand partition ?
 
 FYI Jesse Lite 1602 produced an MBR device with the following partitions:
 
@@ -22,8 +29,9 @@ FYI Jesse Lite 1602 produced an MBR device with the following partitions:
 * 60MB FAT 'boot' (LBA, no bootable flag)
 * 1.3GB Linux
 
-See [GitHub/Lubuild.files/help/configure/write-Distro-to-flash.md] 
-to understand how to expand this second partition to fill the free space
+See https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md 
+to understand how to expand this latter partition to fill the free space
+
 
 ### set hostname before initial boot
 
