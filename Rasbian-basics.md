@@ -35,6 +35,8 @@ to understand how to expand this latter partition to fill the free space
 
 ### set hostname before initial boot
 
+TTD: Check consistency of variable names with other sections
+
 ```
 # take mount point from label set earlier (or set by hand)
 MOUNT_POINT=$MEDIA_LABEL-disk 
@@ -75,6 +77,32 @@ size     | device         | mountpoint
 the rest | /dev/root      | /
 
 Before updates the Boot partition is only about 34% utilised
+
+#### Automount
+
+If you have additional disks (drives, pendrives, etc) permanently plugged in 
+then you will probably want to automatically mount them at boot time. 
+```
+
+# simple steps - credit [http://www.raspberrypi-spy.co.uk/2014/05/how-to-mount-a-usb-flash-disk-on-the-raspberry-pi/]
+# more detail - credit [http://www.htpcguides.com/properly-mount-usb-storage-raspberry-pi/]
+ls -l /dev/disk/by-uuid/
+
+MEDIA_UUID= # copy from above
+MEDIA_FSTYPE=vfat # or ext3 or ntfs-3g
+MOUNT_POINT=/mnt/MyMountName
+MOUNT_OPTS=,uid=pi,gid=pi # leave blank if Ext filesystem
+
+# NB: Linux FHS definition is ambiguous whether persistently mounted drives in fstab belong in /mnt or /media 
+# for now we follow the 'majority' of interpretations, which seem to use /mnt 
+sudo mkdir -p $MOUNT_POINT
+sudo chown -R pi:pi $MOUNT_POINT
+
+cat <<EOF | sudo tee --append /etc/fstab
+UUID=$MEDIA_UUID $MOUNT_POINT $MEDIA_FSTYPE auto,nofail,noatime,users,rw$MOUNT_OPTS 0 0
+EOF
+
+```
 
 
 ## other config
