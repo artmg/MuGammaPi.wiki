@@ -65,7 +65,7 @@ Your options for alternate boot paths include:
 For more info see:
 * step-by-step for BootOnly towards USB: [https://samhobbs.co.uk/2013/10/speed-up-your-pi-by-booting-to-a-usb-flash-drive]
 * the Pi's Boot Process explained: [https://thekandyancode.wordpress.com/2013/09/21/how-the-raspberry-pi-boots-up/]
-
+* automatically mounting external drives in Raspbian: [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#Automount]
 
 ### Headless setup ###
 
