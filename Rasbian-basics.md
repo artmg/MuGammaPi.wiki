@@ -18,7 +18,7 @@ otherwise for a full desktop choose the regular Raspbian.
 * Safe
     * mksub
 
-See https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md 
+See [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md]
 for safe **mkusb** image writing procedures or for links to the simple dd method.
 
 ### expand partition ?
@@ -36,7 +36,9 @@ to understand how to expand this latter partition to fill the free space
 ### set hostname before initial boot
 
 ```
-MEDIA_ROOT=/media/$USER/<mountPoint>
+# take mount point from label set earlier (or set by hand)
+MOUNT_POINT=$MEDIA_LABEL-disk 
+MEDIA_ROOT=/media/$USER/$MOUNT_POINT
 NEWHOSTNAME=MyRaspbianName
 
 export NEWHOSTNAME
@@ -47,10 +49,39 @@ sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MEDIA_ROOT/etc/hosts
 sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MEDIA_ROOT/etc/hostname
 ```
 
-### MANUAL
-### add wifi if present through GUI
+## first boot
 
-### set hostname 
+### obtain MAC Address
+```
+# If you want to check the MAC address of the new hardware, once booted remotely:
+ping -c 1 $NEWHOSTNAME
+arp -a
+```
+
+### log on
+```
+# or use new hostname 
+ssh pi@$NEWHOSTNAME
+# default password is raspberry
+```
+
+### disk layout
+
+The two partitions will be presented to the running OS as:
+
+size     | device         | mountpoint
+---------|----------------|------------
+60M      | /dev/mmcblk0p1 | /boot
+the rest | /dev/root      | /
+
+Before updates the Boot partition is only about 34% utilised
+
+
+## other config
+
+NB: adding wifi (if present) is MANUAL through GUI!
+
+### set hostname AFTER boot if not done previously
 
 ```
 echo "Enter new hostname: "
@@ -79,23 +110,4 @@ sudo apt-get install -y libnss-mdns
 # debug
 # http://askubuntu.com/questions/460371/trouble-using-ssh-and-avahi
 ```
-
-## first boot
-
-### log on
-
-# or use new hostname 
-ssh pi@$NEWHOSTNAME
-# default password is raspberry
-
-### disk layout
-
-The two partitions will be presented to the running OS as:
-
-size     | device         | mountpoint
----------|----------------|------------
-60M      | /dev/mmcblk0p1 | /boot
-the rest | /dev/root      | /
-
-Before updates the Boot partition is only about 34% utilised
 
