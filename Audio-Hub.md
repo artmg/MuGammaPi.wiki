@@ -53,13 +53,12 @@ others may include:
 
 ### Music Player Daemon (MPD)
 
-Linux Music Player Daemon (MPD) is a client-server architecture where MPD is controlled by Music Player Clients (MPC). It is available for the Pi with dedicated distros, such as mpdpup
+Linux Music Player Daemon (MPD) is a client-server architecture where MPD is controlled by Music Player Clients (MPC) - for more detail see [http://www.musicpd.org/]. the MPD wiki.
 
-see http://www.musicpd.org/ the MPD wiki
+The Pi has dedicated distros based around MPD, such as mpdpup, or Volumio (see above). Or you can simply install MPD yourself (e.g. [http://www.instructables.com/id/Linux-music-server-controlled-by-an-Android-device/])
 
-For an exhaustive list of MPC clients see http://mpd.wikia.com/wiki/Clients but to get started on Android consider MPDroid and Lubuntu perhaps QMpdClient
+If you're not sure which MPC client to use, try starting on Android with **MPDroid** and Lubuntu perhaps with **QMpdClient**. For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients], or check out some of our choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md].
 
-Simple way to use MPD with android client: http://www.instructables.com/id/Linux-music-server-controlled-by-an-Android-device/
 
 ### setup
 
