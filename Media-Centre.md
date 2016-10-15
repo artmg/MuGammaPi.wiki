@@ -177,36 +177,10 @@ See [http://wiki.openelec.tv/index.php/Main_Page]
 
 ### Partitions ###
 
-Here is information about install OpenELEC 
-as Triple Boot on top of Windows and Ubuntu. 
+For information about installing OpenELEC 
+as Triple Boot on top of Windows and Ubuntu, 
+see [https://github.com/artmg/lubuild/blob/master/help/configure/Disks-and-layout.md]
 
-* OE_BOOT
-    * required
-    * bootable
-    * recommended 1GB
-    * contents: KERNEL and SYSTEM files from distro image
-* OE_DATA
-    * required (for persisting data - will it work 'live' without??)
-    * state data like thumbnails and meta-databases
-    * **also stores config??**
-    * using 6GB in this example
-
-credit - [http://wiki.openelec.tv/index.php/Dual_Boot]
-
-
-#### Partitioning issues ####
-
-* No free (unpartitioned) space on HDD.
-* can shrink Windows Partition to make space
-* This will put OpenELEC between Windows & Ubuntu
-* Need to expand the Extended Partition to make space for two new logical partitions at the start of the Extended
-* Must leave current partitions AS THEY ARE at the end of the repartitioning, so that data is left intact (non-destructively)
-* deleting partitions in FDISK and recreating them did NOT put the partitions back in the same places
-* had to use **gparted** to resize the Extended Partition forward to insert the two extra partitions required
-    * found gparted on Lubuntu "Live USB Installer"
-* 
-
-Move this **OUT** to Distros or Partitions?
 
 ### Installation ###
 
@@ -216,6 +190,24 @@ Move this **OUT** to Distros or Partitions?
 * Copy Files
 * add to grub
 * ensure the partition was set as BOOTable
+
+#### download OpenELEC
+
+<http://openelec.tv/get-openelec>
+
+circa 150MB
+
+Open the archive and copy the files to the SYS partition
+
+#### add to GRUB
+
+see Dual Boot article
+
+
+#### install Browser
+
+Opera -
+<http://mymediaexperience.com/how-to-install-xbmc-linux-in-15-minutes-with-openelec/>
 
 
 ```
