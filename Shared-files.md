@@ -2,6 +2,28 @@
 
 To share files so that Windows and Linux clients can access them easily across the network, use Samba.
 
+If you want sharing JUST for Linux clients then NFS is simpler - see [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md]
+
+
+### Explanation
+
+Samba is an SMB server. 
+It runs a daemon listening at port 445 that uses Server Message Blocks 
+to share files and printers across a network. 
+It has also been known as CIFS, the Common Internet File System. 
+Because it is the default way for Windows to share files, 
+it is commonly used as a cross-platform solution from Linux servers 
+(rather than just using the NFS Network File System that only Unix understands). 
+See more info at [https://en.wikipedia.org/wiki/Server_Message_Block]
+
+This Samba config file also turns on WINS, 
+the Windows Internet Naming Service, 
+so that computer names are broadcast and can be used instead of IP addresses
+
+For more advanced configurations, please 
+see [https://github.com/artmg/lubuild/blob/master/help/configure/network-shares-with-Samba.md]
+
+
 ### Install
 
  sudo apt-get install -y samba samba-common-bin
@@ -33,20 +55,3 @@ wins support = yes
    public=no
 ```
 
-### Explanation
-
-Samba is an SMB server. 
-It runs a daemon listening at port 445 that uses Server Message Blocks 
-to share files and printers across a network. 
-It has also been known as CIFS, the Common Internet File System. 
-Because it is the default way for Windows to share files, 
-it is commonly used as a cross-platform solution from Linux servers 
-(rather than just using the NFS Network File System that only Unix understands). 
-See more info at [https://en.wikipedia.org/wiki/Server_Message_Block]
-
-This Samba config file also turns on WINS, 
-the Windows Internet Naming Service, 
-so that computer names are broadcast and can be used instead of IP addresses
-
-For more advanced configurations, please 
-see [https://github.com/artmg/lubuild/blob/master/help/configure/network-shares-with-Samba.md]
