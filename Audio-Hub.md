@@ -6,6 +6,8 @@
 * remote control from android app
 
 see also:
+* [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/Volumio-and-MPD)
+    * Dedicated headless music player distro based on MPD - see intro below
 * [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
     * Full media centre solutions for Pi, rather than simple audio
 * [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
@@ -16,10 +18,12 @@ see also:
 
 ### Kodi (overkill?)
 
-The requirements CAN be met by using Kodi software, 
-but this actually offers a much wider range of features 
-and may therefore also take longer to configure. 
-For more on Kodi please see [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
+The requirements CAN be met by using Kodi software, however this ten-foot-interface media centre 
+actually offers a much wider range of features and may therefore also take longer to configure. 
+Also it is designed to be used and configured with a video display, and perhaps not all 
+features can be remote controlled as effectively.
+
+For more on Kodi please see [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Centre)
 
 
 ### Volumio
@@ -34,7 +38,7 @@ and a simple browser-based interface to configure all options.
 
 Music can be based on an extended partition, another USB or on a NAS.
 
-For full details see [Service.IN\Setup\Pi Volumio.md]
+For full details see [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/Volumio-and-MPD)
 
 
 ### Other Dedicated Distros
@@ -58,34 +62,6 @@ Linux Music Player Daemon (MPD) is a client-server architecture where MPD is con
 The Pi has dedicated distros based around MPD, such as mpdpup, or Volumio (see above). Or you can simply install MPD yourself (e.g. [http://www.instructables.com/id/Linux-music-server-controlled-by-an-Android-device/])
 
 If you're not sure which MPC client to use, try starting on Android with **MPDroid** and Lubuntu perhaps with **QMpdClient**. For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients], or check out some of our choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md].
-
-
-### setup
-
-    # mkdir /media/Music
-    # chmod -R 777 /media/Music
-    # credit - http://www.raspyfi.com/ho-to-install-mpd-on-an-existing-debian-installation-on-raspberry-pi/
-
-    # credit - http://www.instructables.com/id/Linux-music-server-controlled-by-an-Android-device/
-    sudo apt-get update && sudo apt-get install -y mpd
-    
-    sudo nano /etc/mpd.conf
-    # ? bind_to_address "any"
-    
-    sudo /etc/init.d/mpd restart
-
-    # other packages required?
-
-    # does this sort perms issues? - http://www.reddit.com/r/raspberry_pi/comments/1w8ia0/raspberry_pi_mpd_server/
-
-    # alternative using archlinux (quicker boot if you don't need HDMI)
-    # http://hempeldesigngroup.com/embedded/stories/raspberry-pi-setup-as-mpd-sever/
-    
-    # troubleshooting - http://mpd.wikia.com/wiki/Music_Player_Daemon_HOWTO_Troubleshoot
-    # ArchLinux page on setup - https://wiki.archlinux.org/index.php/Music_Player_Daemon
-    # ArchLinux page on troubleshooting https://wiki.archlinux.org/index.php/Music_Player_Daemon/Troubleshooting
-    # or consider whether mopidy might be simpler https://docs.mopidy.com/en/latest/installation/raspberrypi/
-
 
 
 ## Research notes
