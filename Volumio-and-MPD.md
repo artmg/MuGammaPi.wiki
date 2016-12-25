@@ -16,6 +16,8 @@ see also:
 * [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
     * Includes MPD Clients for Remote Control of your Volumio / MPD device
 
+For advanced configuration of other services see also:
+
 
 ## About Volumio
 
@@ -66,11 +68,34 @@ Many DAC drivers are also easy to configure automatically. The IQaudio DAC I ins
 
 ### Plugins
 
+[https://volumio.github.io/docs/Plugin_System/Plugin_System_Overview.html]
+[https://github.com/volumio/volumio-plugins/tree/master/plugins]
 
 
 ## Multiroom setup
 
-[Sound@Home](https://play.google.com/store/apps/details?id=com.digx.soundhome)
+### Server-driven
+
+Early multiroom solutions used the **icecast** radio service locally, with clients tuned to this source. [https://volumio.org/forum/multi-room-audio-system-with-raspberry-icecast-and-volumio-t2569.html] 
+
+Snapcast is specifically designed for multi-room audio, actively keeping clients playing in sync. 
+
+Although there are historic articles mentioning configuration and compilation there are no 
+[Snapcast debian packages](https://github.com/badaix/snapcast#install-debian-packages) 
+
+Which Arch? [https://github.com/badaix/snapcast/releases/tag/v0.10.0]
+
+[Player setup](https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#mpd-setup)
+
+* https://volumio.org/forum/multiroom-audio-output-from-volumio-with-snapcast-t3217.html
+* https://volumio.org/forum/how-get-multi-room-sync-audio-working-t4685.html
+* 
+
+
+
+### Client-driven
+
+see [Sound@Home](https://play.google.com/store/apps/details?id=com.digx.soundhome)
 for other clients see [https://volumio.org/volumio-android-apps/]
 
 

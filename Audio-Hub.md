@@ -45,13 +45,15 @@ For full details see [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/V
 
 These are aimed at RPi hardware and use MPD as (part of) their music system:
 * Archphile - http://archphile.org/
+* PiMusicBox - http://pimusicbox.com/
+    * Uses Mopidy as music server with MPD + HTTP
+* 
 
 others may include:
-* PiMusicBox - http://pimusicbox.com/
+* PiCorePlayer
+    * Squeezebox player using Triodes Squeezelite on Microcore Linux 
+    * [https://sites.google.com/site/picoreplayer/home]
 * Voyage
-
-'personal' projects include:
-* http://www.woutervanwijk.nl/pimusicbox/
 
 
 
