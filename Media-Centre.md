@@ -1,3 +1,4 @@
+
 ## Requirement
 
 A Media Centre (for those who prefer the European spelling)...
@@ -44,12 +45,14 @@ The Distros
  * simple and automatic
  * easy upgrades and access to software repos
 * XBian
+ * Pi and Cubox -specific
  * based on debian
  * has various options pre-installed and allows extensive customisation
  * includes SuperRepo
  * volume is btrfs so allows snapshots
  * fits on 2GB
 * GeeXboX
+ * seemingly less active and less popular
 
 #### Plex
 
@@ -167,13 +170,17 @@ Also despite Pi only has USB 2.0, a USB 3.0 media drive may throughput more
 https://osmc.tv/help/wiki/pi-usb
 
 
-## OpenELEC
+## OpenELEC / LibreELEC
 
 OpenELEC turns a generic piece of hardware into a dedicated Kodi appliance. 
 Rather than using an existing distro with Kodi pre-installed, it is a custom built Linux Embedded OS. 
 There are generic 64/32-bit builds for most common graphics chipsets, as well as a Raspberry Pi build. 
 
-See [http://wiki.openelec.tv/index.php/Main_Page]
+There is also a recent fork called LibreELEC, created during a hiatus in OpenELEC development. 
+Consider looking at both when investigating issues or features. 
+
+See [http://wiki.openelec.tv/index.php/Main_Page] 
+also Read me on Source pages [https://github.com/OpenELEC/OpenELEC.tv]
 
 ### Partitions ###
 
@@ -258,7 +265,21 @@ DMI: Acer Aspire Revo R3600/MCP7A, BIOS P01-A02 04/30/2009
     * 2GB RAM ?
     * 160GB HDD
 
-Need to use the **OpenELEC Nvidia_Legacy Builds** for older devices including ION
+In version 6, need to use the **OpenELEC Nvidia_Legacy Builds** for older devices including ION. 
+From version 7 these merge with the Generic Builds. 
+
+
+### OpenELEC Upgrades
+
+If you want to perform an offline upgrade:
+
+* download the Update .tar file for your hardware and version from [http://openelec.tv/get-openelec/]
+* check you can ssh to the OpenELEC box (see below)
+* use SCP to copy the file to the folder `/storage/.update/`
+* see [http://wiki.openelec.tv/index.php/Updating_OpenELEC#Using_SCP_or_SSH] for more details
+
+For the moment OpenELEC and LibreELEC upgrades are inter-changeable, allowing flexible movement. 
+This may change as the forks diverge. 
 
 
 ### Services
@@ -280,7 +301,46 @@ Need to use the **OpenELEC Nvidia_Legacy Builds** for older devices including IO
         * try workaround in [https://discourse.osmc.tv/t/upnp-dlna-not-working/8020]
 
 
+#### ssh
 
+Probably enabled by default. This is the simplest way to gain command line access to OpenElec. 
+```
+# default password is openelec
+ssh root@MyDeviceName
+```
+
+#### tethering
+
+##### Tethering Issues
+
+In v6.0 and 6.0.3 the tethering seems to fail on authentication from the client. 
+Tried a workaround to dhd config op_mode options - no difference. Seems to also need static IP
+
+v7 Beta 3 (6.95.3) seems to still have issue (although some report it now works [http://openelec.tv/news/22-releases/176-beta-openelec-7-0-beta-1-released]). Now trying 7.0.0 [http://openelec.tv/news/22-releases/181-stable-openelec-7-0-released]
+
+It _may_ be an issue with a specific wifi card, but dmesg on client shows ONLY authentication issues.
+How to diagnose on openelec?
+
+
+see also:
+* static IP seems to help [http://openelec.tv/forum/69-network/81238-raspberry-pi-3-wifi-tethering-query#165938]
+* Not much help - [http://openelec.tv/forum/88-wlan/82845-wifi-tethering-constant-connection-failures#167104]
+* OSMC dev wants to stick to conman [https://discourse.osmc.tv/t/tethering-wired-to-wireless-fails-with-invalid-password/18867]
+* 
+
+
+###### Tethering implementation
+
+
+```
+# Source: OpenELEC.tv/packages/network/connman/package.mk
+#/etc/connman/main.conf
+# copied from ../src/main.conf
+# updated by sed to include...
+TetheringTechnologies = wifi
+PersistentTetheringMode = true
+NetworkInterfaceBlacklist = vmnet,vboxnet,virbr,ifb,docker,veth
+```
 
 ## OLD NOTES to file
 
