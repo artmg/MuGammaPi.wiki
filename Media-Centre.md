@@ -32,6 +32,8 @@ See other options above
 
  * Intro - see http://kodi.wiki/view/Raspberry_Pi
  * Remotes - http://kodi.wiki/view/Smartphone/tablet_remotes
+    * for wider ideas on how to remote control see [http://www.averagemanvsraspberrypi.com/2015/05/7-remote-control-options-for-your.html] 
+
 
 The Distros
 * OpenElec - http://kodi.wiki/view/OpenELEC
@@ -39,6 +41,7 @@ The Distros
  * bare Kodi
  * extend using plugins (not packages)
  * more mature and popular
+ * also has recent fork LibreELEC
 * OSMC (was Raspbmc) - http://kodi.wiki/view/OSMC
  * Pi specific
  * debian with no desktop but with Kodi
@@ -182,6 +185,13 @@ Consider looking at both when investigating issues or features.
 See [http://wiki.openelec.tv/index.php/Main_Page] 
 also Read me on Source pages [https://github.com/OpenELEC/OpenELEC.tv]
 
+Both distros are basic linux OSes with packages directly added at compile time 
+[https://github.com/OpenELEC/OpenELEC.tv/tree/master/packages]. 
+For more on how to compile or develop the system see 
+[http://wiki.openelec.tv/index.php/Development_workflow] and 
+[http://wiki.openelec.tv/index.php/Compile_from_source]. 
+
+
 ### Partitions ###
 
 For information about installing OpenELEC 
@@ -228,6 +238,8 @@ exec tail -n +3 $0
 # menu entries you want to add after this comment.  Be careful not to change
 # the 'exec tail' line above.
 #
+# If you want this entry to be the Grub Default, 
+# create it as /etc/grub.d/08_openelec
 menuentry "OpenELEC" {
    search --set=root --label OE_SYSTEM --hint hd0,msdos9
    linux /KERNEL boot=LABEL=OE_SYSTEM disk=LABEL=OE_DATA quiet
@@ -241,32 +253,22 @@ menuentry "OpenELEC debugging" {
 
 #### hardware compatibility ####
 
-DMI: Acer Aspire Revo R3600/MCP7A, BIOS P01-A02 04/30/2009
+If you try to start OpenElec and get the following error:
 
 ```
- A start job is running for Xorg Server
+A start job is running for Xorg Server
 
- Started Xorg Server / Fluxbox / Started Kodi Media Center
- Reached target Kodi Mediacenter interface
+Started Xorg Server / Fluxbox / Started Kodi Media Center
+Reached target Kodi Mediacenter interface
  
- failed to start xorg.
- is your GPU supported?
+failed to start xorg.
+is your GPU supported?
 ```
 
-* lspci output
-    * most components NVIDIA Corporation MCP79 xxxxxxx
-    * except wifi is Qualcomm Atheros AR242x / AR542x Wireless Network Adapter
-    * VGA Compatible controller [0300]: NVIDIA Corporation ION VGA [10de:087d] (revb1)
-* Specs (from a review in 2009)
-    * Uses NVidia ION GPU (rather than integrated Intel GPU) for improved HD playback rendering
-    * 1.6GHz Atom 230 + NVidia GeForce 9400M graphics
-        * Graphic RAM: 256MB ?
-    * does it have HDMI out as well as VGA?
-    * 2GB RAM ?
-    * 160GB HDD
-
-In version 6, need to use the **OpenELEC Nvidia_Legacy Builds** for older devices including ION. 
-From version 7 these merge with the Generic Builds. 
+If could be that you do not have the right GPU support. 
+Version 6 open OpenELEC did not have integrated support from legacy NVidia drivers, including ION, 
+so there was a separate build for these, the **OpenELEC Nvidia_Legacy Builds**. 
+From Version 7 these legacy drivers have been re-integrated into the Generic build. 
 
 
 ### OpenELEC Upgrades
@@ -314,19 +316,33 @@ ssh root@MyDeviceName
 ##### Tethering Issues
 
 In v6.0 and 6.0.3 the tethering seems to fail on authentication from the client. 
-Tried a workaround to dhd config op_mode options - no difference. Seems to also need static IP
-
-v7 Beta 3 (6.95.3) seems to still have issue (although some report it now works [http://openelec.tv/news/22-releases/176-beta-openelec-7-0-beta-1-released]). Now trying 7.0.0 [http://openelec.tv/news/22-releases/181-stable-openelec-7-0-released]
 
 It _may_ be an issue with a specific wifi card, but dmesg on client shows ONLY authentication issues.
-How to diagnose on openelec?
 
+```
+lspci | grep -i wireless
+find /sys | grep drivers.*05:00.0
+```
+
+Tried a workaround to dhd config op_mode options - no difference. Seems to also need static IP. 
+Tried also with Static IP, the authentication worked but the services were not available. 
+Manage to authenticate, ping with 0.1 is ropey, ssh to 0.1 fails. Ping to 1.1 fails .
+
+
+v7 Beta 3 (6.95.3) seems to still have issue (although some report it now works [http://openelec.tv/news/22-releases/176-beta-openelec-7-0-beta-1-released]). Now trying 7.0.0 [http://openelec.tv/news/22-releases/181-stable-openelec-7-0-released] which includes **new WLAN drivers**.
+
+On full version 7.0.0 Tethering now works, at least with the ath5k drivers in use.
+
+##### related articles
 
 see also:
-* static IP seems to help [http://openelec.tv/forum/69-network/81238-raspberry-pi-3-wifi-tethering-query#165938]
-* Not much help - [http://openelec.tv/forum/88-wlan/82845-wifi-tethering-constant-connection-failures#167104]
+* diagnosics show static IP seems to help [http://openelec.tv/forum/69-network/81238-raspberry-pi-3-wifi-tethering-query#165938]
+* here's more diagnostics and arch intro [https://forum.libreelec.tv/thread-2062.html]
+* on the wetek Static IP and dhd option works [http://www.wetekforums.com/v/index.php?p=/discussion/26836/workaround-tethering] 
 * OSMC dev wants to stick to conman [https://discourse.osmc.tv/t/tethering-wired-to-wireless-fails-with-invalid-password/18867]
-* 
+* logs from tethering issue in LibreELEC [https://forum.libreelec.tv/thread-3368.html]
+* Not much help - [http://openelec.tv/forum/88-wlan/82845-wifi-tethering-constant-connection-failures#167104]
+
 
 
 ###### Tethering implementation
