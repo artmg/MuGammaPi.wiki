@@ -220,13 +220,8 @@ Open the archive and copy the files to the SYS partition
 
 see Dual Boot article
 
-
-#### install Browser
-
-Opera -
-<http://mymediaexperience.com/how-to-install-xbmc-linux-in-15-minutes-with-openelec/>
-
-
+If you have issues getting the grub options to appear, 
+install the **grub-customizer** utility which may help you find them
 ```
 #!/bin/sh
 #
@@ -283,6 +278,12 @@ If you want to perform an offline upgrade:
 For the moment OpenELEC and LibreELEC upgrades are inter-changeable, allowing flexible movement. 
 This may change as the forks diverge. 
 
+### Browsing
+
+OpenELEC's unofficial repo has @lrusak's Chromium web browser [http://openelec.tv/forum/chromium-browser/79727-chromium-updated-now-with-netflix-support]
+
+However it is currently only supported on x86 hardware (not on ARM systems like the Pi) 
+[http://openelec.tv/forum/chromium-browser/80484-does-chromium-for-open-elec-run-on-arm]
 
 ### Services
 
@@ -359,6 +360,12 @@ NetworkInterfaceBlacklist = vmnet,vboxnet,virbr,ifb,docker,veth
 ```
 
 ## OLD NOTES to file
+
+#### install Browser
+
+Opera -
+<http://mymediaexperience.com/how-to-install-xbmc-linux-in-15-minutes-with-openelec/>
+
 
 ### Popular media centers
 
