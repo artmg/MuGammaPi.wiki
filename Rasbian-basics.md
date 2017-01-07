@@ -107,9 +107,9 @@ EOF
 
 ## other config
 
-NB: adding wifi (if present) is MANUAL through GUI!
-
 ### set hostname AFTER boot if not done previously
+
+as an alternative to `sudo raspi-config`
 
 ```
 echo "Enter new hostname: "
@@ -128,6 +128,23 @@ sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" /etc/hostname
 # troubleshooting - https://wiki.debian.org/HowTo/ChangeHostname
 ```
 
+### configure Wifi from command line
+
+
+```
+sudo editor /etc/wpa_supplicant/wpa_supplicant.conf
+
+# add the following at the end of the file (including quotes but without hashes):
+#network={
+#    ssid="you-station-name"
+#    psk="Your_wifi_password"
+#}
+
+# Sometimes it will autodetect the file change, or you can restart services, 
+# ... or you can simply reboot :)
+# help - [https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md] 
+```
+
 ### Bonjour / ZeroConf (name resolution)
 
 ```
@@ -139,3 +156,4 @@ sudo apt-get install -y libnss-mdns
 # http://askubuntu.com/questions/460371/trouble-using-ssh-and-avahi
 ```
 
+7
