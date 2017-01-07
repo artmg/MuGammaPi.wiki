@@ -21,6 +21,7 @@ footnotes:
 * it is probably as simple to use the Serial SSH from 1 with the USB Host-to-Host from 2.
 * you could probably achieve the same effect by bending the requirements to allow using the built-in ethernet, if you had a cross-over network cable. However you would have the complication of IP addresses and subnets.
 
+
 ## Serial SSH over USB-TTL ##
 
  specialist cable, simple software
@@ -47,6 +48,7 @@ Some cables and boards have a 5v power wire that comes straight from the USB on 
 * if you unplug the USB to reset the data signals into the Pi, you would also cut the power to the Pi - it might be easier to have data and power connected independently
 
 My FT232RL board does not a 5v power line anyhow, so I have no choice :)
+
 
 #### Precautions ####
 
@@ -104,6 +106,21 @@ See also:
 * http://raspi.tv/2012/how-to-run-raspberry-pi-with-no-monitor-or-network
 
 ## USBnet host-to-host ##
+
+ specialist cable, plug and play
+
+The host-to-host cables or adapters are the modern equivalent of the old "Laplink" cable, 
+and they are sometimes sold as "PC Link cables" or "data transfer cables". 
+Generally they are A-to-A cables, but not just cross-wired, 
+they have USBnet circuitry inside, which is 
+slightly more complex than the basic TTL level conversion above. 
+Still, you can find them available from £6-£15, and 
+older cables have a big bulge in the middle, 
+whereas more modern ones simply have an elongated plug at one end. 
+
+Providing you have a linux distribution with the usbnet drivers built-in, 
+this gives you a plug and play way to transfer 
+as if the two devices were on the same network. 
 
 * http://www.linux-usb.org/usbnet/
 
