@@ -91,3 +91,5 @@ For help with writing your distro image to the SD card please see:
 * [https://github.com/artmg/Lubuild/master/help/configure/write-Distro-to-flash.md]
 * [https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images]
 
+For instruction on writing images from Windows PCs see 
+[https://www.raspberrypi.org/documentation/installation/installing-images/windows.md] 
