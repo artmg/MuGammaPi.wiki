@@ -99,7 +99,7 @@ Once installed, the article [https://www.piborg.org/rpi-ps3-help] guides you thr
 
 Use the code at 
 
-[https://github.com/artmg/MuGammaPi/blob/master/Ps3ControlCamJamCar.py]
+[https://github.com/artmg/MuGammaPi/blob/master/ps3ControlCamJamCar.py]
 
 NB: due to limitations with pygame expecting a display, you must run this as sudo 
 
