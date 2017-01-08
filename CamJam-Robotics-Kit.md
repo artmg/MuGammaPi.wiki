@@ -78,7 +78,7 @@ This is rather a heavyweight solution, with loads of libraries being installed.
 ```
 # credit [https://www.piborg.org/rpi-ps3-help]
 
-sudo apt-get -y install libusb-dev joystick python-pygame
+sudo apt-get -y install libusb-dev joystick python3-pygame
 cd ~
 wget http://www.pabr.org/sixlinux/sixpair.c
 gcc -o sixpair sixpair.c -lusb
@@ -95,12 +95,27 @@ Once installed, the article [https://www.piborg.org/rpi-ps3-help] guides you thr
 	- trust (pair with) the controller
 	- test the inputs to see which controls you're pressing
 
+#### Simple controller programme
+
+Use the code at 
+
+[https://github.com/artmg/MuGammaPi/blob/master/Ps3ControlCamJamCar.py]
+
+NB: due to limitations with pygame expecting a display, you must run this as sudo 
+
+For possible workarounds see:
+
+* [http://unix.stackexchange.com/questions/58961/how-do-i-let-an-sdl-app-not-running-as-root-use-the-console]
+* [https://www.raspberrypi.org/forums/viewtopic.php?t=46096&p=388598]
+
 
 ### evdev
 
 This is a much lighter-weight setup, but might be more work to hack.
 
 see [https://pythonhosted.org/triangula/sixaxis.html]
+or [https://www.raspberrypi.org/forums/viewtopic.php?t=130201&p=869560]
+and [https://github.com/RPi-Distro/python-sense-hat/issues/9]
 
 
 ### other options
