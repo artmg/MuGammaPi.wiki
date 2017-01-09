@@ -1,4 +1,10 @@
 
+See also:
+
+* how to automatically execute commands and scripts when Raspbian boots up
+	- [Raspbian autostart](https://github.com/artmg/MuGammaPi/wiki/Raspbian-autostart.md)
+* 
+
 ## Prepare install media
 
 ### download
@@ -54,6 +60,7 @@ sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MEDIA_ROOT/etc/hostname
 ## first boot
 
 ### obtain MAC Address
+
 ```
 # If you want to check the MAC address of the new hardware, once booted remotely:
 ping -c 1 $NEWHOSTNAME
@@ -61,6 +68,7 @@ arp -a
 ```
 
 ### log on
+
 ```
 # or use new hostname 
 ssh pi@$NEWHOSTNAME

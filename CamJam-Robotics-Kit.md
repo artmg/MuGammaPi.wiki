@@ -4,17 +4,18 @@ CamJam EduKit #3 - Robotics
 
 We used Lego to build our chassis, holding the motors in place, with space for the Pi in between. 
 
-Other kit we added to what was in the box:
+Other kit we added to what was supplied in the PiHut box:
 
 * Raspberry Pi 3
-	- chose the 3 because it has built-in Wifi and Bluetooth and would avoid needing cables
+	- we chose the 3 to avoid needing cables as it has built-in Wifi and Bluetooth
 * 8GB micro SD card
 	- This is the Raspbian recommended minimum size
-	- as we went for Raspbian Lite 4GB would proabably have done
+	- as we went for Raspbian Jesse Lite, 4GB would proabably have done
 * Pocket phone charger to power the Pi
 * Short USB micro power cable
 * 4 AA rechargeable batteries to put in the motor power pack
 * some Contact Adhesive to glue the wheel bearing socket to a flat Lego piece
+* hand-picked contents of your Lego box :)
 
 
 ## Installing software
@@ -27,7 +28,8 @@ Once we turned on the Pi, we temporarily used a screen and keyboard to configure
 	- set Hostname - to avoid confusion with other Pi devices on our network
 	- Expand Filesystem to fill SD card
 	- enable remote commands (SSH)
-* Wifi connection details in WPA Supplicant [https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md]
+* Wifi connection details in WPA Supplicant
+	- see [Raspbian basics - configure Wifi](https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics#configure-wifi-from-command-line)
 * reboot
 
 Now we could connect remotely to the Pi using PuTTY [https://github.com/artmg/MuGammaPi/wiki/Remote-Desktop]
@@ -107,6 +109,22 @@ For possible workarounds see:
 
 * [http://unix.stackexchange.com/questions/58961/how-do-i-let-an-sdl-app-not-running-as-root-use-the-console]
 * [https://www.raspberrypi.org/forums/viewtopic.php?t=46096&p=388598]
+
+
+#### Autostart
+
+If you want this to automatically start up when the Pi boots then:
+
+* copy the contents of the script at the link below
+* open a command window via SSH
+* paste in the scipt commands 
+
+[https://github.com/artmg/MuGammaPi/blob/master/ps3ControlCamJamCar.InstallService.sh]
+
+This should install the service and reboot to test it's running
+
+
+* see also [Raspbian autostart](https://github.com/artmg/MuGammaPi/wiki/Raspbian-autostart.md)
 
 
 ### evdev
