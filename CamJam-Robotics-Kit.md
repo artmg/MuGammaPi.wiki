@@ -18,6 +18,7 @@ Other kit we added to what was supplied in the PiHut box:
 * hand-picked contents of your Lego box :)
 
 
+
 ## Installing software
 
 We loaded Raspbian Lite onto our 8GB microSD card (see [Distros](https://github.com/artmg/MuGammaPi/wiki/Distros))
@@ -134,6 +135,38 @@ This is a much lighter-weight setup, but might be more work to hack.
 see [https://pythonhosted.org/triangula/sixaxis.html]
 or [https://www.raspberrypi.org/forums/viewtopic.php?t=130201&p=869560]
 and [https://github.com/RPi-Distro/python-sense-hat/issues/9]
+
+Note that evdev is _"a generic input event interface in the Linux kernel"_ and is **not** related to ev3dev below.
+
+
+
+## Advanced motor control
+
+
+Pulse Width Modulation (PWM) is a technique sometimes used in telecommunications, for encoding one signal within another. However, by turning power on and off very quickly, you can regulate the overall percentage of time that power is actually turned on. Because you control the amount of power delivered to a load, without dissipating any wasted power, it is an energy efficient means to control the speed of DC motor. 
+
+[CamJam Edukit 3 Worksheet 7](https://github.com/CamJam-EduKit/EduKit3/raw/master/CamJam%20EduKit%203%20-%20Robotics%20Worksheet%207%20-%20Control%20and%20Calibration.pdf) covers the programming basics.
+
+### Electronic implications
+
+The worksheet states that the motor circuit is an `h-bridge`, _but what IC does it use (so we can look up its characteristics)_
+
+[http://www.robotroom.com/PWM5.html] explains some of the pros and cons of choices you might make for "power control" to make DC motors and LEDs weaker or stronger.
+
+Beware: 
+* audible hum - slightly annoying for people in the room
+* radio frequency (RF) interference - annoying for people and devices relying on radio signals for service and entertainment
+
+* one person's advice for motor frequencies [https://www.raspberrypi.org/forums/viewtopic.php?f=37&t=133009]
+* Adafruit tutorial suggests 500Hz [https://cdn-learn.adafruit.com/downloads/pdf/adafruit-raspberry-pi-lesson-9-controlling-a-dc-motor.pdf]
+
+
+### Implementing your choices
+
+* Intro to soft PWM [http://raspi.tv/2013/rpi-gpio-0-5-2a-now-has-software-pwm-how-to-use-it]
+* Comparing the types of PWM available [http://raspberrypi.stackexchange.com/questions/298/can-i-use-the-gpio-for-pulse-width-modulation-pwm]
+* Using the clock to choose hardware frequencies [http://raspberrypi.stackexchange.com/questions/53854/driving-pwm-output-frequency]
+* coding using hardware PWM [http://stackoverflow.com/questions/20081286/controlling-a-servo-with-raspberry-pi-using-the-hardware-pwm-with-wiringpi]
 
 
 ### other options
