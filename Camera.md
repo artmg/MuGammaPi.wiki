@@ -88,7 +88,7 @@ instead of capturing an image and copying (or viewing) the still, you can use ra
 * help - [https://www.raspberrypi.org/documentation/usage/camera/raspicam/raspistill.md]
 
 
-### Putting together your video
+## Putting together your video
 
 All the techniques shown below can be used on the Raspbian command line. 
 If you prefer a graphical video editor to help you put together your final movie, 
@@ -129,4 +129,72 @@ You should also set the scale to be your Height and Width. See the following exa
 ```
 mencoder -nosound -ovc lavc -lavcopts vcodec=mpeg4:vbitrate=8000000 -vf crop=891:1135:694:570,mirror,flip,scale=891:1135 -o OurTimeLaspeVideo.avi -mf type=jpeg:fps=24 mf://@stillsChosen.txt
 ```
+
+## Stop motion animation
+
+Rather than taking a shot at constant time intervals, you can control 
+when to take each image, and arrange small changes to the subject between each. 
+Then when you put the shots together into a video the subject will appear 
+to change magically all by itself. 
+
+Most of the process is as above, except you want manual control over 
+when each shot is taken. Although you could use a remote terminal session to 
+do this, it might be more convenient to have a simple push button. 
+You could attach a button to your Pi's GPIO pins to do this, but leave it 
+connected only by wires, not physically attached in case it moves the camera. 
+For solutions see 
+
+* [http://www.makeuseof.com/tag/make-stop-motion-video-rig-raspberry-pi/]
+* [https://www.raspberrypi.org/learning/push-button-stop-motion/]
+
+Alternatively, how about some kind of remote control, for instance with your 
+mobile phone browser. 
+
+
+### Candidates
+
+* `motion` package
+	- simple to install direct from Raspbian repos
+	- runs as daemon (service starting up automatically on boot)
+	- you can turn off motion-detection mode and use snapshot feature
+	- includes web interface for interactive use
+	- also has http API for use programmatically
+		+ see [http://www.lavrsen.dk/foswiki/bin/view/Motion/MotionHttpAPI]
+	- version 3.2 in many repos, quite old package
+	- new version 4 being developed
+	- works out of the box with USB cameras
+		+ does it need `uv4l` or other libraries to use PiCam?
+	- example install instructions:
+		+ [https://pimylifeup.com/raspberry-pi-webcam-server/]
+		+ 
+*  RPi-Cam-Web-Interface
+	- custom-built interface to run as a service
+	- uses custom RaspiMJPEG executable forked from `raspicam` 
+	- based on either `apache`, `nginx` or `php5` web servers
+	- after setting up webservice, installation is simple
+	- see [http://elinux.org/RPi-Cam-Web-Interface]
+* triggercamera_app.py
+	- python web server specifically for this purpose
+	- [http://blog.cudmore.io/triggercamera/]
+* 
+
+Note: this is simply about an easy way to record frames when you want. 
+If you really want to get serious about your animation, 
+you might prefer a GUI interface that lets you review previous shots 
+to get fluid-looking motion, e.g.: 
+
+*  `qstopmotion` package
+	-  C++ / Qt based GUI for cross-OS
+	-  forked from original `stopmotion` package
+*  stopmotion package
+	-  dated but works
+	-  add packages `uv4l uv4l-raspicam uv4l-raspicam-extras`
+		+  credit [http://www.makeuseof.com/tag/make-stop-motion-video-rig-raspberry-pi/]
+*  
+
+## Roll your own code
+
+* `picamera` python library [https://www.raspberrypi.org/blog/picamera-pure-python-interface-for-camera-module/]
+	- example `pi-mation` also using `pygame` [https://www.gadgetdaily.xyz/raspberry-pi-stop-motion-animation/]
+* 
 
