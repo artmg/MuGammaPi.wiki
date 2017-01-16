@@ -150,23 +150,91 @@ For solutions see
 Alternatively, how about some kind of remote control, for instance with your 
 mobile phone browser. 
 
+### motion package
 
-### Candidates
+This is simple to install direct from Raspbian repos. 
+It runs as daemon (service starting up automatically on boot). It includes web interface for interactive use, and also has http API for use programmatically - see [http://www.lavrsen.dk/foswiki/bin/view/Motion/MotionHttpAPI].
 
-* `motion` package
-	- simple to install direct from Raspbian repos
-	- runs as daemon (service starting up automatically on boot)
-	- you can turn off motion-detection mode and use snapshot feature
-	- includes web interface for interactive use
-	- also has http API for use programmatically
-		+ see [http://www.lavrsen.dk/foswiki/bin/view/Motion/MotionHttpAPI]
-	- version 3.2 in many repos, quite old package
-	- new version 4 being developed
-	- works out of the box with USB cameras
-		+ does it need `uv4l` or other libraries to use PiCam?
-	- example install instructions:
-		+ [https://pimylifeup.com/raspberry-pi-webcam-server/]
-		+ 
+It is quite an old package, version 3.2 has been in repos for years, although there has been recent development work on a version 4.0. The current version works well out of the box with USB cameras, and there is a small tweak below to make the picam appear as a standard v4l2 device
+
+
+Although it is intended as a security-style program, 
+for capturing shots when motion is detected, 
+you can turn off motion-detection mode and use the snapshot feature 
+to capture stills on demand. 
+
+
+```
+sudo apt-get update
+sudo apt-get upgrade
+sudo apt-get install motion
+
+# driver to convert picam into standard v4l2 camera
+# load it manually to test now
+sudo modprobe bcm2835-v4l2
+# make sure it autoloads every time
+echo "bcm2835-v4l2" | sudo tee -a /etc/modules 
+# credit http://raspberrypi.stackexchange.com/a/26386
+
+# according to Linux FHS this is the most appropriate place for shots
+# as they are continually changing files from an app package
+sudo mkdir -p /var/opt/motion
+sudo chmod 777 /var/opt/motion
+
+```
+See [https://scottontechnology.com/raspberry-pi-webcam-server-using-motion/] for the simple motion.conf tweaks needed to make it work, but use the folder above `target_dir /var/opt/motion`
+
+```
+# credit https://scottontechnology.com/raspberry-pi-webcam-server-using-motion/
+# credit http://superuser.com/a/759505
+
+sudo sed -re 's/^(start_motion_daemon)(=)(no)/\1\2yes/' -i.`date -I` /etc/default/motion
+
+sudo cp /etc/motion/motion.conf{,.`date -I`}
+# threshold 1500 -> threshold 2147483647
+sudo sed -re 's/^(threshold)[:space:]*)1500/\1\22147483647/' -i /etc/motion/motion.conf
+# daemon off -> daemon on
+sudo sed -re 's/^(daemon)[:space:]*)off/\1\2on/' -i /etc/motion/motion.conf
+
+# stream_localhost on -> stream_localhost off
+
+### need to recheck what the original defaults are 
+# to automatically set up config
+
+# framerate 15
+# width 640
+# height 480
+# target_dir /var/opt/motion
+
+
+# /etc/motion/motion.conf
+#
+## allow remote web connections
+#webcam_localhost off
+#control_localhost off
+#set threshold so high it will not trigger motion
+#threshold 2147483647
+#
+## in new version
+## webcontrol_localhost off
+
+
+sudo service motion start
+# or simply reboot!
+```
+
+To view the camera browse to [http://picam:8081] 
+and to control it browse to [http://picam:8080] 
+for instance [http://picam:8080/0/action/snapshot] will save an image.
+
+If you want you can add a [Samba share](https://github.com/artmg/MuGammaPi/Shared-files) 
+to your images folder to make them easier to copy 
+from other devices across the network. 
+
+
+
+### Other Candidates
+
 *  RPi-Cam-Web-Interface
 	- custom-built interface to run as a service
 	- uses custom RaspiMJPEG executable forked from `raspicam` 
@@ -191,6 +259,8 @@ to get fluid-looking motion, e.g.:
 	-  add packages `uv4l uv4l-raspicam uv4l-raspicam-extras`
 		+  credit [http://www.makeuseof.com/tag/make-stop-motion-video-rig-raspberry-pi/]
 *  
+
+
 
 ## Roll your own code
 
