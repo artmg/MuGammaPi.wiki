@@ -4,6 +4,13 @@ To share files so that Windows and Linux clients can access them easily across t
 
 If you want sharing JUST for Linux clients then NFS is simpler - see [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md]
 
+Also, if you can connect with SSH (Secure SHell), 
+then it's simple to access files using SFTP (SSH File Transfer Protocol). 
+This usually works out of the box, and is supported by 
+many file browsers - just look for the "Connect to Server" option, 
+and also works with most FTP clients. 
+For more details see Sharing Folders / Across LAN / SFTP in [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md].
+
 
 ### Explanation
 
