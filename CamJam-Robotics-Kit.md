@@ -102,7 +102,7 @@ Once installed, the article [https://www.piborg.org/rpi-ps3-help] guides you thr
 
 Use the code at 
 
-[https://github.com/artmg/MuGammaPi/blob/master/ps3ControlCamJamCar.py]
+[https://github.com/artmg/MuGammaPi/blob/master/EduKitRobotics/ps3ControlCamJamCar.py]
 
 NB: due to limitations with pygame expecting a display, you must run this as sudo 
 
@@ -120,7 +120,7 @@ If you want this to automatically start up when the Pi boots then:
 * open a command window via SSH
 * paste in the scipt commands 
 
-[https://github.com/artmg/MuGammaPi/blob/master/ps3ControlCamJamCar.InstallService.sh]
+[https://github.com/artmg/MuGammaPi/blob/master/EduKitRobotics/ps3ControlCamJamCar.InstallService.sh]
 
 This should install the service and reboot to test it's running
 
