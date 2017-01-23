@@ -124,8 +124,19 @@ If you want this to automatically start up when the Pi boots then:
 
 This should install the service and reboot to test it's running
 
-
 * see also [Raspbian autostart](https://github.com/artmg/MuGammaPi/wiki/Raspbian-autostart.md)
+
+##### Correct power-up sequence
+
+Please note that this service starts up pretty soon after you power on your Pi, 
+but it will not start properly unless it finds a controller connected. 
+Therefore you should:
+
+1. Power on your controller
+2. See the four controller number LEDs flashing
+3. THEN power on your Pi
+4. After a few seconds, one of the controller number LEDs goes steady
+5. now you should be able to control your robot
 
 
 ### evdev
