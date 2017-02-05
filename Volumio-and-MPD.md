@@ -9,6 +9,7 @@ This page focuses on using your Audio Hub via an MPD client on your phone or com
 3) MPD client features
 
 see also:
+
 * [Audio-Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub)
     * Other generic solutions for playing music 
 * [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
@@ -17,6 +18,9 @@ see also:
     * Includes MPD Clients for Remote Control of your Volumio / MPD device
 
 For advanced configuration of other services see also:
+
+* [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md]
+	* DLNA services like ReadyMedia 
 
 
 ## About Volumio
@@ -110,7 +114,8 @@ If the option can be changed from the GUI, you are safest to change it there. If
 is no GUI option or plugin, then this is how you can set up additional services.
 
 
-### console access ##
+### console access
+
 ```
 # By default, ssh as user=root and password=volumio
 ssh root@kitsnd
@@ -174,6 +179,11 @@ Note that your changes here will NOT be reflected if you go into Volumio's confi
 
 ## DLNA test on Volumio
 
+See also:
+
+* advanced configuration of ReadyMedia 
+	* [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md]
+
 By default MiniDLNA (now known as ReadyMedia) is installed but not configured
 
 Is this config change the same as using web interface to click
@@ -191,31 +201,6 @@ service minidlna restart
 # or in /etc/upmpdcli.conf according to # credit - https://volumio.org/forum/faq-and-the-answers-for-t1545.html
 # 
 
-```
-* Avahi announce
-* album art publishing
-* 
-
-```
-# Avahi ports for MiniDLNA (**not sure this is needed**)
-cat > /etc/avahi/services/minidlna.service <<EOF!
-<?xml version="1.0" standalone='no'?>
-<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
-<service-group>
- <name replace-wildcards="yes">%h</name>
- <service>
-   <type>_ssdp._udp</type>
-   <port>1900</port>
- </service>
- <service>
-   <type>_trivnet1._tcp</type>
-   <port>8200</port>
- </service>
-</service-group>
-EOF!
-
-# restart the Avahi service
-service avahi-daemon restart
 ```
 
 #### announce the shares
@@ -299,7 +284,7 @@ split out the how to from the File Locations section above
 cd /mnt
 find "USB/Media.COPY/Music.COPY/artist folder/album folder" >>"USB/Playlists/my playlist name.m3u"
 ```
-# see example script in [Lub Data Playlist.md]
+* see example script in [Lub Data Playlist.md]
 
 ### Web Cover Art
 
@@ -307,33 +292,5 @@ find "USB/Media.COPY/Music.COPY/artist folder/album folder" >>"USB/Playlists/my 
     * see also [http://www.katoemba.net/makesnosenseatall/forums/topic/mpodmpad-cover-art-and-volumio/]
 
 
-
-### Manual Install (without Volumio) setup
-
-```
-# mkdir /media/Music
-# chmod -R 777 /media/Music
-# credit - http://www.raspyfi.com/ho-to-install-mpd-on-an-existing-debian-installation-on-raspberry-pi/
-
-# credit - http://www.instructables.com/id/Linux-music-server-controlled-by-an-Android-device/
-sudo apt-get update && sudo apt-get install -y mpd
-
-sudo nano /etc/mpd.conf
-# ? bind_to_address "any"
-
-sudo /etc/init.d/mpd restart
-
-# other packages required?
-
-# does this sort perms issues? - http://www.reddit.com/r/raspberry_pi/comments/1w8ia0/raspberry_pi_mpd_server/
-
-# alternative using archlinux (quicker boot if you don't need HDMI)
-# http://hempeldesigngroup.com/embedded/stories/raspberry-pi-setup-as-mpd-sever/
-
-# troubleshooting - http://mpd.wikia.com/wiki/Music_Player_Daemon_HOWTO_Troubleshoot
-# ArchLinux page on setup - https://wiki.archlinux.org/index.php/Music_Player_Daemon
-# ArchLinux page on troubleshooting https://wiki.archlinux.org/index.php/Music_Player_Daemon/Troubleshooting
-# or consider whether mopidy might be simpler https://docs.mopidy.com/en/latest/installation/raspberrypi/
-```
 
 
