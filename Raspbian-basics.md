@@ -98,8 +98,19 @@ ls -l /dev/disk/by-uuid/
 
 MEDIA_UUID= # copy from above
 MEDIA_FSTYPE=vfat # or ext3 or ntfs-3g
+MEDIA_DEVICE=sdxY
 MOUNT_POINT=/mnt/MyMountName
-MOUNT_OPTS=,uid=pi,gid=pi # leave blank if Ext filesystem
+# leave blank if Ext filesystem
+MOUNT_OPTS=
+# vfat - allow all other users RO access
+# MOUNT_OPTS=,uid=pi,gid=pi,umask=0002
+# vfat - allow all other users RW access 
+# MOUNT_OPTS=,uid=pi,gid=pi,umask=0000
+
+# format if required
+sudo mkfs.$MEDIA_FSTYPE /dev/$MEDIA_DEVICE
+# see also partition naming code from section Partitions / Rename in
+# [https://github.com/artmg/lubuild/blob/master/help/configure/Disks-and-layout.md#Rename]
 
 # NB: Linux FHS definition is ambiguous whether persistently mounted drives in fstab belong in /mnt or /media 
 # for now we follow the 'majority' of interpretations, which seem to use /mnt 
