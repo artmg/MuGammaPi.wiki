@@ -43,19 +43,34 @@ This is a dedicated distro, copied onto SD using dd, at which point it is ready 
 Download the installer from [https://volumio.org/], unzip it and dd it on to your micro SD card - 
 see [https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images] for help with this. 
 
+### Options
+
 If you hold music elsewhere, the minimum SD card size is 4GB (was 2GB), with 
 recommended being 8GB to allow space for auto-update download & rollback 
 [https://volumio.org/forum/what-the-minimum-size-micro-card-for-volumio-t5259.html]
 
-The installer creates a small 79MB FAT boot partition and a main EXT3 parition (currently 2.8GB, was 1.7GB). 
+### layout
+
+Partition | Size  | Type | Explanation
+----------| ----- |------|------------
+1         | 64MB  | FAT  | boot
+2         | 2.2GB | Ext4 | Initially contains Squash file (was 1.7, then 2.8)
+3         | 400MB | Ext4 | Data (since Volumio 2) will expand to fill trailing space on first boot
+
 
 If you want to add songs directly onto the SD card media, expand the partition as per FAQ entry: https://volumio.org/forum/faq-and-the-answers-for-t1545.html 
 
 The alternative, to create an extra FAT32 partition on the end, would still leave you having to add an extra mount option for the partition and then create the symlink (see in FAQ https://volumio.org/forum/faq-and-the-answers-for-t1545.html ) and you still risk loosing the partition when re-flashing newer version.
 
-See [Disks # Distro Images](https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images) for more information.
-
 Once you have done this you may copy files into /var/lib/mpd/music - if you are doing this remotely, then use the WEBRADIO share as this one is non symlinked to a mount point, but is just a folder containing .pls files
+
+### Quick Install
+
+* Write the disk image [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#choice--simpler---dd]
+	* REMOVE .img from **unzip** command line
++ label extra partition
+	* `sudo e2label    /dev/${MEDIA_DEVICE:0:3}3 $MEDIA_LABEL\_data`
+
 
 ### direct configuration
 
@@ -64,11 +79,57 @@ use a cabled ethernet connection to **http://volumio/** and change your configur
 
 Hostname, wifi ssid and key, music library location, all these and more are easy to change. 
 
-#### DAC hardware option
+### pre-set hostname
+
+for details of how the squash file systems are initially set up see 
+[https://volumio.org/forum/music-card-raspi3-volumio-rc1-t4185.html#p18854]
+
+* FIRST eject and re-insert the SD card to remount with correct names
+
+```
+echo "Enter new hostname: "
+read NEWHOSTNAME
+
+MOUNT_POINT=$MEDIA_LABEL\_data
+MEDIA_ROOT=/media/$USER/$MOUNT_POINT
+
+sudo mkdir -p $MEDIA_ROOT/dyn/etc
+
+sudo tee $MEDIA_ROOT/dyn/etc/hosts <<EOF!
+127.0.0.1       localhost $NEWHOSTNAME
+::1             localhost ip6-localhost ip6-loopback $NEWHOSTNAME ip6-$NEWHOSTNAME
+ff02::1         ip6-allnodes
+ff02::2         ip6-allrouters
+EOF!
+
+sudo tee $MEDIA_ROOT/dyn/etc/hostname <<EOF!
+$NEWHOSTNAME
+EOF!
+
+# if you also want to set up your wifi then use
+# credit [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#configure-Wifi-from-command-line] but inserting $MEDIA_ROOT before file path
+sudo mkdir -p $MEDIA_ROOT/dyn/etc/wpa_supplicant/
+sudo tee $MEDIA_ROOT/dyn/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
+update_config=1
+network={
+    ssid="$WIFI_SSID"
+    psk="$WIFI_PSK"
+}
+EOF!
+```
+
+* NB: this currently fails to change the Share Server name (etc/samba/smb.conf)
+	- do this manually over ssh after completing install
+* what about UPNP / Airplay ???
+* 
+
+### DAC hardware option
 
 * IQaudio Pi-DAC+ Full HD Audio Card
 
-Many DAC drivers are also easy to configure automatically. The IQaudio DAC I installed was a 3-click choice to set up. 
+Many DAC drivers are also easy to configure automatically in Volumio. 
+The IQaudio DAC I installed was a 3-click choice to set up. 
 
 ### Plugins
 
@@ -76,25 +137,136 @@ Many DAC drivers are also easy to configure automatically. The IQaudio DAC I ins
 [https://github.com/volumio/volumio-plugins/tree/master/plugins]
 
 
-## Multiroom setup
+## Multi-room setup
 
-### Server-driven
+### Configure DAC hardware
 
-Early multiroom solutions used the **icecast** radio service locally, with clients tuned to this source. [https://volumio.org/forum/multi-room-audio-system-with-raspberry-icecast-and-volumio-t2569.html] 
+If using plain Raspbian you will need to configure the DAC manually 
+according to the manufacturer's instructions. To avoid contention 
+configure and test this before installing snapcast.
 
-Snapcast is specifically designed for multi-room audio, actively keeping clients playing in sync. 
+#### IQaudio Pi-DAC+ Full HD Audio Card
 
-Although there are historic articles mentioning configuration and compilation there are no 
-[Snapcast debian packages](https://github.com/badaix/snapcast#install-debian-packages) 
+* credit p27 [http://www.iqaudio.com/downloads/IQaudIO.pdf]
+	- check the current config with `aplay -l`
+		+ should show you the built-in bcm2835 devices (jack and hdmi)
+	* `sudo editor /boot/config.txt`
+	* comment out the line `# dtparam=audio=on`
+	* add the line `dtoverlay=iqaudio-dacplus,unmute_amp`
+	* sync and reboot
+	- check the new config with `aplay -l`
+		+ should show you 
+		+ card 0: IQaudIODAC pcm512x-hifi-0 as card 0 Device 0 Subdevice 0
+	* test as below
 
-Which Arch? [https://github.com/badaix/snapcast/releases/tag/v0.10.0]
+```
+# Test alsa audio using commands and files built into raspbian
+# play two channel voice test into device 0
+speaker-test -D plughw:0 -c 2 -twav
+# credit [https://polyvection.com/forums/topic/no-sound-from-my-plainamp/]
+# credit [https://www.alsa-project.org/main/index.php/SoundcardTesting]
+```
+
+### Snapcast
+
+Snapcast is specifically designed for multi-room audio, actively keeping clients playing in sync. On the master device you configure Volumio to pipe the audio out to SnapServer, then it plays through SnapClient both on the master and on any secondary devices. 
+
+#### Install
+
+* Don't bother with building from source, just install the packages...
+	- not currently available in Debian
+	* [https://github.com/badaix/snapcast#install-debian-packages]
+	* Notes on package architecture
+		* Raspbian is a port of Debian for `armel`
+		* Pi 3 supports debian `armhf` (hard float) 
+
+* For the Client omit the dpkg -i snapserver line
+* For the Server use this all...
+
+```
+# check if you need to enter sudo password
+sudo echo
+
+# check the latest version at 
+# [https://github.com/badaix/snapcast/releases/latest]
+LATEST_VERSION=0.10.0
+
+# download packages for Raspberry Pi architecture 
+wget https://github.com/badaix/snapcast/releases/download/v$LATEST_VERSION/snapserver_${LATEST_VERSION}_armhf.deb
+wget https://github.com/badaix/snapcast/releases/download/v$LATEST_VERSION/snapclient_${LATEST_VERSION}_armhf.deb
+
+
+# OMIT THE NEXT LINE ON CLIENT
+sudo dpkg -i snapserver_${LATEST_VERSION}_armhf.deb
+
+sudo dpkg -i snapclient_${LATEST_VERSION}_armhf.deb
+
+sudo apt-get update
+sudo apt-get -f install -y
+```
+
+#### Client
+
+For the client, that's it. There is a config file `/etc/default/snapclient` 
+but it does not need tweaking
+
+#### Volume controller
+
+You might want to install the APK from snapcast github release folder 
+onto your android device, but you would have to allow unknown sources 
+in your Android security settings.
+
+Alternatively, for a web UI see [https://github.com/atoomic/snapcast-volume-ui]
+
+
+#### Server
+
+After the server install the following is in /etc/mpd.conf
+```
+# Audio Output ################################################################
+audio_output {
+        type            "alsa"
+        name            "alsa"
+        device          "hw:0,0"
+}
+
+audio_output {
+    type            "fifo"
+    enabled         "no"
+    name            "multiroom"
+    path            "/tmp/snapfifo"
+    format          "44100:16:2"
+}
+
+```
+* `editor /etc/mpd.conf`
+* Set `enabled "yes"`
+	- should alsa section be commented out?
+* set format to `48000:16:2`
+	- this dramatically reduces dropouts by avoiding resampling
+* try `mixer_type      "software"`
+	- this allows you to control master volume with MPD
+	- does not appear to control it with volumio web interface
+* sync and reboot
+
+
+For Volumio instructions see:
+
+* [https://volumio.org/forum/multiroom-audio-output-from-volumio-with-snapcast-t3217.html]
+
+
+* [https://volumio.org/forum/how-get-multi-room-sync-audio-working-t4685.html]
+
 
 [Player setup](https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#mpd-setup)
 
-* https://volumio.org/forum/multiroom-audio-output-from-volumio-with-snapcast-t3217.html
-* https://volumio.org/forum/how-get-multi-room-sync-audio-working-t4685.html
 * 
 
+### Other
+
+#### icecast
+
+Early multiroom solutions used the **icecast** radio service locally, with clients tuned to this source. [https://volumio.org/forum/multi-room-audio-system-with-raspberry-icecast-and-volumio-t2569.html] 
 
 
 ### Client-driven
