@@ -44,10 +44,11 @@ to understand how to expand this latter partition to fill the free space
 TTD: Check consistency of variable names with other sections
 
 ```
+NEWHOSTNAME=MyRaspbianName
+
 # take mount point from label set earlier (or set by hand)
 MOUNT_POINT=$MEDIA_LABEL-disk 
 MEDIA_ROOT=/media/$USER/$MOUNT_POINT
-NEWHOSTNAME=MyRaspbianName
 
 export NEWHOSTNAME
 OLDHOSTNAME=raspberrypi
@@ -55,6 +56,18 @@ export OLDHOSTNAME
 
 sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MEDIA_ROOT/etc/hosts
 sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MEDIA_ROOT/etc/hostname
+
+# if you also want to set up your wifi then use
+WIFI_SSID=your-station-name
+WIFI_PSK=Your_wifi_password
+# credit [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#configure-Wifi-from-command-line]
+sudo tee -a $MEDIA_ROOT/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
+network={
+    ssid="$WIFI_SSID"
+    psk="$WIFI_PSK"
+}
+EOF!
+
 ```
 
 ## first boot
@@ -175,4 +188,26 @@ sudo apt-get install -y libnss-mdns
 # http://askubuntu.com/questions/460371/trouble-using-ssh-and-avahi
 ```
 
-7
+## Tests / Troubleshooting
+
+### Detect OS and version
+
+```
+# show OS release variables
+cat /etc/*-release
+
+# show kernel details
+uname -a
+
+# detect if using raspbian
+. /etc/*-release
+if [[ "${ID}" == "raspbian" ]] ; then echo This is using Raspbian ; fi ;
+```
+
+### Detect Raspberry hardware revision
+
+```
+cat /proc/cpuinfo | grep 'Revision' | awk '{print $3}' | sed 's/^1000//'
+# now see table in 
+# http://elinux.org/RPi_HardwareHistory#Which_Pi_have_I_got.3F
+```
