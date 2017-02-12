@@ -126,10 +126,14 @@ EOF!
 
 ### DAC hardware option
 
-* IQaudio Pi-DAC+ Full HD Audio Card
+Many DAC drivers are also easy to configure automatically in Volumio.
 
-Many DAC drivers are also easy to configure automatically in Volumio. 
-The IQaudio DAC I installed was a 3-click choice to set up. 
+* From the Web UI:
+	* Volumio / Settings / Playback Options / Audio Output
+	* I2S DAC = ON
+	* DAC Model = (choose according to your hardware)
+		* e.g. IQaudIO DAC Plus
+	* Save
 
 ### Plugins
 
@@ -145,7 +149,7 @@ If using plain Raspbian you will need to configure the DAC manually
 according to the manufacturer's instructions. To avoid contention 
 configure and test this before installing snapcast.
 
-#### IQaudio Pi-DAC+ Full HD Audio Card
+#### IQaudIO Pi-DAC+ Full HD Audio Card
 
 * credit p27 [http://www.iqaudio.com/downloads/IQaudIO.pdf]
 	- check the current config with `aplay -l`
