@@ -36,11 +36,11 @@ Sitting in front of a screen and speakers to consume audio and video (AV) conten
     * what is it's value over Lub + Kodi on top ???
 
 
-### Media Servers ###
+### Audio Hubs ###
 
-Throwing AV content to where it is wanted
+Throwing sound to where it is wanted - see [MuGammaPi Audi Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub) for full details, but here are a couple of examples:
 
-* **Volumio** (was RaspyFi) - Quick and simple audio server - MPD sends sound out of the headphone jack, and media is served over the Network via Samba and other protocols. See [MuGammaPi Audi Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub) for more
+* **Volumio** (was RaspyFi) - Quick and simple audio server - MPD sends sound out of the headphone jack, and media is served over the Network via Samba and other protocols. 
 * PiMusicBox is also audio, more focused on social and streaming music
 
 ### Networking and Security ###

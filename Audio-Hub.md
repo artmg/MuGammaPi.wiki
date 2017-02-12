@@ -43,17 +43,17 @@ For full details see [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/V
 
 ### Other Dedicated Distros
 
-These are aimed at RPi hardware and use MPD as (part of) their music system:
+These are aimed at RPi hardware and, like Volumio, they use MPD as (part of) their music system:
 * Archphile - http://archphile.org/
 * PiMusicBox - http://pimusicbox.com/
     * Uses Mopidy as music server with MPD + HTTP
+* Voyage
 * 
 
 others may include:
 * PiCorePlayer
     * Squeezebox player using Triodes Squeezelite on Microcore Linux 
     * [https://sites.google.com/site/picoreplayer/home]
-* Voyage
 
 
 
