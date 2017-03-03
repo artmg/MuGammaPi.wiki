@@ -207,6 +207,19 @@ sudo apt-get install -y libnss-mdns
 # http://askubuntu.com/questions/460371/trouble-using-ssh-and-avahi
 ```
 
+### Inside raspi-config
+
+There are lots of configuration options that you can tweak using `raspi-config`. 
+Most people tell you to use the interactive interface (which works in Terminal) 
+but you can script any of the options. For clues see the _Command Strings_ in 
+[https://github.com/raspberrypi-ui/rc_gui/blob/master/src/rc_gui.c]
+
+If you want to see what they do under the covers, for whatever reason, check out 
+`raspi-config` itself, which is just a shell script :) 
+[https://raw.githubusercontent.com/RPi-Distro/raspi-config/master/raspi-config]
+
+
+
 ## Tests / Troubleshooting
 
 ### Detect OS and version
@@ -279,6 +292,12 @@ systemctl disable smbd
 unfortunately order is not used as Debian does concurrent startup. 
 To disable concurrent booting add `CONCURRENCY=none` to `/etc/default/rcS` 
 credit [http://serverfault.com/a/245342]
+
+
+Alternatively use `sudo raspi-config nonint do_boot_wait 1` 
+which turns off "Wait for Network at boot"
+by creating `/etc/systemd/system/dhcpcd.service.d/wait.conf` with -w option
+
 
 ### systemd.debug-shell
 

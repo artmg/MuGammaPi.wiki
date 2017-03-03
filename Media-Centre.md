@@ -32,8 +32,7 @@ See other options above
 
  * Intro - see http://kodi.wiki/view/Raspberry_Pi
  * Remotes - http://kodi.wiki/view/Smartphone/tablet_remotes
-    * for wider ideas on how to remote control see [http://www.averagemanvsraspberrypi.com/2015/05/7-remote-control-options-for-your.html] 
-
+    * more options see remote control section in [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md] 
 
 The Distros
 * OpenElec - http://kodi.wiki/view/OpenELEC
@@ -67,10 +66,8 @@ The Distros
 
 #### other
 
-* Volumio (was RaspyFi) is more audio-oriented
-    * for details see [Audio Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub)
-* PiMusicBox is also audio, more focused on social and streaming music
-  
+The article [Audio Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub) covers 
+sound-oriented software stacks like Volumio (was RaspyFi), PiMusicBox and others. 
 
 ## OSMC
 

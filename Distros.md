@@ -41,7 +41,7 @@ Sitting in front of a screen and speakers to consume audio and video (AV) conten
 Throwing sound to where it is wanted - see [MuGammaPi Audi Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub) for full details, but here are a couple of examples:
 
 * **Volumio** (was RaspyFi) - Quick and simple audio server - MPD sends sound out of the headphone jack, and media is served over the Network via Samba and other protocols. 
-* PiMusicBox is also audio, more focused on social and streaming music
+* PiMusicBox is also audio, more focused on social and streaming music - see Audio-Hub article
 
 ### Networking and Security ###
 
@@ -61,6 +61,7 @@ Some of these might be better if you added a [second Ethernet](http://elinux.org
 
 Keeping things light and quick, with only the minimum required - these are good for building on to make dedicated devices for a specific project.
 
+* **Raspbian Lite** is a cut down image, but with the full library of Raspbian applications available if you need - a great balance for many purposes - see [https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics]
 * **Minibian** - starting from a command line terminal with only the bare essentials, you can add in your own choice of components from the rich variety of packages in the Raspbian universe (backed by Debian).
 
 Other candidates to be reviewed for this section include:

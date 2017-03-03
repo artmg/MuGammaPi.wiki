@@ -2,8 +2,16 @@
 ## Requirement
 
 * Software to play audio files and online streams
+	- preferably using generic services based on widely used open source solutions
+		+ avoid specific implementations that lock you in or don't provide for expansion
 * headless Raspberry Pi hardware (no screen or keyboard)
 * remote control from android app
+	- preferably sending just instructions to the server
+		+ rather than streaming directly from the mobile
+	- if possible managing playlists at the server side
+		+ avoid relying on the mobile staying connected
+	- allow urls to be thrown at server
+		+ e.g. for YouTube videos
 
 see also:
 * [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/Volumio-and-MPD)
@@ -11,7 +19,11 @@ see also:
 * [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
     * Full media centre solutions for Pi, rather than simple audio
 * [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
-    * For more details on software including clients and especially regarding remote control
+    * Common clients for audio server software
+    * options for remote control
+    * architecture of DLNA / UPnP
+    * how to create and manage playlist files
+    * lots of other useful info
 
 
 ## Software
@@ -44,9 +56,11 @@ For full details see [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/V
 ### Other Dedicated Distros
 
 These are aimed at RPi hardware and, like Volumio, they use MPD as (part of) their music system:
-* Archphile - http://archphile.org/
 * PiMusicBox - http://pimusicbox.com/
-    * Uses Mopidy as music server with MPD + HTTP
+    * Raspbian + Mopidy + Shairport
+    * custom Mopidy-MusicBox-Webclient
+    * support for various Pi DAC boards
+* Archphile - http://archphile.org/
 * Voyage
 * 
 
@@ -66,6 +80,18 @@ The Pi has dedicated distros based around MPD, such as mpdpup, or Volumio (see a
 If you're not sure which MPC client to use, try starting on Android with **MPDroid** and Lubuntu perhaps with **QMpdClient**. For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients], or check out some of our choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md].
 
 
+### DLNA / UPnP
+
+DLNA is breifly mentioned in [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center) 
+but is a powerful audio component, either in its own right, or as an add-on to others. 
+
+For an overview of the technical architecture, and common software for each component 
+see [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+
+See also technical implementation detail in 
+[https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md] 
+
+
 ## Research notes
 
 ### headless pi music articles
@@ -83,10 +109,40 @@ If you're not sure which MPC client to use, try starting on Android with **MPDro
 #### Remote S/w:
 * XBMC Remote
 * Unified Remote (URC ?)
+* LIRC
+* For squeezebox also see Logitech Squeezebox Touch hardware
 
-For squeezebox also see Logitech Squeezebox Touch hardware
+For more details on remote control software clients see 
+[https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
 
-see also [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
+### Streaming solutions
+
+#### YouTube videos
+
+These are for passing a YouTube video location from a mobile device 
+to a server-based audio player. 
+
+Need to clarify if these will just play the chosen video and stop, 
+or will automatically carry on to the next 'recommended' video 
+
+* DLNA/UPNP
+	- on your music server configure the optional UPNP Renderer add-on
+		* in Volumio, Moode, Runeaudio, etc
+	- on your mobile install:
+		+ the YouTube app
+		- Control Point software such as BubbleUPnP, Allstream, etc
+			+ Is BubbleUPnP free version limited on this feature?
+	- In the Control Point choose your server-based Renderer
+	- Use the YouTube app's Share / Send To feature
+	- Choose your Control Point app and it should just start playing
+* mopidy-youtube plugin ? (works on PiMusicBox)
+* omxplayer + youtube-dl (works on command line)
+	- [https://6ftdan.com/allyourdev/2015/07/25/play-hd-youtube-from-the-raspberry-pi-command-line/]
+* PiMusicBox
+	- MusicBox option for DLNA and Service for YouTube
+* hand-cranked on Volumio through youtube-dl [https://volumio.org/forum/play-soundtracks-youtube-videos-with-volumio-t702.html]
+* 
+
 
 ### hardware extras
 
