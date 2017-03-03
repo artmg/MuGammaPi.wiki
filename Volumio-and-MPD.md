@@ -16,6 +16,7 @@ see also:
     * Full media centre solutions for Pi, rather than simple audio
 * [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
     * Includes MPD Clients for Remote Control of your Volumio / MPD device
+    * also how to create playlists
 
 For advanced configuration of other services see also:
 
@@ -58,11 +59,19 @@ Partition | Size  | Type | Explanation
 3         | 400MB | Ext4 | Data (since Volumio 2) will expand to fill trailing space on first boot
 
 
+For more on details of locations see `Volumio MPD specifics` and `File locations` below.
+
+#### old notes
+
+_may have been moved below_
+
 If you want to add songs directly onto the SD card media, expand the partition as per FAQ entry: https://volumio.org/forum/faq-and-the-answers-for-t1545.html 
 
 The alternative, to create an extra FAT32 partition on the end, would still leave you having to add an extra mount option for the partition and then create the symlink (see in FAQ https://volumio.org/forum/faq-and-the-answers-for-t1545.html ) and you still risk loosing the partition when re-flashing newer version.
 
 Once you have done this you may copy files into /var/lib/mpd/music - if you are doing this remotely, then use the WEBRADIO share as this one is non symlinked to a mount point, but is just a folder containing .pls files
+
+
 
 ### Quick Install
 
@@ -294,7 +303,7 @@ is no GUI option or plugin, then this is how you can set up additional services.
 
 ```
 # By default, ssh as user=root and password=volumio
-ssh root@kitsnd
+ssh root@volumio
 ```
 
 ### direct changes to SD card
@@ -347,13 +356,13 @@ Note that your changes here will NOT be reflected if you go into Volumio's confi
 
 
 
-## generic services
+### generic services
 
 
 
 
 
-## DLNA test on Volumio
+#### DLNA test on Volumio
 
 See also:
 
@@ -403,22 +412,6 @@ service avahi-daemon restart
 ```
 
 
-
-
-
-
-### Sharing local files 
-
-e.g. to upload music to volumio local SD or USB storage via network
-
-I want to "Upload music to Volumio over the network" which the [FAQ](https://volumio.org/forum/faq-and-the-answers-for-t1545.html) says is a breeze, but I cannot browse to the samba shares via PCManFM and they don't appear in Avahi Discovery
-
-* local samba conf? - [https://github.com/volumio/Volumio-WebUI/blob/master/_OS_SETTINGS/etc/samba/smb.conf]
-* any clues here? - [https://www.reddit.com/r/raspberry_pi/comments/3opic0/volumio_samba_shares/?ref=readnext_3]
-
-See avahi.services file in MuGammaPi
-
-
 ## Music Player Daemon (MPD)
 
 ### Introduction
@@ -432,12 +425,21 @@ First we cover MPD in Volumio, then MPD in general, and the last sections are ab
 
 ### Volumio MPD specifics
 
+
 #### File locations
 
-* /var/lib/mpd - sources of music
-    * music
+These are specified in `/etc/mpd.conf` but unless you make changes via 
+the web GUI, they might not persist. For permissions issues see `Diagnose` section below. 
+
+* `/var/lib/mpd` - sources of music
+    * `/var/lib/mpd/music`
         * add symlinks to your media files here (rather than copying the music itself, as this might not persist with upgrades or rebuild)
-    * playlists
+		* to ignore certain files and subfolders:
+    			- use a `.mpdignore` file in the parent
+        		- each line contains shell wildcards to ignore
+        		- see [https://volumio.org/forum/how-exclude-folders-from-library-update-t3118.html]
+    * `/var/lib/mpd/playlists`
+	    - from Volumio 2 this feature is DEPRECATED!!
         * adding m3u files in here makes them available, but maybe symlinks to USB is more futureproof?
             * mkdir /mnt/USB/Playlists
             * ln -s /mnt/USB/Playlists /var/lib/mpd/playlists
@@ -446,27 +448,158 @@ First we cover MPD in Volumio, then MPD in general, and the last sections are ab
                 * ln -s /mnt/USB/Playlists playlists
         * each m3u file contains
             * line per track no quotes path to media file starting   USB/Media.COPY/ etc
+	* `/var/lib/mpd/tag_cache` is the mpd db_file
 
-
+for log locations see `Diagnose` section below
 * symlinks
     * NB: v1.5 and v1.55 bug - new symlinks fail to appear in the Browse tab according to [FAQ](https://volumio.org/forum/faq-and-the-answers-for-t1545.html)
         * create in a sub location for now!
 
+* /data
+	- /data/INTERNAL
+		+ sram (used to be `/var/run/shm`) ?
+		+ also mounted as /mnt/INTERNAL
+		+ also shared with samba as `Internal Storage`
+		+ see [https://volumio.org/forum/sram-internal-storage-t4564.html]
+	- /data/playlist
+		+ playlists saved from Web UI
+		+ See Playlist section below
+	- /data/favourites
+		+ My Web Radios and Radio Favourites (see below)
+	- /data/configuration
+		+ hierarchy of internal configuration details stored in `config.json` files
+
+
+#### Copied from Layout section above
+
+If you want to add songs directly onto the SD card media, expand the partition as per FAQ entry: https://volumio.org/forum/faq-and-the-answers-for-t1545.html 
+
+The alternative, to create an extra FAT32 partition on the end, would still leave you having to add an extra mount option for the partition and then create the symlink (see in FAQ https://volumio.org/forum/faq-and-the-answers-for-t1545.html ) and you still risk loosing the partition when re-flashing newer version.
+
+Once you have done this you may copy files into /var/lib/mpd/music - if you are doing this remotely, then use the WEBRADIO share as this one is non symlinked to a mount point, but is just a folder containing .pls files
+
+
+
 ### Playlists
 
+Includes information on Web Radios.
+
+Since Volumio2, the way playlists and web radios work has changed.
+Instead of supporting .PLS and .M3U files being copied via samba shares, 
+all the configuration must be done through the Web UI or created manually as below.
+
+Also these playlists and radios do NOT appear in MPD client's library's 
+lists of Playlists or Streams
+
+* Playlists
+	- individual files in /data/playlist
+	- sample entry
+		+   {
+		+     "service": "mpd",
+		+     "uri": "mnt/NAS/Music/Adele/25/10 All I Ask.ogg",
+		+     "title": "All I Ask",
+		+     "artist": "Adele",
+		+     "album": "25",
+		+     "albumart": "/albumart?web=Adele/25/large&path=%2FNAS%2FMusic%2FAdele%2F25"
+		+   },
+* My Web Radios
+	- each is an entry / section in `/data/favourites/my-web-radio`
+	- sample section
+		*   {
+		*    "service": "webradio",
+		*     "uri": "http://yp.shoutcast.com/sbin/tunein-station.m3u?id=1115436",
+		*     "title": "KISS FM",
+		*     "icon": "fa-microphone"
+		*   }
+* Favourite Radios
+	- as My Web but the file is `/data/favourites/radio-favourites`
+
+
+#### old
+
 split out the how to from the File Locations section above
+
 ```
 # e.g. from ssh session on local 
 cd /mnt
 find "USB/Media.COPY/Music.COPY/artist folder/album folder" >>"USB/Playlists/my playlist name.m3u"
 ```
-* see example script in [Lub Data Playlist.md]
+
+* for example scripts to create playlists see 
+	* [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+
 
 ### Web Cover Art
 
 * sharing Cover Art easily with MPDroid [by creating a link in volumio web server](https://volumio.org/forum/web-server-for-covers-mpdroid-t456.html)
-    * see also [http://www.katoemba.net/makesnosenseatall/forums/topic/mpodmpad-cover-art-and-volumio/]
+    * see also:
+    		* [http://www.katoemba.net/makesnosenseatall/forums/topic/mpodmpad-cover-art-and-volumio/]
+		+ [https://volumio.github.io/docs/User_Manual/Configure_MPD_Clients_for_albumart.html]
+		+ [https://volumio.org/forum/album-cover-art-grid-view-file-directory-browsing-mode-t5952.html]
+		+ 
+
+#### Sharing local files 
+
+e.g. to upload music to volumio local SD or USB storage via network
+
+I want to "Upload music to Volumio over the network" which the [FAQ](https://volumio.org/forum/faq-and-the-answers-for-t1545.html) says is a breeze, but I cannot browse to the samba shares via PCManFM and they don't appear in Avahi Discovery
+
+* local samba conf? - [https://github.com/volumio/Volumio-WebUI/blob/master/_OS_SETTINGS/etc/samba/smb.conf]
+* any clues here? - [https://www.reddit.com/r/raspberry_pi/comments/3opic0/volumio_samba_shares/?ref=readnext_3]
+
+See avahi.services file in MuGammaPi
+
+
+#### Changing mpd.conf
+
+The file `/etc/mpd.conf` may be overwritten if you use the web interface after making changes.
+
+See this example [https://volumio.org/forum/huge-mpd-log-file-t2881.html] 
+of how to set `log_level "default"`permanently by modifying 
 
 
 
+## Diagnose and Troubleshoot
+
+### version
+
+* In the web GUI see `Settings / System / System Version`
+* from the console command line use: 
+
+```
+# see all version information
+cat /etc/os-release 
+
+# extract just the volumio version 
+. /etc/*-release
+echo $VOLUMIO_VERSION
+```
+
+
+### Permissions
+
+* default permissions
+    * `/var/lib/mpd/music`
+        * root:root 755
+    * `/var/lib/mpd/playlists`
+        * mpd:audio 777 (volumio)
+
+```
+# User `mpd` needs execute permissions on the top directory where all of your music files are. 
+# Your music files themselves can be read-only. 
+# eg if your music is mounted at /mnt/NAS/music
+chmod +x /mnt/NAS/music
+# The music files themselves can be 644!
+# credit [https://volumio.org/forum/music-nas-not-showing-library-t1497-10.html]
+```
+
+
+### log files
+
+* /var/log/volumio.log
+	* by default there is no separate mpd.log
+	* the default log level is fairly verbose
+	* see changing mpd.conf above for examples of altering this
+
+see also [https://volumio.org/forum/volumio-log-file-path-t5656.html]
 
