@@ -17,6 +17,8 @@ see also:
 * [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
     * Includes MPD Clients for Remote Control of your Volumio / MPD device
     * also how to create playlists
+* [Snapcast](https://github.com/artmg/MuGammaPi/wiki/multi-room-audio)
+    * SyNchronous Audio Player install steps
 
 For advanced configuration of other services see also:
 
@@ -182,98 +184,9 @@ speaker-test -D plughw:0 -c 2 -twav
 
 ### Snapcast
 
-Snapcast is specifically designed for multi-room audio, actively keeping clients playing in sync. On the master device you configure Volumio to pipe the audio out to SnapServer, then it plays through SnapClient both on the master and on any secondary devices. 
+For an introduction to Snapcast, and full installation procedures, see 
+[https://github.com/artmg/MuGammaPi/wiki/multi-room-audio]
 
-#### Install
-
-* Don't bother with building from source, just install the packages...
-	- not currently available in Debian
-	* [https://github.com/badaix/snapcast#install-debian-packages]
-	* Notes on package architecture
-		* Raspbian is a port of Debian for `armel`
-		* Pi 3 supports debian `armhf` (hard float) 
-
-* For the Client omit the dpkg -i snapserver line
-* For the Server use this all...
-
-```
-# check if you need to enter sudo password
-sudo echo
-
-# check the latest version at 
-# [https://github.com/badaix/snapcast/releases/latest]
-LATEST_VERSION=0.10.0
-
-# download packages for Raspberry Pi architecture 
-wget https://github.com/badaix/snapcast/releases/download/v$LATEST_VERSION/snapserver_${LATEST_VERSION}_armhf.deb
-wget https://github.com/badaix/snapcast/releases/download/v$LATEST_VERSION/snapclient_${LATEST_VERSION}_armhf.deb
-
-
-# OMIT THE NEXT LINE ON CLIENT
-sudo dpkg -i snapserver_${LATEST_VERSION}_armhf.deb
-
-sudo dpkg -i snapclient_${LATEST_VERSION}_armhf.deb
-
-sudo apt-get update
-sudo apt-get -f install -y
-```
-
-#### Client
-
-For the client, that's it. There is a config file `/etc/default/snapclient` 
-but it does not need tweaking
-
-#### Volume controller
-
-You might want to install the APK from snapcast github release folder 
-onto your android device, but you would have to allow unknown sources 
-in your Android security settings.
-
-Alternatively, for a web UI see [https://github.com/atoomic/snapcast-volume-ui]
-
-
-#### Server
-
-After the server install the following is in /etc/mpd.conf
-```
-# Audio Output ################################################################
-audio_output {
-        type            "alsa"
-        name            "alsa"
-        device          "hw:0,0"
-}
-
-audio_output {
-    type            "fifo"
-    enabled         "no"
-    name            "multiroom"
-    path            "/tmp/snapfifo"
-    format          "44100:16:2"
-}
-
-```
-* `editor /etc/mpd.conf`
-* Set `enabled "yes"`
-	- should alsa section be commented out?
-* set format to `48000:16:2`
-	- this dramatically reduces dropouts by avoiding resampling
-* try `mixer_type      "software"`
-	- this allows you to control master volume with MPD
-	- does not appear to control it with volumio web interface
-* sync and reboot
-
-
-For Volumio instructions see:
-
-* [https://volumio.org/forum/multiroom-audio-output-from-volumio-with-snapcast-t3217.html]
-
-
-* [https://volumio.org/forum/how-get-multi-room-sync-audio-working-t4685.html]
-
-
-[Player setup](https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#mpd-setup)
-
-* 
 
 ### Other
 
