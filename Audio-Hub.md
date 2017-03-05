@@ -122,8 +122,13 @@ For more details on remote control software clients see
 These are for passing a YouTube video location from a mobile device 
 to a server-based audio player. 
 
-Need to clarify if these will just play the chosen video and stop, 
-or will automatically carry on to the next 'recommended' video 
+Youtube has an `Autoplay` feature (that can be manipulated via the url) 
+to say what similar video is 'next up' and move on to automatically 
+play each subsequent recommendation 
+
+Need to clarify which methods can provide autoplay...
+
+Also check for Kodi plugins that might already do similar
 
 * DLNA/UPNP
 	- on your music server configure the optional UPNP Renderer add-on
@@ -135,14 +140,44 @@ or will automatically carry on to the next 'recommended' video
 	- In the Control Point choose your server-based Renderer
 	- Use the YouTube app's Share / Send To feature
 	- Choose your Control Point app and it should just start playing
+	- NB: This only plays the chosen video, it does **NOT autoplay**
 * mopidy-youtube plugin ? (works on PiMusicBox)
 * omxplayer + youtube-dl (works on command line)
 	- [https://6ftdan.com/allyourdev/2015/07/25/play-hd-youtube-from-the-raspberry-pi-command-line/]
 * PiMusicBox
 	- MusicBox option for DLNA and Service for YouTube
 * hand-cranked on Volumio through youtube-dl [https://volumio.org/forum/play-soundtracks-youtube-videos-with-volumio-t702.html]
+* `mpv` video player can interface with `youtube-dl` with a variety of command line options
+	- e.g. pass a YT playlist URL and it plays them [https://github.com/mpv-player/mpv/wiki/FAQ#How_can_I_play_YouTube_playlists]
+	- need something to frontend
+* mpv, mplayer and vlc have 'no video' options
+* see autoplay URL option [http://stackoverflow.com/a/7530624]
+* see also [http://www.makeuseof.com/tag/10-youtube-url-tricks-you-should-know-about/]
+	- nothing there about autoplay tho
+* see also Youtube-Viewer
+
+FYI: MPEG-DASH = Dynamic Adaptive Streaming over HTTP 
+
+##### youtube-dl
+
+* [https://rg3.github.io/youtube-dl/]
+* the most widely used tool for manipulating (and downloading) YouTube videos
+* python interpreted scripts
+* download via curl, pip or use debian package `youtube-dl`
+* has options to choose preferred video + audio formats
+	- e.g. `-f bestvideo+bestaudio/best`
 * 
 
+##### mps-youtube
+
+* [https://github.com/mps-youtube/mps-youtube/]
+* originally created as a YouTube audio player
+* python
+* install from python3-pip or debian package `mps-youtube`
+* defaults to using `mplayer` but can use `mpv` as alternative
+* see feature request for autoplay next 'relevant' video
+	- [https://github.com/mps-youtube/mps-youtube/issues/230]
+* 
 
 ### hardware extras
 
