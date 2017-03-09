@@ -31,25 +31,32 @@ on Raspbian Lite (tested with Jesse build Nov 2016).
 		* Raspbian is a port of Debian for `armel`
 		* Pi 3 supports debian `armhf` (hard float) 
 
-* For the Client omit the dpkg -i snapserver line
-* For the Server use this all...
+* Set True or false whether you want the server as well 
 
 ```
+### Prepare
 # check if you need to enter sudo password
 sudo echo
 
 # check the latest version at 
 # [https://github.com/badaix/snapcast/releases/latest]
 LATEST_VERSION=0.10.0
+# set this to false if you don't want to...
+SNAPCAST_INCLUDE_SERVER=TRUE
+
+### Download
 
 # download packages for Raspberry Pi architecture 
-wget https://github.com/badaix/snapcast/releases/download/v$LATEST_VERSION/snapserver_${LATEST_VERSION}_armhf.deb
+if [[ $SNAPCAST_INCLUDE_SERVER -eq TRUE ]] ; then ( 
+  wget https://github.com/badaix/snapcast/releases/download/v$LATEST_VERSION/snapserver_$) ; fi
+{LATEST_VERSION}_armhf.deb
 wget https://github.com/badaix/snapcast/releases/download/v$LATEST_VERSION/snapclient_${LATEST_VERSION}_armhf.deb
 
+### Install packages and dependencies
 
-# OMIT THE NEXT LINE ON CLIENT
-sudo dpkg -i snapserver_${LATEST_VERSION}_armhf.deb
-
+if [[ $SNAPCAST_INCLUDE_SERVER -eq TRUE ]] ; then ( 
+  sudo dpkg -i snapserver_${LATEST_VERSION}_armhf.deb
+) ; fi
 sudo dpkg -i snapclient_${LATEST_VERSION}_armhf.deb
 
 sudo apt-get update
