@@ -1,0 +1,341 @@
+
+## Introduction
+
+Home Automation, or domotica, systems are intended to 
+detect inputs from and send output controls to 
+various devices typically found around the home. 
+The great thing about putting a computer 
+into this simple loop is the addition of logic, and 
+the fact that it opens up a wider variety of interfaces. 
+
+In addition, using the Raspberry Pi as one of the computers 
+in this kind of setup means that you can really make the 
+most of those GPIO pins for detection and control. 
+
+So you could get a Samsung SmartThings hub, buy loads of 
+z-wave connected devices, and use your Amazon Alexa to 
+control it... or you could roll up your sleeves and discover...
+
+Be aware, however, that protocols, systems, and even devices 
+and services can quickly become obsolete in this arena. 
+Some previously commercial software like Motorola Premise 
+used to retail for £,000s but has since been given away for free. 
+
+
+## Systems
+
+Generally speaking there are four main types of platform technology:
+* Java is cross-platform but heavyweight, wider support at the price of performance
+* Compiled C programs are usually the most efficient, but are they available for your hardware?
+* Interpreted Python is flexible and hackable, it might perform ok but never the best
+* Node.js is powerful, and it compiles the code, but needs to be [set up correctly for the Pi](https://github.com/artmg/MuGammaPi/wiki/node-js)
+
+* Domoticz
+	- C++ project with many devices and more community-supplied integrations
+	- event handling logic via Blockly or Lua code
+* Home Assistant
+	- python 3 project with docker deployment option
+	- ready snapcast integration
+* OpenHAB
+	- [http://www.openhab.org/]
+	- Java-based for platform independence
+	- see an example project at [http://makezine.com/projects/building-a-home-automation-system-with-openhab-to-control-leds-wirelessly/]
+	- bindings available for wide variety of devices and technologies
+	- includes iOS/Android apps
+	- popular choice
+* PiDome
+	- [https://pidome.org]
+	- Java-based
+* pimatic
+	- Node.js framework
+	- related to ioBroker
+* Calaos
+	- full stack from pre-conf Linux OS to iOS/Android apps 
+	- originally French project
+* Home Genie
+	- C# software, requires Mono on Linux
+	- Integrations via Program Editor support code in Javascript, Phyton, Ruby and C#
+* CoRE ?
+* FHEM
+	- PERL based
+	- ready snapcast integration
+* Freedomotic
+	- java-based
+* OpenRemote
+	- 
+* 
+
+See also lists at:
+
+* [https://forum.mysensors.org/topic/175/open-source-home-automation-raspberry]
+* [https://randomnerdtutorials.com/9-home-automation-open-source-platforms-for-your-projects/]
+
+There was a time when media centers like LinuxMCE were commonly used for 
+home automation, and although their successors such as Kodi can interface, 
+you might consider designing them as separate use-cases. 
+
+
+### distros
+
+At the time of writing, the only there are no _Pi Distros_ as such 
+specifically aimed at home automation, however the following have Pi OS images available:
+
+* Calaos 
+
+Distributions that _could_ become a basis for home automation solutions include: 
+
+* Nard is optimised for embedded applications, but might be tougher to build on
+* ResinOS is for embedded devices to run docker containers
+* PiBox is roadmapped for sensor response, but is still a 1-man project
+
+Having said that, a general purpose Distro might be your best bet. 
+So generally you should choose a reasonably lightweight distro (supporting armhf?) 
+that makes available the key packages you might need: e.g. 
+
+* Raspbian Lite
+* Minibian
+* Raspbian Server Edition
+* DietPi ?
+
+
+### other references
+
+Here are some standards, software and protocols 
+you might see mentioned in some of these projects
+
+* MySensors
+	- open source software framework for RF signalling
+	- also works over MQTT
+	- used by many home automation platforms
+	- supports encryption to protect signals in transit
+* IoTivity
+	- [https://www.iotivity.org/]
+	- based on standards from OCF (Open Connectivity Foundation)
+	- open source reference implementation of OCF standards
+	- supported by many technology giants
+* MQTT
+	- Message Queue Telemetry Transport
+	- Standardised protocol for lightweight signalling over TCPIP
+	- Used by EVRYTHNG amongst others
+* KNX
+	- standardised protocol for communicating over many wired and wireless mediums
+* IFTTT
+	- cloud execution service for automation 'recipes'
+	- allows conditional control of commonly-used web-based services
+	- stands for IF This Then That
+	- currently free
+	- controlled primarily via Android or iOS apps
+* Qivicon
+	- German alliance system to bring together manufacturers since 2013
+	- 
+* 
+
+
+
+## Domoticz 
+
+Currently using this as a home automation platform because it's
+
+* lightweight
+* extensible
+* well-documented
+* currently active project with thriving community
+* easy to install on a variety of systems
+* 
+
+### Raspberry Pi install
+
+simple installation for Debian or Fedora -based OS
+
+```
+sudo curl -L install.domoticz.com | bash
+```
+
+This is an interactive install, rather than unattended. 
+You can usually accept the default values as prompted. 
+
+I chose:
+
+* HTTP Server port: 80
+
+For alternatives see [http://www.domoticz.com/wiki/Raspberry_Pi]
+
+
+### Configuration
+
+* Setup / Location
+* 
+
+
+### Web server
+
+The project includes a built-in webserver, that *may* be loosely derived 
+from the Webem embedded web server from boost asio. 
+This means that the web services are efficient and dependency free. 
+
+Because web service security is not a core issue for the project, 
+they recommend using it behind a hardened proxy (such as nginx) 
+if you plan to expose it on the public internet 
+- see [https://www.domoticz.com/wiki/Secure_Nginx_Proxy_Setup] 
+
+If you want your devices to connect over https with no certificate issues, 
+see [https://www.domoticz.com/wiki/Native_secure_access_with_Lets_Encrypt]
+
+
+
+## Device control examples
+
+### Denon / Marantz
+
+e.g. Marantz Control Protocol [http://m.us.marantz.com/DocumentMaster/US/2013%20Marantz_AV_SR_NR_PROTOCOL_V07.xls] from Denon & Marantz Company
+* Latest Marantz [www.us.marantz.com/DocumentMaster/US/Marantz_FY16_AV_SR_NR_PROTOCOL_V01(2).xls]
+* Latest Denon [https://www.denon.ua/ua/product/homecinema/avreceiver/avrx3300w?docname=AVR-X1300W_X2300W_X3300W_PROTOCOL_V01.xlsx]
+
+
+* OpenHAB Denon binding [https://github.com/openhab/openhab1-addons/wiki/Denon-Binding]
+* pimatic control interface [https://forum.pimatic.org/topic/979/denon-marantz-avr-remote-control]
+* 
+
+### Snapcast audio distribution
+
+* [Snapcast API documentation](https://github.com/badaix/snapcast/blob/master/doc/json_rpc_api/v2_0_0.md) showing how to control using  JSON-RPC 2.0 API over a raw TCP-Socket interface
+* Example Kodi python plugin that uses JSON [https://github.com/domoticz/domoticz/blob/master/plugins/examples/Kodi.py]
+
+
+* Python Plugin can use [https://www.domoticz.com/wiki/Developing_a_Python_plugin#C.2B.2B_Callable_API]:
+	- import Domoticz
+	- Domoticz.protocol = JSON
+	- Domoticz.Send ...
+	- 
+* 
+
+
+## Communications
+
+Here are some simple ones you might already be aware of:
+
+* IR - infrared - needs line-of-sight
+	- signals can often be "learnt" by third party controllers
+* RF - radio frequency
+	- individual vendors products are not necessarily compatible
+	- common bands include 2.4 GHz, 5 GHz, 433 MHz, 868 MHz
+		+ these are Industrial, Scientific, Medical (ISM) bands
+		+ they now permit licensed-free, low power, error tolerant uses
+		+ 433 common for control applications, perhaps more interference than on more limited usage 868 ?
+* Wifi
+	- specific case of RF in 2.4 & 5Ghz bands that we're all familiar with
+* 
+
+
+
+### ZigBee
+
+
+* conforms to IEEE 802.15.4
+* low b/w channel in 868 MHz band (Europe) as well as 2.4Ghz
+* USB adaptors still cost £40-60 as of early 2017
+* XBee units £15 still need Pi HAT c. £8
+* or older RaspBee £30
+
+
+### Z-Wave
+
+* proprietary design (perhaps a sole chip vendor?)
+* 868.42 MHz (in Europe) 
+* designed for low latency and reliability rather than high throughput
+* Inter-node communication distance about 30 meters (40 meters with 500 series chip)
+* source-routed mesh network with ability to hop up to four times between nodes, to communicate even further 
+
+* USB and Pi HATs similar price to ZigBee
+	* examples of price range [http://www.vesternet.com/smart-home/controllers/adapters-software]
++ 
+
+
+## Hardware
+
+### Zigbee
+
+* Linker ZigBee gateway module
+	- c£11
+* dismantle a $15 smart bulb to use the chip inside
+	- [https://www.hackster.io/BuddyC/20-zigbee-door-chime-98f016]
+
+
+### Energenie
+
+Energenie market domestic power control switches in the UK, 
+based on 433 MHz RF remote control. 
+
+Prompted by an original query by the Raspberry Pi Foundation, 
+they have gradually introduced the following boards 
+to attach to your GPIO pins (as well as combo packs 
+that include power control sockets):
+
+* Pi-mote RF control board
+	- Send RF signals to sockets
+	- approx £10 (£6 from Maplin if available)
+	- [https://energenie4u.co.uk/catalogue/product/ENER314]
+* Two-way Pi-mote board
+	- Send and receive RF control signals
+	- approx £20
+	- [https://energenie4u.co.uk/catalogue/product/ENER314-RT]
+* Pi-mote IR control board
+	- LIRC compatible IR receiver and sender
+	- record and send IR controls for any remote and/or device
+	- approx £10
+	- [https://energenie4u.co.uk/catalogue/product/ENER314-IR]
+
+See the [Foundation article](https://www.raspberrypi.org/blog/controlling-electrical-sockets-with-energenie-pi-mote/) for more info, including some code samples. 
+If these aren't compatible check out hobbyist alternatives like 
+[https://github.com/barnybug/ener314] or [https://github.com/whaleygeek/pyenergenie]. 
+
+
+### Hardware Remotes
+
+Combined remote control devices can be programmed to replace multiple 
+device remotes. They generally work over IR, so if you want to control an 
+HA system, it either needs an IR receiver built in, or a FLIRC USB adapter. 
+
+* Logitech Harmony 650 (£50)
+	- usually very well reviewed
+	- easy to customise
+	- integrated LCD screen for programmable "hard keys"
+	- may consume batteries
+* 
+
+
+### Commercial controllers
+
+For a (possibly biased) idea about the hardware inside some common 
+home automation controllers, see this [article comparing SmartThings, Wink and WigWag](https://www.reddit.com/r/homeautomation/comments/4ykckh/you_think_you_know_your_platformhub_but_you_have/). 
+Also here is a [list of some commercial hubs available in 2016 in the UK](http://www.live-smart.co/smart-home/smart-home-hub-uk-automation-12714), 
+comparing specifications and interoperability. 
+
+
+
+### Smart Meters in the UK
+
+According to the [UK Government's Smart Meter rollout programme](https://assets.publishing.service.gov.uk/media/56ebdf4ded915d117a000004/Appendix_5.1_-_Smart_meter_roll-out_in_Great_Britain.pdf), Smart Meters being installed from Feb 2017 could be SMETS1 or SMETS2 standard, and from August 2017 they must all be SMETS2 standard. 
+
+The [Smart Metering Equipment Technical Specifications Version 2 (SMETS2)](https://www.gov.uk/government/uploads/system/uploads/attachment_data/file/68898/smart_meters_equipment_technical_spec_version_2.pdf) 
+describes three main components: the Electricity Smart Meter Equipment (ESME), 
+the Gas Smart Meter Equipment (GSME), and the In Home Display (IHD). 
+The IHD communicates with the the meters via a Home Area Network (HAN) 
+using the ZigBee Smart Energy Profile (SEP) v1 specification for connectivity. 
+
+A Communications Hub also connected to the HAN will send the billing information 
+(usually via a cellular telephony provider) to the Data Communications Company (DCC) 
+who will send this on to energy suppliers according to customer privacy choices. 
+
+As well as seeing their own consumption data on the IHD, 
+domestic customers will be able to access it 
+_"by connecting additional devices to the Home Area Network"_ and 
+_"by requesting information from suppliers (eg through the Midata programme)"_
+
+Although the SMETS2 states functionality such as Read Operational Data 
+including Consumption and Daily Read Log, 
+as well as Privacy PINs to protect personal data, 
+it does not specify any structures for such commands or data, 
+so any additional devices the consumer may wish to attach to their HAN 
+must be specifically configured to interface with their particular meters.
+
