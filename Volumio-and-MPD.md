@@ -331,13 +331,27 @@ service avahi-daemon restart
 
 Linux Music Player Daemon (MPD) is a client-server architecture where MPD is controlled by Music Player Clients (MPC) - for more detail see [http://www.musicpd.org/]. the MPD wiki.
 
-If you're not sure which MPC client to use, try starting on Android with **MPDroid** and Lubuntu perhaps with **QMpdClient**. For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients], or check out some of our choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]. 
+If you're not sure which MPC client to use, try starting on Android with **MPDroid** and Lubuntu perhaps with **Cantata** (or QMpdClient). For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients], or check out some of our choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]. 
 
 First we cover MPD in Volumio, then MPD in general, and the last sections are about installing MPD on its own.
 
 
-### Volumio MPD specifics
+### Playlists
 
+The playlist location is specified in `/etc/mpd.conf` - 
+for example `/var/lib/mpd/playlists`. 
+However MPD does not appear to enumerate subfolders so 
+all playlists should go directly into this folder. 
+The folder location may, however, be a symbolic link. 
+
+Each m3u file contains 1 line per track, 
+optionally preceded by #EXTM3U metadata. 
+The path will not accept quotes, 
+and must be relative to the Music folder specified in the config file.
+
+
+
+### Volumio MPD specifics
 
 #### File locations
 
@@ -353,14 +367,6 @@ the web GUI, they might not persist. For permissions issues see `Diagnose` secti
         		- see [https://volumio.org/forum/how-exclude-folders-from-library-update-t3118.html]
     * `/var/lib/mpd/playlists`
 	    - from Volumio 2 this feature is DEPRECATED!!
-        * adding m3u files in here makes them available, but maybe symlinks to USB is more futureproof?
-            * mkdir /mnt/USB/Playlists
-            * ln -s /mnt/USB/Playlists /var/lib/mpd/playlists
-            * MPD does not appear to enumerate subfolders so try...
-                * cd /var/lib/mpd
-                * ln -s /mnt/USB/Playlists playlists
-        * each m3u file contains
-            * line per track no quotes path to media file starting   USB/Media.COPY/ etc
 	* `/var/lib/mpd/tag_cache` is the mpd db_file
 
 for log locations see `Diagnose` section below
