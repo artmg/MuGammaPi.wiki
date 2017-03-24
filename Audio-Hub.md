@@ -56,6 +56,8 @@ For full details see [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/V
 ### Other Dedicated Distros
 
 These are aimed at RPi hardware and, like Volumio, they use MPD as (part of) their music system:
+* Moode
+* Rune Audio
 * PiMusicBox - http://pimusicbox.com/
     * Raspbian + Mopidy + Shairport
     * custom Mopidy-MusicBox-Webclient
@@ -102,11 +104,13 @@ See also technical implementation detail in
 * Older but detailed on MPD and also UpnP: http://lesbonscomptes.com/pages/raspmpd.html
 
 ### other candidate software
+
 #### Server s/w:
 
 * Squeezebox - e.g. http://www.computerweekly.com/blogs/it-fud-blog/2011/06/weekend-project-linux-squeezeb.html
 
 #### Remote S/w:
+
 * XBMC Remote
 * Unified Remote (URC ?)
 * LIRC
@@ -114,6 +118,12 @@ See also technical implementation detail in
 
 For more details on remote control software clients see 
 [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+
+#### Network Sync
+
+WinAMP syncs with Windows boxes - what about SMB?
+
+
 
 ### Streaming solutions
 
@@ -179,29 +189,75 @@ FYI: MPEG-DASH = Dynamic Adaptive Streaming over HTTP
 	- [https://github.com/mps-youtube/mps-youtube/issues/230]
 * 
 
-### hardware extras
 
-As an alternative to the on-board audio chipset, use an external sound card or USB DAC 
+## Hardware 
+
+### Amplifier
+
+Many people would hook the Pi up to their existing audio amplifier setup. 
+
+If you don't have one you can get an amplified speaker kit 
+designed for computers, phones or portable media players. 
+They plug straight into the Pi's 3.5" *stereo phone jack* socket, 
+take mains power, and have the amp built into one of the speakers, 
+often the bass unit if they are a _2.1_ speaker kit. 
+
+As the stereo speakers tend to be small, they can struggle to deliver bass, 
+so 2.1's extra bass unit helps give more feel to the beat. 
+You can spend between £30 and £150 depending on your budget / taste - 
+Logitech and Creative are common makes, but there are so many available. 
+
+
+### DAC
+
+As standard, the sound quality from the Pi is not bad, 
+and is sufficient for many peoples' ears and environments. 
+If you want better sound quality, as an alternative to the on-board audio chipset, use an external sound card or USB DAC 
 (Digital to Analogue Convertor). Some of these are available as HAT expansion boards
-for the Pi. Even cheap devices may give an improved sound quality. 
+for the Pi. 
+
+Even cheap devices may give an improved sound quality, and by the time you've spent £30-40 you can really notice the difference. 
 
 * IQaudio Pi-DAC+ Full HD Audio Card
 * Behringer UCA202
 * hifiberry
 
 
-Network Sync
-------------
+### DAC + AMP
 
-WinAMP syncs with Windows boxes - what about SMB?
+If you want to do away with an extra amplifier, 
+you can drive your speakers directly with a combined DAC and Amplifier. 
+HATs are available for this from around £50-£60, including:
 
+* [IQaudio Pi-DigiAMP+](http://iqaudio.co.uk/audio/9-pi-digiamp-0712411999650.html)
+* JustBoom Amp HAT
 
+As well as getting amplification at decent quality, if not pure audiophile, 
+these devices add the convenience of soft AND hard control. 
+By connecting a **rotary encoder**, and perhaps a press button, 
+you have the option of turning the volume up / down and mute on / off 
+both via physical buttons or via software / remote control, 
+with no contention. 
 
+These are best with full-range speaker units, 
+which sound good from bass thru mid-range to tweeters, 
+so are usually bigger and dearer. 
+However some people rave about QAcoustics compact full-range speakers, 
+and £200 gets you a pair of 3020 mini bookshelf or QI65s ceiling speakers.
 
+Alternatively if you prefer a subwoofer to fill out the low-pitch sounds, 
+then you'll need a 2.1 (mono subwoofer) setup (2.2 - stereo subwoofer also available). 
+
+* Allo Piano 2.1 bundle - £150
+	- one reviewer thought this just shy in quality of a £2000 setup [https://community.roonlabs.com/t/allo-reclocker-dac-amp-for-raspberry-pi/16263]
+* 
 
 ### Appliance alternative
 
-Before settling on Raspberry Pi as a hardware platform, we considered using a dedicated audio appliance.
+Before settling on Raspberry Pi as a hardware platform, we considered using a dedicated audio appliance. As you can see from list of prices below, 
+there is very little available on a budget. 
+And we doubt any of the options below would give you the flexibility 
+of the Pi platform in terms of software functionality. 
 
 #### search terms
 
@@ -211,7 +267,8 @@ Before settling on Raspberry Pi as a hardware platform, we considered using a de
 * "network stereo receiver"
 * "music streaming system"
 
-####With Amp
+#### With Amp
+
 * Cocktail Audio X30 £600 incl CD + HDD
 * Onkyo CRN755 £250
 * Monitor Audio A100 £300
@@ -221,8 +278,8 @@ Before settling on Raspberry Pi as a hardware platform, we considered using a de
 * Squeezebox Touch
 
 #### Without Amp
-* QED uPlay stream - £70
 
+* QED uPlay stream - £70
 * Pioneer N50K £500
 - Cambridge Audio Stream Magic 6 v2 £700
 - Cyrus Xa £1,250
