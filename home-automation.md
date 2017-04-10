@@ -167,6 +167,19 @@ For alternatives see [http://www.domoticz.com/wiki/Raspberry_Pi]
 * 
 
 
+#### update
+
+
+?? replace instructions at [https://www.domoticz.com/wiki/Linux#Script_to_update_almost_automatically] ??
+
+```
+# beta:
+cd ~/domoticz
+ ./updatebeta
+```
+
+
+
 ### Web server
 
 The project includes a built-in webserver, that *may* be loosely derived 
@@ -183,9 +196,9 @@ see [https://www.domoticz.com/wiki/Native_secure_access_with_Lets_Encrypt]
 
 
 
-## Device control examples
+### Device control examples
 
-### Denon / Marantz
+#### Denon / Marantz
 
 e.g. Marantz Control Protocol [http://m.us.marantz.com/DocumentMaster/US/2013%20Marantz_AV_SR_NR_PROTOCOL_V07.xls] from Denon & Marantz Company
 * Latest Marantz [www.us.marantz.com/DocumentMaster/US/Marantz_FY16_AV_SR_NR_PROTOCOL_V01(2).xls]
@@ -195,6 +208,10 @@ e.g. Marantz Control Protocol [http://m.us.marantz.com/DocumentMaster/US/2013%20
 * OpenHAB Denon binding [https://github.com/openhab/openhab1-addons/wiki/Denon-Binding]
 * pimatic control interface [https://forum.pimatic.org/topic/979/denon-marantz-avr-remote-control]
 * 
+
+#### Music Player Daemon (MPD)
+
+
 
 ### Snapcast audio distribution
 
@@ -208,6 +225,11 @@ e.g. Marantz Control Protocol [http://m.us.marantz.com/DocumentMaster/US/2013%20
 	- Domoticz.Send ...
 	- 
 * 
+
+### Troubleshooting
+
+* Log file
+
 
 
 ## Communications
@@ -260,6 +282,16 @@ Here are some simple ones you might already be aware of:
 * dismantle a $15 smart bulb to use the chip inside
 	- [https://www.hackster.io/BuddyC/20-zigbee-door-chime-98f016]
 
+
+### Domestic lighting systems
+
+* Philips Hue
+* Ikea TRÅDFRI 
+	- only US and certain Euro (incl IT) as yet
+	- cheap and simple [http://www.gizmodo.co.uk/2017/03/ikeas-smart-lighting-is-here-to-save-us-all/]
+	- warmth variable bulbs and panels (includes E27 & GU10 fittings)
+	- Not overtly open system, but some potential for integration [https://community.smartthings.com/t/ikea-tradfri/59229]
+* 
 
 ### Energenie
 
