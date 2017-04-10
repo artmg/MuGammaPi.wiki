@@ -45,6 +45,10 @@ TTD: Check consistency of variable names with other sections
 
 ```
 NEWHOSTNAME=MyRaspbianName
+# if you also want to set up your wifi then use
+WIFI_SSID=your-station-name
+WIFI_PSK=Your_wifi_password
+
 
 # take mount point from label set earlier (or set by hand)
 MOUNT_POINT=$MEDIA_LABEL\_disk 
@@ -57,17 +61,16 @@ export OLDHOSTNAME
 sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MEDIA_ROOT/etc/hosts
 sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MEDIA_ROOT/etc/hostname
 
-# if you also want to set up your wifi then use
-WIFI_SSID=your-station-name
-WIFI_PSK=Your_wifi_password
+# if you also want to set up your WIFI then use
 # credit [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#configure-Wifi-from-command-line]
+if [[ $WIFI_SSID ]] ; then
 sudo tee -a $MEDIA_ROOT/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
 network={
     ssid="$WIFI_SSID"
     psk="$WIFI_PSK"
 }
 EOF!
-
+fi
 ```
 
 ### enable ssh
