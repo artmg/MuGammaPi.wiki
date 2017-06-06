@@ -14,10 +14,15 @@ A Media Centre (for those who prefer the European spelling)...
 
 
 see also:
+
 * [Audio Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub)
-    * Simpler solutions for rendering audio files and web radio streams
+    - Simpler solutions for rendering audio files and web radio streams
 * [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
-    * For more details on software including clients and especially regarding remote control
+	- software including clients
+	- remote control
+	- configuring multimedia keys
+* [https://github.com/artmg/lubuild/blob/master/help/diagnose/video-display.md]
+	- troubleshooting video
 
 
 ## Software
@@ -30,39 +35,56 @@ See other options above
 
 #### Kodi = eX-BMC project
 
+This used to be known as XBMC (Xbox Media Centre) but rebranded as Kodi.
+
  * Intro - see http://kodi.wiki/view/Raspberry_Pi
  * Remotes - http://kodi.wiki/view/Smartphone/tablet_remotes
     * more options see remote control section in [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md] 
 
-The Distros
-* OpenElec - http://kodi.wiki/view/OpenELEC
- * aimed at wide variety of hardware
- * bare Kodi
- * extend using plugins (not packages)
- * more mature and popular
- * also has recent fork LibreELEC
-* OSMC (was Raspbmc) - http://kodi.wiki/view/OSMC
- * Pi specific
- * debian with no desktop but with Kodi
- * simple and automatic
- * easy upgrades and access to software repos
+The Distros:
+
+* **OpenELEC**
+	- [http://kodi.wiki/view/OpenELEC]
+	- Barebones Kodi
+	- quite mature and pretty popular
+	- supports very wide range of h/w platforms
+	- minimal install, based on JeOS for maximum efficiency
+	- extended through "plugins" - traditional OS packages are not available.
+	- for install procedures see [MuGammaPi Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Centre)
+* **LibreELEC**
+	- recent fork of OpenELEC
+	- similar software but different ethos (that's why project split) 
+* **OSMC** (was Raspbmc)
+	- [http://kodi.wiki/view/OSMC]
+	- Pi-centric Kodi on Debian with no Desktop
+		- might be expanding to include other hardware platforms?
+	- Simple quick and automatic XBMC-style media center
+	- easy upgrades and access to software repos
+	- for **install procedures see below**
 * XBian
- * Pi and Cubox -specific
- * based on debian
- * has various options pre-installed and allows extensive customisation
- * includes SuperRepo
- * volume is btrfs so allows snapshots
- * fits on 2GB
+	- Pi and Cubox -specific
+	- based on debian
+	- has various options pre-installed and allows extensive customisation
+	- includes SuperRepo
+	- volume is btrfs so allows snapshots
+	- fits on 2GB
 * GeeXboX
- * seemingly less active and less popular
+	- seemingly less active and less popular
+* Kodibuntu
+	- best of both worlds - full browser included (and ANY other software too)
+	- what is it's value over Lub + Kodi on top ???
+
 
 #### Plex
 
-* RasPlex - Plex front end for Plex server (it forked way back from XBMC and split front and back ends)
-  * front end is light, leaving the backend to do the grunt work
-  * only needs 2GB card
-  * remote via LIRC or using Plex App on Android/iOS
-  * see http://www.makeuseof.com/tag/easiest-raspberry-pi-media-centre-rasplex/
+* RasPlex
+    - Plex front end for Plex server
+    - old fork from XBMC (from way back)
+    - split front- and back-ends
+	    + front end is light, leaving the backend to do the grunt work
+	- only needs 2GB card
+	- remote via LIRC or using Plex App on Android/iOS
+    - see [http://www.makeuseof.com/tag/easiest-raspberry-pi-media-centre-rasplex/]
 
 #### other
 
@@ -131,7 +153,8 @@ If you wish to push the file from another computer you can use SCP
 
 #### Iplayer
 
-Using BBC Iplayer assumes you have a UK-based ISP. Some people claim to use proxy-type internet services to circumvent this, but this is of course against their terms of service.
+Using BBC Iplayer assumes you have a UK-based ISP. Some people claim to use proxy-type internet services to circumvent this, but this is of course against their terms of service. Also their terms of use now state that you must have a valid TV license 
+in order to access older programmes via the IPlayer service. 
 
 BBC have recently modified their feed service from _Dynamite_ to _Nitro_ www.bbc.co.uk/blogs/internet/entries/bc82562e-ea9d-4655-982d-e6219b2c877b which has broken the most common iplayer plugin (written by https://github.com/joolswills JoolsWills).
 
@@ -309,9 +332,17 @@ Probably enabled by default. This is the simplest way to gain command line acces
 ssh root@MyDeviceName
 ```
 
-#### tethering
+### Diagnostics
 
-##### Tethering Issues
+#### HDMI and Video
+
+see also: 
+
+* [https://github.com/artmg/lubuild/blob/master/help/diagnose/video-display.md]
+	- HDMI diagnostics e.g. display EDID
+
+
+#### tethering
 
 In v6.0 and 6.0.3 the tethering seems to fail on authentication from the client. 
 
@@ -338,7 +369,7 @@ see also:
 * here's more diagnostics and arch intro [https://forum.libreelec.tv/thread-2062.html]
 * on the wetek Static IP and dhd option works [http://www.wetekforums.com/v/index.php?p=/discussion/26836/workaround-tethering] 
 * OSMC dev wants to stick to conman [https://discourse.osmc.tv/t/tethering-wired-to-wireless-fails-with-invalid-password/18867]
-* logs from tethering issue in LibreELEC [https://forum.libreelec.tv/thread-3368.html]
+* logs from tethering issue in LibreELEC [https://forum.libreelec.tv/thread-3368.html]7
 * Not much help - [http://openelec.tv/forum/88-wlan/82845-wifi-tethering-constant-connection-failures#167104]
 
 
@@ -355,65 +386,4 @@ TetheringTechnologies = wifi
 PersistentTetheringMode = true
 NetworkInterfaceBlacklist = vmnet,vboxnet,virbr,ifb,docker,veth
 ```
-
-## OLD NOTES to file
-
-#### install Browser
-
-Opera -
-<http://mymediaexperience.com/how-to-install-xbmc-linux-in-15-minutes-with-openelec/>
-
-
-### Popular media centers
-
-#### XBMC
-
-watch
------
-
-XBMC <https://www.youtube.com/watch?v=1TjN_j5TcLk>
-
-links
------
-
-<http://www.techsupportalert.com/content/best-free-mobile-media-player.htm>
-<http://lifehacker.com/tag/media-center>
-
-Troubleshooting
----------------
-
-are there any HDMI diagnostics e.g. display EDID, such as linux apps
-read-edid (in repos) and xFree86?
-
-XBMC
-----
-
-### Guides
-
-<http://wiki.xbmc.org/?title=XBMC_Quick_Start_Guide#Adding_music_to_the_library>
-<http://download.xtreamer.net/Drivers/Ultra/PDF/XBMC-User-Guide-Rev1.pdf>
-<http://tbueter.com/?page_id=324>
-<http://lifehacker.com/5900626/create-a-kickass-seamless-play-everything-media-center-the-complete-guide>
-
-### XMBC config
-
-<http://wiki.xbmc.org/index.php?title=Media_sources>
-
-### XMBC addons
-
-Hulu - free TV content
-
-<http://www.makeuseof.com/tag/5-amazing-addons-xbmc-media-center/>
-
-NaxiX - loads and loads of sources
-<http://www.makeuseof.com/tag/navix-ultimate-internet-media-source-xbmc-boxee/>
-
-What is Bluecop repo?
-
-Paid but recommended Apps
--------------------------
-
-Mizuu
-
-Plex
 

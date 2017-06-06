@@ -18,6 +18,9 @@ Then check the [instructions on PS3 Bluetooth](https://github.com/RetroPie/Retro
 
 The Option numbers (e.g. 317) may be slightly different, but just follow the menu
 
+See more about using Game Controllers like a Wiimote or PS3 controller at 
+[https://github.com/artmg/MuGammaPi/wiki/Ready-made-input-devices]
+
 
 ### Remote Desktop ###
 

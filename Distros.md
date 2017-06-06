@@ -13,27 +13,8 @@ Here is a collection of some of the interesting Distros we have come across
 
 Sitting in front of a screen and speakers to consume audio and video (AV) content, especially with a simple interface that works with a handful of remote buttons.
 
-* **OSMC** (was Raspbmc)
-    * [http://kodi.wiki/view/OSMC]
-    * Pi-centric Kodi on Debian with no Desktop
-        * might be expanding to include other hardware platforms?
-    * Simple quick and automatic XBMC-style media center
-    * for install procedures see [MuGammaPi Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Centre)
-* **OpenELEC**
-    * [http://kodi.wiki/view/OpenELEC]
-    * Barebones Kodi
-    * supports very wide range of h/w platforms
-    * minimal install, based on JeOS for maximum efficiency
-    * extended through "plugins" - traditional OS packages are not available.
-    * for install procedures see [MuGammaPi Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Centre)
-* XBian
-    * Debian super Kodi with options coming out of your ears
-* RasPlex
-    * Plex front end for Plex server (old forked from XBMC)
-    * see [http://www.makeuseof.com/tag/easiest-raspberry-pi-media-centre-rasplex/]
-* Kodibuntu
-    * best of both worlds - full browser included (and ANY other software too)
-    * what is it's value over Lub + Kodi on top ???
+For a list of Distros see the **Dedicated Distros** section of 
+[MuGammaPi Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Centre#dedicated-distros) which includes notables like OSMC, OpenELEC, LibreELEC, XBian, etc
 
 
 ### Audio Hubs ###

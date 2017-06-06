@@ -1,3 +1,4 @@
+
 ## Introduction
 
 CamJam EduKit #3 - Robotics
@@ -68,10 +69,20 @@ However the Playstation controllers just feel _right_ for commanding a small veh
 
 NB: Two important steps with pairing your controller over Bluetooth
 
-1. Remove all power to your PS3 console (or do this far enough away)
-2. You will need to plug the PS3 controller into the Pi briefly during setup 
+1. Remove all power to your PS3 console 
+	1. or do this far enough away 
+	2. so it can't interfere with the pairing and connection process
+2. Connect the PS3 controller in using a USB cable
+	1. it needs to be directly connected to recognise and authenticate the specific controller
 
 Most instructions were written for using USB bluetooth adaptors in the Raspberry Pi 2, so tell you to power off your Pi after installing software. If you are using a Pi 3 with Bluetooth onboard you can skip that step, as the adaptor will already be active. 
+
+see also:
+
+* [https://github.com/artmg/MuGammaPi/wiki/Ready-made-input-devices]
+	- more about using Game Controllers like a Wiimote or PS3 controller
+* [https://github.com/retropie/retropie-setup/wiki/Setting-up-a-PS3-controller]
+* [https://github.com/recantha/EduKit3-Bluetooth]
 
 
 ### Using pygame
@@ -186,10 +197,6 @@ Beware:
 see also: 
 
 * [https://docs.google.com/document/d/1z6bJ98HL0Mkx5gJ0zj70wZER22MLfqQsBr68-bxLPUg/edit]
-* [https://github.com/retropie/retropie-setup/wiki/Setting-up-a-PS3-controller]
-* [https://github.com/recantha/EduKit3-Bluetooth]
-* [https://github.com/RetroPie/RetroPie-Setup/wiki/Setting-up-a-PS3-controller]
 * [http://www.mikronauts.com/robot-zoo/hobbit/]
 * [http://mattandshirl.blogspot.co.uk/2013/06/lego-car-controlled-by-raspberry-pi-and.html?m=1]
 * [http://www.mikronauts.com/2016/05/29/serving-raspberry-pi-6-virtual-bumpers-robot-hotspot-wireless-joystick-remote/]
-* []
