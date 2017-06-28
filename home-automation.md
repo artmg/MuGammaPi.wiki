@@ -293,6 +293,33 @@ Here are some simple ones you might already be aware of:
 	- Not overtly open system, but some potential for integration [https://community.smartthings.com/t/ikea-tradfri/59229]
 * 
 
+#### Ikea Tradfri
+
+* most bulbs are "white spectrum", i.e. switch between 2700k Warm white, 4000k Cool white, 2200k warm Glow 
+* Standby consumption per bulb is 0.5W
+* [http://www.ikea.com/gb/en/products/lighting/smart-lighting/]
+* Gateway controls up to 100 devices including 'steering' controls
+* Steering controls up to 10 bulbs
+* includes GU10 400lm bulbs for £12 product number **003.182.92**
+
+##### Tradfri protocols
+
+Although the Gateway has no formally released API, 
+it has been shown to use:
+* OMA Lightweight M2M (LwM2M) wrapped in CoAP with DTLS
+* DTLS encryption uses a Pre-Shared Key (PSK) shown on the base of the gateway
+
+For details of the protocols used see 
+[https://github.com/bwssytems/ha-bridge/issues/570] 
+See also some info from Philips Hue integration 
+[https://developers.meethue.com/content/philips-hue-and-ikea-tr%C3%A5dfri]
+
+The ha-bridge article includes code samples where 
+**coap-tradfri** has been built as a variant of **coap-client** 
+to simplify communications
+
+
+
 ### Energenie
 
 Energenie market domestic power control switches in the UK, 
