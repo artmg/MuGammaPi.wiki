@@ -27,6 +27,23 @@ otherwise for a full desktop choose the regular Raspbian.
 See [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md]
 for safe **mkusb** image writing procedures or for links to the simple dd method.
 
+
+```
+MEDIA_DEVICE=
+MEDIA_LABEL=
+IMAGE_FILENAME=
+NEWHOSTNAME=
+WIFI_SSID=
+WIFI_PSK=
+```
+
+* Write the disk image [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#choice--simpler---dd]
+	- EXCEPT last line to power off
+* expand 2nd partition [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#expand-the-second-partition]
+	- then remount the volume
+* set hostname AND wifi and enable ssh [https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics#set-hostname-before-initial-boot]
+* insert, boot, shh and set the passwd
+
 ### expand partition ?
 
 FYI Jesse Lite 1602 produced an MBR device with the following partitions:
@@ -245,6 +262,13 @@ if [[ "${ID}" == "raspbian" ]] ; then echo This is using Raspbian ; fi ;
 cat /proc/cpuinfo | grep 'Revision' | awk '{print $3}' | sed 's/^1000//'
 # now see table in 
 # http://elinux.org/RPi_HardwareHistory#Which_Pi_have_I_got.3F
+```
+
+### Detect MAC addresses
+
+```
+# show the MAC address for all available network adapters
+ifconfig | grep HWaddr
 ```
 
 ### Startup issues
