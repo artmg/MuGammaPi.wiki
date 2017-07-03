@@ -162,7 +162,7 @@ MOUNT_OPTS=
 # format if required
 sudo mkfs.$MEDIA_FSTYPE /dev/$MEDIA_DEVICE
 # see also partition naming code from section Partitions / Rename in
-# [https://github.com/artmg/lubuild/blob/master/help/configure/Disks-and-layout.md#Rename]
+# [https://github.com/artmg/lubuild/blob/master/help/configure/Disks-and-layout.md#rename]
 
 # NB: Linux FHS definition is ambiguous whether persistently mounted drives in fstab belong in /mnt or /media 
 # for now we follow the 'majority' of interpretations, which seem to use /mnt 
