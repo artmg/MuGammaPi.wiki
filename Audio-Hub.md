@@ -127,6 +127,18 @@ WinAMP syncs with Windows boxes - what about SMB?
 
 ### Streaming solutions
 
+#### Spotify
+
+There is an official spotify client player for linux, 
+but this might be a limiting interface on a headless music server
+
+Mopidy has an extension called **Mopidy-Spotify**, that appears to be 
+integrated well enough to be controllable via MPD clients. 
+This DOES rely on having a Spotify Premium account, but then 
+Spotify are a commercial enterprise who look to protect their revenue streams, 
+so most solutions are likely to have a similar constraint. 
+
+
 #### YouTube videos
 
 These are for passing a YouTube video location from a mobile device 
