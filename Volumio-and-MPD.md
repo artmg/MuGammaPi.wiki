@@ -23,6 +23,7 @@ For advanced configuration of other services see also:
 
 * [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md]
 	* DLNA services like ReadyMedia 
+	* http web server
 
 
 ## Old intro
@@ -41,12 +42,28 @@ This page focuses on using your Audio Hub via an MPD client on your phone or com
 
 ### Introduction
 
-Linux Music Player Daemon (MPD) is a client-server architecture where MPD is controlled by Music Player Clients (MPC) - for more detail see [http://www.musicpd.org/]. the MPD wiki.
+Linux Music Player Daemon (MPD) uses a client-server architecture 
+where MPD is controlled by Music Player Clients (MPC). 
+That means it simply runs through its playlist, 
+leaving the user interaction to the client. 
+It also runs efficiently because it simply reads from input buffers, 
+like web radio streams or local files, and sends to output buffers, 
+like audio subsystems, with minimal messing around. 
 
-If you're not sure which MPC client to use, try starting on Android with **MPDroid** and Lubuntu perhaps with **Cantata** (or QMpdClient). For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients], or check out some of our choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]. 
+If you're not sure which MPC client to use, try starting 
+on Android with **MPDroid** and 
+Lubuntu perhaps with **Cantata** (or QMpdClient). 
+For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients], 
+or check out some of our choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]. 
 
 First we cover MPD in Volumio, then MPD in general, and the last sections are about installing MPD on its own.
 
+Links - for more detail see:
+
+* the MPD wiki [http://www.musicpd.org/]
+* Github source code [https://github.com/MusicPlayerDaemon/MPD]
+* mpd.conf man page [https://linux.die.net/man/5/mpd.conf]
+* ArchLinux article [https://wiki.archlinux.org/index.php/Music_Player_Daemon]
 
 ### Playlists
 
@@ -63,6 +80,63 @@ and must be relative to the Music folder specified in the config file.
 
 For information on metadata tagging limitations in MPD 
 see [https://opensource.com/life/16/11/getting-mpdroid-working-archphile-based-box]
+
+#### Remote playlists
+
+If you want to use m3u playlists outside the above folder, 
+e.g. in specific folders amongst your music, 
+you might need to turn on a plugin for remote playlists. 
+However, at MPD version xxx ALL plugins are ENABLED by default. 
+
+```
+sudo editor /etc/mpd.conf
+
+playlist_plugin {
+    name "m3u"
+    enabled "true"
+}
+```
+
+#### path relativity
+
+playlist is relative path to the music or playlist directory
+according to [https://www.musicpd.org/doc/api/html/PlaylistAny_8hxx.html]
+
+check the current song's path with `mpc -h myhostname current -f %file%`
+
+Mopidy has more flexibility about how playlist paths are made relative
+* [https://docs.mopidy.com/en/latest/ext/m3u/]
+
+
+## IN
+
+From [Networked-Services.md]
+
+```
+# mkdir /media/Music
+# chmod -R 777 /media/Music
+# credit - http://www.raspyfi.com/ho-to-install-mpd-on-an-existing-debian-installation-on-raspberry-pi/
+
+# credit - http://www.instructables.com/id/Linux-music-server-controlled-by-an-Android-device/
+sudo apt-get update && sudo apt-get install -y mpd
+
+sudo nano /etc/mpd.conf
+# ? bind_to_address "any"
+
+sudo /etc/init.d/mpd restart
+
+# other packages required?
+
+# does this sort perms issues? - http://www.reddit.com/r/raspberry_pi/comments/1w8ia0/raspberry_pi_mpd_server/
+
+# alternative using archlinux (quicker boot if you don't need HDMI)
+# http://hempeldesigngroup.com/embedded/stories/raspberry-pi-setup-as-mpd-sever/
+
+# troubleshooting - http://mpd.wikia.com/wiki/Music_Player_Daemon_HOWTO_Troubleshoot
+# ArchLinux page on setup - https://wiki.archlinux.org/index.php/Music_Player_Daemon
+# ArchLinux page on troubleshooting https://wiki.archlinux.org/index.php/Music_Player_Daemon/Troubleshooting
+# or consider whether mopidy might be simpler https://docs.mopidy.com/en/latest/installation/raspberrypi/
+```
 
 
 ### Volumio MPD specifics
@@ -113,7 +187,7 @@ Once you have done this you may copy files into /var/lib/mpd/music - if you are 
 
 
 
-### Playlists
+### Volumio Playlists
 
 Includes information on Web Radios.
 
@@ -195,7 +269,7 @@ of how to set `log_level "default"`permanently by modifying
 
 ## Diagnose and Troubleshoot
 
-### version
+### Volumio version
 
 * In the web GUI see `Settings / System / System Version`
 * from the console command line use: 
@@ -207,6 +281,29 @@ cat /etc/os-release
 # extract just the volumio version 
 . /etc/*-release
 echo $VOLUMIO_VERSION
+
+# date of install
+stat /var/log/installer/syslog 
+```
+
+* WebUI System page says it can look for updates - not sure if it works
+
+
+### Config files
+
+If you want to back up your configuation, here is a list of files to copy
+
+```
+# list of files
+/etc/avahi/services/smb.service
+/etc/samba/smb.conf
+/etc/minidlna.conf
+/etc/hostname
+/etc/mpd.conf
+/etc/fstab
+
+# example command
+scp root@kitsnd:/etc/fstab .
 ```
 
 

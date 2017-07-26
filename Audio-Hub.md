@@ -57,19 +57,55 @@ For full details see [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/V
 
 These are aimed at RPi hardware and, like Volumio, they use MPD as (part of) their music system:
 * Moode
+	* Raspbian + MPD + WebUI (seems to use fork of RaspFi)
+	* had a 16k song limit
 * Rune Audio
+	* ArchLinux + MPD + webUI (by coders of RaspyFi)
+	* not much release July'17 but devs say still active 
+* Volumio
+	* Rasbian + MPD + webui (fork of RaspFi)
 * PiMusicBox - http://pimusicbox.com/
-    * Raspbian + Mopidy + Shairport
-    * custom Mopidy-MusicBox-Webclient
+    * Raspbian + Mopidy + CUSTOM Mopidy-MusicBox-Webclient
+    * + upmpdcli + shairport
     * support for various Pi DAC boards
+    * integrated spotify client?
 * Archphile - http://archphile.org/
+	* closed by dev Jun'17
+	* ArchLinuxArm + MPD-light + ympd (webui)
+	* aims to be minimal install with simple webui (no web config)
 * Voyage
 * 
 
 others may include:
 * PiCorePlayer
-    * Squeezebox player using Triodes Squeezelite on Microcore Linux 
+    * Squeezebox player
+    * Microcore Linux (LMS) + Triodes Squeezelite
     * [https://sites.google.com/site/picoreplayer/home]
+
+
+#### Common web servers
+
+Most distros use MPD and their own web server:
+
+* Moode / Rune / Volumio
+	* all forked from RaspyFi but now diverged
+	* richly featured, but embedded into own projects
+* Modipy
+	* python tornado - see section below
+* Pi Music Box
+	* custom Mopidy-MusicBox-Webclient
+* ympd
+	* built on Bootstrap framework
+	* light and simple
+	
+
+
+### Do It Yourself installs
+
+* ArchLinux
+	- [http://krazedkrish.com/blog/2017/01/04/diy-music-server-with-archlinux-raspbery-pi-or-anywhere/]
+* Raspbian
+	- [https://www.lesbonscomptes.com/pages/raspmpd.html]
 
 
 
@@ -82,6 +118,23 @@ The Pi has dedicated distros based around MPD, such as mpdpup, or Volumio (see a
 If you're not sure which MPC client to use, try starting on Android with **MPDroid** and Lubuntu perhaps with **QMpdClient**. For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients], or check out some of our choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md].
 
 
+### Mopidy
+
+MPD server with integrations for many music streaming and radio services
+
+Mopidy is Python-based, but does not run Kellerman's MPD, 
+it simply implements its own server for the MPD protocol 
+[https://docs.mopidy.com/en/latest/ext/mpd/#limitations]
+
+It comes bundled with mopdiy-http 
+which is based on the tornado-web server, again python based 
+but supposedly good for long-term connections and scaling well. 
+
+For Arch install instructions see 
+[https://docs.mopidy.com/en/latest/installation/arch/] 
+NB: hit enter if prompted about libgl to accept default
+
+
 ### DLNA / UPnP
 
 DLNA is breifly mentioned in [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center) 
@@ -92,6 +145,15 @@ see [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.
 
 See also technical implementation detail in 
 [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md] 
+
+#### Integrating with UPnP into MPD
+
+J.F.Dockes explains the difference between front- and back-end integration, 
+[https://www.lesbonscomptes.com/upmpdcli/upmpdcli-or-mpdupnp.html]. 
+He is the author of the upmpdcli front-end used by Volumio, Mopidy, and others 
+to provide UPnP / DLNA control of MPD. 
+
+Mopidy also allows this integration with the alternative Mopidy-MPRIS + Rygel
 
 
 ## Research notes
@@ -148,6 +210,11 @@ Youtube has an `Autoplay` feature (that can be manipulated via the url)
 to say what similar video is 'next up' and move on to automatically 
 play each subsequent recommendation 
 
+* What browsers does this support?
+* Can we install such browsers onto minimal players like the Pi?
+* how can we pipe the output properly
+* how to pass the initial URL to the browser?
+
 Need to clarify which methods can provide autoplay...
 
 Also check for Kodi plugins that might already do similar
@@ -155,6 +222,7 @@ Also check for Kodi plugins that might already do similar
 * DLNA/UPNP
 	- on your music server configure the optional UPNP Renderer add-on
 		* in Volumio, Moode, Runeaudio, etc
+		* usually provided by upmpdcli [https://www.lesbonscomptes.com/upmpdcli/]
 	- on your mobile install:
 		+ the YouTube app
 		- Control Point software such as BubbleUPnP, Allstream, etc
@@ -162,8 +230,13 @@ Also check for Kodi plugins that might already do similar
 	- In the Control Point choose your server-based Renderer
 	- Use the YouTube app's Share / Send To feature
 	- Choose your Control Point app and it should just start playing
-	- NB: This only plays the chosen video, it does **NOT autoplay**
-* mopidy-youtube plugin ? (works on PiMusicBox)
+	- Notes: 
+		* This only plays the chosen video, it does **NOT autoplay**
+		* there may be a limitation on the download frequency (e.g. capchas)
+* mopidy-youtube plugin
+	- works(/ed) on PiMusicBox
+	- appears to download then play
+	- at Jul'17 without maintainer since Jan'16
 * omxplayer + youtube-dl (works on command line)
 	- [https://6ftdan.com/allyourdev/2015/07/25/play-hd-youtube-from-the-raspberry-pi-command-line/]
 * PiMusicBox
@@ -177,6 +250,7 @@ Also check for Kodi plugins that might already do similar
 * see also [http://www.makeuseof.com/tag/10-youtube-url-tricks-you-should-know-about/]
 	- nothing there about autoplay tho
 * see also Youtube-Viewer
+* see also [https://github.com/jeroendoggen/youtube-to-mpd]
 
 FYI: MPEG-DASH = Dynamic Adaptive Streaming over HTTP 
 
