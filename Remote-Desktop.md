@@ -132,6 +132,7 @@ If you want to connect from a Windows client you should get
 * puTTY [https://crl.ucsd.edu/handbook/vnc/]
 	* you only need the EXE for remote dekstop
 	* BUT you might find file transfer tools in the MSI handy
+	* see SFTP and SCP in [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#sftp] 
 * realvnc [https://www.realvnc.com]
 
 The steps to configure puTTY are clearly explained at 
