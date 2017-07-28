@@ -7,7 +7,36 @@
 
 # Solution
 
-As SSH is configured by default on Pi, we will use SSH to Tunnel VNC. The "Secure" part of the name **S**ecure **SH**ell indicates that all traffic will be encrypted, including VNC. Also, however SSH is altered, to increase security or make it available across the internet, VNC will follow suit.
+As SSH is configured by default on Pi, we will use SSH to Tunnel VNC. 
+
+VNC is a remote desktop service, but it has no encryption of its own, 
+and it only has a simple password for authentication. 
+The "Secure" part of the name **S**ecure **SH**ell indicates that 
+it can make up for these deficiencies. All traffic will be encrypted, 
+and SSH uses the best array of authentication options you have available 
+for logging onto a device. With SSH you can configure your devices 
+to increase security or make connections available across the internet. 
+Then, in whatever scenario you use SSH, VNC safely uses the tunnel it makes. 
+
+A Tunnel is where SSH takes one of the network 'ports' from the remote device. 
+This is not a physical network port, like the socket where you plug in 
+an ethernet cable. It is one of the 65,536 numbered 'sockets' the 
+device uses for communicting with others using TCPIP. SSH says 
+"I'm going to take everything coming into and out of port, say, 5900 
+at the remote end and divert it down my tunnel". 
+Now it comes out of and goes into a port at your local end instead. 
+
+There are pictures comparing communications with and without an SSH tunnel at 
+[https://devzone.zend.com/3344/zend-studio-to-zend-debugger-over-ssh/] 
+
+
+So the overall process to set up Remote Desktop is:
+
+* connect with SSH that you have configured to create a tunnel
+* authenticate to get yourself a remote command prompt
+* start the vncserver remotely
+* now locally run the vnc client to connect to your local end of the tunnel
+
 
 ## Basics
 
@@ -18,6 +47,7 @@ you can connect to the terminal simply using SSH
 If you don't know the IP address then use Samba Lookup...
 
 	nmblookup raspberrypi
+
 
 # VNC
 
@@ -36,6 +66,10 @@ Prepare your linux client
 # credit - http://www.penguintutor.com/linux/tightvnc
 sudo apt-get install -y xtightvncviewer libnss-mdns 
 ```
+
+If you want to reset the vnc password, 
+use `vncpasswd`
+
 
 ## each time you want to connect
 
@@ -90,3 +124,15 @@ exit
 # and finally close that original terminal session
 exit
 ```
+
+## Windows
+
+If you want to connect from a Windows client you should get 
+
+* puTTY [https://crl.ucsd.edu/handbook/vnc/]
+	* you only need the EXE for remote dekstop
+	* BUT you might find file transfer tools in the MSI handy
+* realvnc [https://www.realvnc.com]
+
+The steps to configure puTTY are clearly explained at 
+[https://crl.ucsd.edu/handbook/vnc/] 
