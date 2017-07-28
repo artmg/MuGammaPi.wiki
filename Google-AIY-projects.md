@@ -38,6 +38,8 @@ xtightvncviewer localhost:1
 
 * [https://aiyprojects.withgoogle.com/voice/#users-guide]
 
+### use remotely
+
 This assumes you are using a screen connected directly to the pi. 
 Actually, if you are using SSH to connect remotely, you will find:
 
@@ -54,8 +56,36 @@ rather than go via the desktop, simply execute the following:
 ```
 and **exit** when you've finished. 
 
+### automatically start
+
+```
+# enable automatic startup when powering up
+sudo systemctl enable voice-recognizer
+
+# start the service now
+sudo systemctl start voice-recognizer
+
+# check the last few console messages
+sudo journalctl -u voice-recognizer -n 20 --no-pager
+
+# restart if you have changed the code of config settings
+sudo systemctl restart voice-recognizer
+```
+
+### edit code remotely
+
+
+### browse the main source and look through issues
+
 To find the source code for the AIY projects see 
 [https://github.com/google/aiyprojects-raspbian] 
 and the Google Assistant SDK at 
 [https://github.com/googlesamples/assistant-sdk-python] 
 
+
+### other useful hints
+
+* [https://www.raspberrypi.org/forums/viewtopic.php?f=114&t=182384]
+	* good ideas for improving voice quality
+	* and setting initial volume
+* 
