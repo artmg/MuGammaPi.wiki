@@ -22,10 +22,40 @@ NEWHOSTNAME=pi-aiy
 	* ssh
 * [https://github.com/artmg/MuGammaPi/wiki/Remote-Desktop]
 	- distro already had realvnc-vnc-server
-	- vnc password six chars (no suffix)
-	- 
+	- set vnc password
+
+### to connect to desktop session
+
+```
+ssh pi@pi-aiy -L 5901:localhost:5901
+vncserver
+
+# from different terminal session...
+xtightvncviewer localhost:1
+```
 
 ## start using
 
 * [https://aiyprojects.withgoogle.com/voice/#users-guide]
-* 
+
+This assumes you are using a screen connected directly to the pi. 
+Actually, if you are using SSH to connect remotely, you will find:
+
+* a local browser is much more responsive for the GCP cloud config
+* you can push the JSON config files down using SCP file transfer
+	* or use SFTP to transfer more
+	* see [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#sftp] 
+
+To start a "Developer Terminal" from the command line, 
+rather than go via the desktop, simply execute the following:
+
+```
+~/bin/voice-recognizer-shell.sh
+```
+and **exit** when you've finished. 
+
+To find the source code for the AIY projects see 
+[https://github.com/google/aiyprojects-raspbian] 
+and the Google Assistant SDK at 
+[https://github.com/googlesamples/assistant-sdk-python] 
+
