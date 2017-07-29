@@ -21,6 +21,11 @@ and services can quickly become obsolete in this arena.
 Some previously commercial software like Motorola Premise 
 used to retail for £,000s but has since been given away for free. 
 
+see also:
+
+* MuGammaPi article on Google AIY project kit as voice interface
+	* [https://github.com/artmg/MuGammaPi/wiki/Google-AIY-projects]
+
 
 ## Systems
 

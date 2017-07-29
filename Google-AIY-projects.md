@@ -74,6 +74,29 @@ sudo systemctl restart voice-recognizer
 
 ### edit code remotely
 
+Share the pi home folder with samba so you can edit code in 
+your local gui with your preferred text editor / IDE.
+
+```
+# To install Samba for Windows-compatible shares see 
+# [https://github.com/artmg/lubuild/blob/master/help/configure/network-shares-with-Samba.md] 
+# and use the following config in smb.conf.master
+
+[global]
+	server string = Pi AIY Google Assistant
+
+	# authenticate per-user rather than per-share
+	security = user
+	# use the local /etc/passwd and shadow files
+	passdb backend = plaintext
+
+
+[PiHome]
+	comment = Pi user home folder for editing code
+	path = /home/pi/
+	read only = No
+	valid users = pi
+```
 
 ### browse the main source and look through issues
 
@@ -85,7 +108,35 @@ and the Google Assistant SDK at
 
 ### other useful hints
 
-* [https://www.raspberrypi.org/forums/viewtopic.php?f=114&t=182384]
-	* good ideas for improving voice quality
-	* and setting initial volume
+* How to Update from the latest Github Source
+	* [https://github.com/google/aiyprojects-raspbian/issues/72#issuecomment-305202298]
+	* if you have changed any source, it may error out
+		* use `git checkout path/file` to loose your changes
+* voice quality
+	* first try updating source
+	* check [https://www.raspberrypi.org/forums/viewtopic.php?f=114&t=188515]
+	* [https://www.raspberrypi.org/forums/viewtopic.php?f=114&t=182384]
+		* older ideas for improving voice quality
+		* and setting initial volume
+* Simple intro to project building with AIY
+	* [https://projects.raspberrypi.org/en/projects/rpi-python-google-aiy]
+* Raspberry Pi Forum for AIY projects
+	* [https://www.raspberrypi.org/forums/viewforum.php?f=114]
 * 
+
+### Integrating with Home Automation systems
+
+* MuGammaPi article on Home Automation
+	* [https://github.com/artmg/MuGammaPi/wiki/home-automation]
+* domoticz integration
+	* announcement
+		* [https://www.domoticz.com/forum/viewtopic.php?t=17377]
+	* someone says they've done it, without mentioning how
+		* [https://www.raspberrypi.org/forums/viewtopic.php?f=114&t=182256]
+* pimatic google section
+	* [https://forum.pimatic.org/tags/google]
+* Using Google Assistant with IF This Then That (IFTTT)
+	* [https://ifttt.com/google_assistant]
+* try other voice services, like Amazon Alexa or IBM Watson
+	* [https://www.allaboutcircuits.com/news/the-open-source-google-assistant-joins-the-raspberry-pi-ai-movement/]
+
