@@ -1,31 +1,36 @@
 ## Samba 
 
-To share files so that Windows and Linux clients can access them easily across the network, use Samba.
+To share files so that Windows and Linux clients can access them 
+easily across the network, use Samba.
 
-If you want sharing JUST for Linux clients then NFS is simpler - see [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md]
+If you want sharing JUST for Linux clients then NFS is simpler 
+- see [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md]
 
 Also, if you can connect with SSH (Secure SHell), 
 then it's simple to access files using SFTP (SSH File Transfer Protocol). 
 This usually works out of the box, and is supported by 
 many file browsers - just look for the "Connect to Server" option, 
 and also works with most FTP clients. 
-For more details see Sharing Folders / Across LAN / SFTP in [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md].
+For more details see Sharing Folders / Across LAN / SFTP 
+in [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md].
 
 
 ### Explanation
 
-Samba is an SMB server. 
-It runs a daemon listening at port 445 that uses Server Message Blocks 
-to share files and printers across a network. 
-It has also been known as CIFS, the Common Internet File System. 
-Because it is the default way for Windows to share files, 
+Samba is a Server Message Blocks (SMB) server, 
+to share files and printers across a network, 
+in a way that Windows PCs can access easily.
+
+Because SMB is the default way for Windows to share files, 
 it is commonly used as a cross-platform solution from Linux servers 
 (rather than just using the NFS Network File System that only Unix understands). 
+Samba runs a daemon listening at port 445 that uses SMB. 
+It has also been known as CIFS, the Common Internet File System. 
 See more info at [https://en.wikipedia.org/wiki/Server_Message_Block]
 
-This Samba config file also turns on WINS, 
+The Samba config file may also turn on WINS, 
 the Windows Internet Naming Service, 
-so that computer names are broadcast and can be used instead of IP addresses
+so that computer names are broadcast and can be used instead of IP addresses. 
 
 For more advanced configurations, please 
 see [https://github.com/artmg/lubuild/blob/master/help/configure/network-shares-with-Samba.md]
