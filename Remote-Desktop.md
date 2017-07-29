@@ -133,6 +133,8 @@ If you want to connect from a Windows client you should get
 	* you only need the EXE for remote dekstop
 	* BUT you might find file transfer tools in the MSI handy
 	* see SFTP and SCP in [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#sftp] 
+* to generate and install a certificate (instead of username and password)
+	* [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#generate-keys-on-windows]
 * realvnc [https://www.realvnc.com]
 
 The steps to configure puTTY are clearly explained at 
