@@ -183,9 +183,9 @@ cd ~/domoticz
  ./updatebeta
 ```
 
+### Control inputs
 
-
-### Web server
+#### Web server
 
 The project includes a built-in webserver, that *may* be loosely derived 
 from the Webem embedded web server from boost asio. 
@@ -198,6 +198,30 @@ if you plan to expose it on the public internet
 
 If you want your devices to connect over https with no certificate issues, 
 see [https://www.domoticz.com/wiki/Native_secure_access_with_Lets_Encrypt]
+
+
+#### Bluetooth
+
+There are a whole range of Bluetooth input devices available. 
+They range up from cheap selfie shutters, though media play and buttons, 
+gamepads and av-style remotes up to miniature full keyboards. 
+If you choose well you can get any of these for between £3 and £20, 
+even if the build quality is not what you'd get if you splashed out 
+£80 on a brand named remote. 
+
+Although it focusses a lot on gamepads, the following article covers 
+the bluetooth hardware, device stack, pairing and configuration 
+[https://github.com/artmg/MuGammaPi/wiki/Ready-made-input-devices] 
+
+
+#### Voice
+
+Using Google AIY Voice control
+
+see also 
+
+* MuGammaPi article on Google AIY project kit as voice interface
+	* [https://github.com/artmg/MuGammaPi/wiki/Google-AIY-projects]
 
 
 
@@ -214,8 +238,31 @@ e.g. Marantz Control Protocol [http://m.us.marantz.com/DocumentMaster/US/2013%20
 * pimatic control interface [https://forum.pimatic.org/topic/979/denon-marantz-avr-remote-control]
 * 
 
-#### Music Player Daemon (MPD)
+#### Music Player Daemon
 
+The first step to controlling a Music Player Daemon (MPD) server is 
+to install a Music Player Client (MPC) and the mpc package in the 
+repos does the job just fine
+
+```
+sudo apt-get update
+sudo apt-get install -y mpc
+```
+
+* the basics of mpc control from Domoticz
+	* [https://www.domoticz.com/wiki/MPD_%26_Domoticz#Controlling_via_Domoticz]
+* Simple bash scripts to send mpc controls
+	* [https://www.domoticz.com/forum/viewtopic.php?t=7443]
+* Example Lua scripts to run mpc commands:
+	* [https://www.domoticz.com/forum/viewtopic.php?t=11074]
+
+To wait for the song to change, then get the name use:
+
+```
+mpc idle player # block until the player changes songs
+mpc current     # outputs "Artist Name - Song Name" onto stdout
+# Credit - https://stackoverflow.com/a/34905959
+```
 
 
 ### Snapcast audio distribution
