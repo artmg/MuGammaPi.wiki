@@ -308,6 +308,47 @@ Even cheap devices may give an improved sound quality, and by the time you've sp
 * Behringer UCA202
 * hifiberry
 
+#### DAC drivers
+
+#### IQaudIO Pi-DAC+ Full HD Audio Card
+
+This card uses the standard PCM512x driver for the Texas Instruments 
+Audio Stereo DAC chipset [http://www.ti.com/tool/pcm512xsw-linux].
+
+Raspbian provides a Device Tree Overlay file for this specific device, 
+source at 
+[https://github.com/raspberrypi/firmware/blob/master/boot/overlays/iqaudio-dacplus.dtbo]
+
+
+* credit p27 [http://www.iqaudio.com/downloads/IQaudIO.pdf]
+	- check the current config with `aplay -l`
+		+ should show you the built-in bcm2835 devices (jack and hdmi)
+	* `sudo editor /boot/config.txt`
+	* comment out the line `# dtparam=audio=on`
+	* add the line `dtoverlay=iqaudio-dacplus,unmute_amp`
+		* consider `,auto_mute_amp` instead
+	* sync and reboot
+	- check the new config with `aplay -l`
+		+ should show you 
+		+ card 0: IQaudIODAC pcm512x-hifi-0 as card 0 Device 0 Subdevice 0
+	* test as below
+
+```
+# Test alsa audio using commands and files built into raspbian
+# play two channel voice test into device 0
+speaker-test -D plughw:0 -c 2 -twav
+# credit [https://polyvection.com/forums/topic/no-sound-from-my-plainamp/]
+# credit [https://www.alsa-project.org/main/index.php/SoundcardTesting]
+```
+
+* Arch Linux Arm distro appears to have the same Overlay available
+	* 
+* On Archphile distro you can use the I2Select command from the cli.
+
+Troubleshooting Notes: 
+* `pcm512x 1-004c: No SCLK, using BCLK: -2`
+	* referenced in above manufacturer guide as normal output
+
 
 ### DAC + AMP
 

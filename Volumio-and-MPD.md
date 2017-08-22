@@ -472,25 +472,8 @@ configure and test this before installing snapcast.
 
 #### IQaudIO Pi-DAC+ Full HD Audio Card
 
-* credit p27 [http://www.iqaudio.com/downloads/IQaudIO.pdf]
-	- check the current config with `aplay -l`
-		+ should show you the built-in bcm2835 devices (jack and hdmi)
-	* `sudo editor /boot/config.txt`
-	* comment out the line `# dtparam=audio=on`
-	* add the line `dtoverlay=iqaudio-dacplus,unmute_amp`
-	* sync and reboot
-	- check the new config with `aplay -l`
-		+ should show you 
-		+ card 0: IQaudIODAC pcm512x-hifi-0 as card 0 Device 0 Subdevice 0
-	* test as below
+see [https://github.com/artmg/MuGammaPi/wiki/Audio-Hub#dac-drivers]
 
-```
-# Test alsa audio using commands and files built into raspbian
-# play two channel voice test into device 0
-speaker-test -D plughw:0 -c 2 -twav
-# credit [https://polyvection.com/forums/topic/no-sound-from-my-plainamp/]
-# credit [https://www.alsa-project.org/main/index.php/SoundcardTesting]
-```
 
 ### Snapcast
 
