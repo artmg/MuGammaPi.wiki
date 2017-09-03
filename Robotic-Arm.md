@@ -8,10 +8,14 @@
 
 The [OWI 535 Edge robotic arm](http://www.owirobots.com/cart/html/owi-535pc-robotic-arm-kit-with-usb-pc-interface-assembled.html) 
 is sold in the UK by [Maplin in kit form](http://www.maplin.co.uk/p/usb-controlled-robotic-arm-kit-a37jn).
+It is also marketed as the Velleman KSR10
 
 ### Hardware control ###
 
-Note that the device is controlled by motors not servos, so the **precise positioning** at the end of movements is **not guaranteed**. At least one [project](http://eprints.fri.uni-lj.si/2971/) attempts to use inverse kinematics to calculate the actual position.
+Note that the device is controlled by motors not servos, 
+so the **precise positioning** at the end of movements is **not guaranteed**. 
+At least one [project](http://eprints.fri.uni-lj.si/2971/) attempts 
+to use inverse kinematics to calculate the actual position.
 
 ### Hardware Addons ###
 
@@ -20,7 +24,10 @@ Note that the device is controlled by motors not servos, so the **precise positi
 
 ### Protocol ###
 
-The [OWI Robotic Arm Edge USB Protocol](http://notbrainsurgery.livejournal.com/38622.html) requires 3-byte movement commands to be sent via usb, with each bit relating to a specific action. The movement will continue until you send byte codes telling it to stop.
+The [OWI Robotic Arm Edge USB Protocol](http://notbrainsurgery.livejournal.com/38622.html) 
+requires 3-byte movement commands to be sent via usb, with each bit 
+relating to a specific action. 
+The movement will continue until you send byte codes telling it to stop.
 
 ## Software and Drivers ##
 
@@ -40,6 +47,14 @@ Once you have installed libusb you can use:
 * C libusb_control_transfer command
 
 I have yet to find a way to send USB Control Transfer messages directly from the command shell. 
+
+### Python 
+
+the Roboarm project by Vladimir Iakovlev exposes controls very simply
+
+* Project page [https://pypi.python.org/pypi/roboarm/]
+* docs [https://github.com/nvbn/roboarm/blob/master/docs/api.rst]
+* credit [http://devinhenkel.com/what-the/control-owi-robotic-arm-from-scratch/]
 
 
 ### Raspberry Pi ###
@@ -71,13 +86,18 @@ less /var/log/apache2/error.log
 
 * [Peter Lavelle's Python control 'psuedo languange'](https://github.com/peterlavelle/maplinarm)
 * [Poly's Python for control](http://python-poly.blogspot.co.uk/search?updated-min=2011-01-01T00:00:00Z&updated-max=2012-01-01T00:00:00Z&max-results=17) - look in reverse order for the best understanding
-* [Matt Dyson's Python arm control project](http://mattdyson.org/projects/robotarm/) that also demonstrates integration with an XBOX controller
+* Use XBox controller with [Matt Dyson's Python arm control project](http://mattdyson.org/projects/robotarm/) 
+* Using a wii-mote instructable [http://www.instructables.com/id/Raspberry-Pi-and-Wiimote-controlled-Robot-Arm/]
 
 
 #### kernel drivers ####
 
-Maxin B. John has developed an [alpha linux kernel driver](https://github.com/maxinbjohn/robotic_arm_driver)
-but the linux community [recommended](http://article.gmane.org/gmane.linux.kernel/1379933) using a userspace control via libusb as the preferred way forward.
+Maxin B. John has developed an 
+[alpha linux kernel driver](https://github.com/maxinbjohn/robotic_arm_driver)
+but the linux community 
+[recommended](http://article.gmane.org/gmane.linux.kernel/1379933) 
+using a userspace control via libusb as the preferred way forward.
+
 
 ##### Fuse Basic #####
 
@@ -92,10 +112,16 @@ The ROS wiki has an [article on the OWI 535](http://answers.ros.org/question/105
 
 ### Arduino ###
 
-This [article](http://www.instructables.com/id/Intro-and-what-youll-need/) shows how to skip the internal USB controller and drive the motors directly
+This [article](http://www.instructables.com/id/Intro-and-what-youll-need/) 
+shows how to skip the internal USB controller and drive the motors directly
 
 ### Windows ###
 
-The product ships with a CDROM containing unsigned Windows drivers and a Windows GUI interface to control the motors, with option to record and replay sequences of movement.  
+The product ships with a CDROM containing unsigned Windows drivers and a 
+Windows GUI interface to control the motors, 
+with option to record and replay sequences of movement.  
 
-There is a win32 version of libusb available, which some say works fine with python on Windows. Search for libusb-win32 and the function usb_control_msg() (apparently timeout value must be set, and not be 0).
+There is a win32 version of libusb available, 
+which some say works fine with python on Windows. 
+Search for libusb-win32 and the function usb_control_msg() 
+(apparently timeout value must be set, and not be 0).
