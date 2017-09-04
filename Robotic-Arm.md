@@ -56,6 +56,18 @@ the Roboarm project by Vladimir Iakovlev exposes controls very simply
 * docs [https://github.com/nvbn/roboarm/blob/master/docs/api.rst]
 * credit [http://devinhenkel.com/what-the/control-owi-robotic-arm-from-scratch/]
 
+#### with PS3 controller
+
+To control the arm with a PS3 controller, you can use the libraries 
+pygame and roboarm.
+
+On Raspbian:
+
+* install:  python3-pygame joystick libusb libusb-dev
+* pip install roboarm
+* for help configuring and pairing the controller 
+	* see [https://github.com/artmg/MuGammaPi/wiki/CamJam-Robotics-Kit#using-pygame]
+
 
 ### Raspberry Pi ###
 
@@ -125,3 +137,22 @@ There is a win32 version of libusb available,
 which some say works fine with python on Windows. 
 Search for libusb-win32 and the function usb_control_msg() 
 (apparently timeout value must be set, and not be 0).
+
+The simplest way to set up the USB driver with libusb-win32 is using Zadig
+
+* Install Python3 for Windows from python.org
+* Right click on shortcut to Open File Location for Start Menu / Programs / Python
+* Right-click to create shortcut to CMD - save it as it is
+* Right click on CMD shortcut to Edit properties
+	* Start In - copy the value from one of the Python shortcuts
+	* rename Command for Python
+* use Command for Python to execute:
+```
+python -m pip install -U roboarm
+```
+* Use Zadig from [http://zadig.akeo.ie/] to install USB drivers
+* For Device ID 1267 : 0000
+	* Edit the name to "OWI535 Robotic Arm"
+	* Choose libusb-win32
+	* Install Driver
+
