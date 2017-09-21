@@ -66,7 +66,67 @@ sudo apt-get -f install -y
 ### Client
 
 For the client, that's it. There is a config file `/etc/default/snapclient` 
-but it does not need tweaking
+but it should not need tweaking. It normally finds the host using bonjour, 
+but if you have multiple hosts you can point specify which in there. 
+
+#### Lubuntu manual control
+
+If you have installed on Ubuntu derivatives using the instructions above, 
+this will create a service to run automatically as the snapclient user, 
+but that might not give you the control you want.
+
+If you want to change the user context
+```
+sudo editor /etc/default/snapclient
+sudo systemctl restart snapclient.service 
+```
+
+However that still doesn't make it easy to start, stop and change audio 
+settings (volume and output) on the fly, so you can create a shortcut for 
+a manual start in your own context:
+
+```
+disable the service
+sudo systemctl disable snapclient.service 
+
+# create the icon
+cat <<EOF > .local/share/applications/snapclient.desktop
+[Desktop Entry]
+Encoding=UTF-8
+Type=Application
+Name=SnapCast client
+Exec=lxterminal --title="SnapCast client" --command="snapclient"
+Terminal=false
+Categories=AudioVideo;Player;Audio;Mixer
+Comment=Start the SnapCast client
+GenericName=Synchronised Audio Player
+Icon=sound
+Keywords=Player;snapclient;snapcast
+EOF
+```
+
+
+#### Lubuntu Pulse
+
+If you have issues with audio volume, first check the log or command output to see
+```
+ServerSettings - buffer: 1000, latency: 0, volume: 100, muted: 0
+```
+which should not be muted - if in doubt also check the any multiroom 
+volume control app you may have set up.
+
+Otherwise try diagnosing using the `pavucontrol` GUI audio settings app, 
+or using `pactl` on the command line. 
+
+'''
+# find the current sink inputs
+pactl list sink-inputs
+# see which client is snap
+pactl list short clients
+# see full details
+pactl list clients
+```
+
 
 ### Server
 
