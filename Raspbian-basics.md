@@ -262,6 +262,9 @@ if [[ "${ID}" == "raspbian" ]] ; then echo This is using Raspbian ; fi ;
 cat /proc/cpuinfo | grep 'Revision' | awk '{print $3}' | sed 's/^1000//'
 # now see table in 
 # http://elinux.org/RPi_HardwareHistory#Which_Pi_have_I_got.3F
+
+# to see serial number and other info simply
+cat /proc/cpuinfo
 ```
 
 ### Detect MAC addresses
