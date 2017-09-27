@@ -8,8 +8,16 @@ Lubuntu or other Ubuntu derivative (rather than from Arch or Raspbian)
 For now AArch64 is not fully supported for Pi 3, so we use the 
 same OS build for both Pi 2 and 3.
 
+see also:
+
+* example build of mpd/snapcast on alarm 
+	* [https://github.com/artmg/MuGammaPi/wiki/multi-room-audio#arch-linux-arm]
+
+
 ### Links
 
+* ALarm tweaks for Pi hardware
+	* [https://archlinuxarm.org/wiki/Raspberry_Pi]
 * Arch tweaks for Pi hardware
 	* [https://wiki.archlinux.org/index.php/Raspberry_Pi]
 * Pragmatic installation guide
@@ -27,6 +35,10 @@ Credit:
 	* personalisation via variables
 
 Browsing in pcmanfm in the folder containing the ISO image, press F4 for a terminal
+
+NB: although the variables below include a new user name 
+this is not yet implemented to the user password will be set for 
+the **alarm** user.
 
 ```
 #### Set your variables
@@ -170,9 +182,9 @@ In the armv7l release with linux kernel 4.9.36-1-ARCH (Fri 7 Jul 2017)
 you get 144 packages installed including the following notables:
 
 * cryptsetup, dhcpcd, inetutils, iptables, openssh, perl
-* sqlite, systemd, wpa_supplicant
+* sqlite, systemd (incl. systemd-timesyncd), wpa_supplicant
 
-You are very likely to have to anything you need yourself
+Most things you will want, however, you'll likely have to install yourself!
 
 
 
@@ -186,6 +198,7 @@ You are very likely to have to anything you need yourself
 
 ### basic security
 
+```
 # ssh as user
 ssh alarm@myhostname
 
@@ -199,7 +212,7 @@ su
 passwd
 
 # Update all packages
-pacman -Syu --noconfirm.
+pacman -Syu --noconfirm
 # Install sudo
 pacman -S sudo --noconfirm
 
@@ -228,3 +241,48 @@ timedatectl set-timezone $SET_TIMECITY
 #ln -s /usr/share/zoneinfo/$SET_TIMECITY /etc/localtime
 
 ```
+
+
+## services
+
+### nfs
+
+* Variations to Ubuntu / Raspbian [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#nfs]
+```
+#install
+sudo pacman -S nfs-utils
+# fstab entry
+$NFS_SERVER:/$NFS_EXPORT   /mnt/nfs/$LOCAL_MOUNT   nfs   rsize=8192,wsize=8192,timeo=14,_netdev	0 0
+# or even using automount options
+$NFS_SERVER:/$NFS_EXPORT   /mnt/nfs/$LOCAL_MOUNT   nfs   auto,x-systemd.automount,x-systemd.device-timeout=10,timeo=14,x-systemd.idle-timeout=1min	0 0
+# credit [https://wiki.archlinux.org/index.php/NFS#Mount_using_.2Fetc.2Ffstab_with_systemd]
+```
+
+## AUR packages
+
+### on arm
+
+#### the 'hard' way
+
+```
+# credits - based on [https://wiki.archlinux.org/index.php/AUR#Installing_packages]
+# [https://raspberrypi.stackexchange.com/a/511] from 2010 mentions additional packages and has git command
+# [http://web.archive.org/web/20130809225135/http://archlinuxarm.org/developers/building-packages] says just base-devel
+
+sudo pacman -Syu base-devel git
+
+PACKAGE_NAME=package
+
+git clone http://aur.archlinux.org/$PACKAGE_NAME.git
+cd $PACKAGE_NAME
+makepkg -Acs
+# or if needed ...   makepkg --asroot -Acs
+sudo pacman -Uy PACKAGE_NAME-*.pkg.tar.xz
+```
+
+#### the 'easy' way
+
+* according to [https://github.com/archlinuxarm/PKGBUILDs] the ALArm repos include:
+	* cower
+	* packer
+

@@ -86,7 +86,7 @@ settings (volume and output) on the fly, so you can create a shortcut for
 a manual start in your own context:
 
 ```
-disable the service
+#disable the service
 sudo systemctl disable snapclient.service 
 
 # create the icon
@@ -118,7 +118,7 @@ volume control app you may have set up.
 Otherwise try diagnosing using the `pavucontrol` GUI audio settings app, 
 or using `pactl` on the command line. 
 
-'''
+```
 # find the current sink inputs
 pactl list sink-inputs
 # see which client is snap
@@ -216,8 +216,7 @@ SNAPVOL_BRANCH=snapcast/v$SNAPVOL_VERSION
 # create the destination folder
 mkdir -p ~/snapvol-$SNAPVOL_VERSION/
 # download the branch, following redirects and showing errors
-curl -SL https://github.com/atoomic/snapcast-volume-ui/tarball/$SNAPVOL_BRANCH \ 
-  | tar -xzC ~/snapvol-$SNAPVOL_VERSION/ --strip-components=1
+curl -SL https://github.com/atoomic/snapcast-volume-ui/tarball/$SNAPVOL_BRANCH  | tar -xzC ~/snapvol-$SNAPVOL_VERSION/ --strip-components=1
 
 # Workaround because I couldn't find a Simple Accessor package in the repos
 sudo mkdir -p /usr/share/perl5/Simple
@@ -270,9 +269,10 @@ editor Makefile
 ```
 Unfortunately the current version of the Makefile does not account for the debian systemd path convention 
 `/lib/systemd/system/` and so you will have to remove the `/usr` from the beginning of it to leave
+but don't forget that makefiles are fussy - must have single TAB not spaces!
 
 ```
-	install snapcast-ui.service /lib/systemd/system/
+    install snapcast-ui.service /lib/systemd/system/
 ```
 And finish with 
 
@@ -284,6 +284,13 @@ sudo systemctl enable snapcast-ui.service
 
 reboot and test again.
 
+
+to recreate the file
+cat << EOF! > snapcast-ui.conf
+# edit this file for personal setup
+SNAPCASTUI_PERL=/usr/share/perl5
+SNAPCASTUI_HOME=$(dirname "$(pwd)")
+EOF!
 
 
 ### Integrations
@@ -309,3 +316,202 @@ For Volumio instructions see:
 	* e.g. [https://discourse.osmc.tv/t/multiroom-audio-via-snapcast/16836]
 + the limitation on Snapcast with Kodi is that it's linux only
 	* [http://forum.kodi.tv/archive/index.php?thread-285516.html]
+
+
+
+
+## Example builds
+
+### Arch Linux Arm
+
+This is a build with MPD and snapcast
+
+```
+#### Base OS install
+
+MEDIA_DEVICE=sdbX
+MEDIA_LABEL=mySDcard
+IMAGE_FILENAME=/path/to/ArchLinuxARM-rpi-2-latest.tar.gz
+NEWHOSTNAME=myHostname
+USER_NAME=mpd
+USER_GROUP=mpd
+USER_DESC="Music Player Daemon"
+USER_PWD=secret
+ROOT_PWD=stronger
+# NB: Wired Ethernet for now!
+
+# follow instructions in [https://github.com/artmg/MuGammaPi/wiki/arch-linux-install]
+
+#### Audio hardware
+
+sudo pacman -S alsa-utils
+# for changes to /boot/config.txt see
+# [https://archlinuxarm.org/wiki/Raspberry_Pi]
+sudo tee -a /boot/config.txt <<EOF!
+dtparam=audio=on
+## If you experience distortion using the 3.5mm analogue output:
+#audio_pwm_mode=2
+EOF!
+
+# if you have a DAC you may need further changes, see
+# [https://github.com/artmg/MuGammaPi/wiki/Audio-Hub#dac-drivers]
+# NB DACs use I2S (streaming, fire and forget) NOT I2C (Command)
+
+
+#### Install Music software
+
+##### MPD, ympd - not currently adding upmpdcli
+
+sudo pacman -S mpd 
+sudo pacman -S ympd 
+sudo pacman -S nfs-utils
+
+PACKAGE_NAME=snapcast
+# see [https://github.com/artmg/MuGammaPi/wiki/arch-linux-install#aur-packages]
+
+sudo systemctl enable mpd
+sudo systemctl enable ympd
+sudo systemctl enable snapserver
+sudo systemctl enable snapclient
+
+
+#### configure
+
+##### nfs
+
+# NB instead of using FQDN either
+# a) work out why DHCP client does not pick up suffix
+# b) add suffix e.g. via /etc/dhcpcd.conf with `option domain-name "domain1.com";`
+
+# nfs variables
+NFS_SERVER=MyNAS.fqdn
+NFS_EXPORT=Music
+LOCAL_MOUNT=NasMus
+# credit [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#nfs]
+sudo mkdir -p /mnt/nfs/$LOCAL_MOUNT
+cat <<EOF | sudo tee -a /etc/fstab
+$NFS_SERVER:/srv/exports/$NFS_EXPORT /mnt/nfs/$LOCAL_MOUNT nfs  defaults,timeo=14,soft   0   0
+EOF
+# arch alternative - no export root and additional options
+# $NFS_SERVER:/$NFS_EXPORT   /mnt/nfs/$LOCAL_MOUNT   nfs   rsize=8192,wsize=8192,timeo=14,_netdev	0 0
+
+NFS_SERVER=MyNAS.fqdn
+NFS_EXPORT=PlayRw
+LOCAL_MOUNT=NasPlayRw
+
+
+### snapcast
+
+cat <<EOF! | sudo tee /etc/default/snapclient 
+# defaults from installed /etc/default/snapclient file
+START_SNAPCLIENT=true
+USER_OPTS="--user snapclient:audio"
+
+# run sudo snapclient --help to see options available
+# and sudo snapclient --list to see PCM devices for soundcard option
+
+SNAPCLIENT_OPTS="--soundcard 1 --host $NEWHOSTNAME"
+EOF!
+
+##### mpd
+
+sudo mkdir -p /var/lib/mpd/
+
+# to use user mpd...
+sudo touch /var/log/mpd.log
+sudo chown mpd.mpd /var/log/mpd.log 
+sudo gpasswd -a mpd audio
+
+cat <<EOF! | sudo tee /etc/mpd.conf
+# /etc/mpd.conf uses spaces NOT tabs
+user        "mpd"
+
+# defaults from installed /etc/mpd.conf
+pid_file    "/run/mpd/mpd.pid"
+db_file     "/var/lib/mpd/mpd.db"
+state_file  "/var/lib/mpd/mpdstate"
+
+# ready for debugging
+#log_file           "/var/log/mpd.log"
+
+# local locations
+music_directory     "/mnt/nfs/NasMus/Music/"
+playlist_directory  "/mnt/nfs/NasPlayRw/Playlists/"
+
+# snapcast server integration
+audio_output {
+    type            "fifo"
+    enabled         "yes"
+    name            "my multiroom (snapcast)"
+    path            "/tmp/snapfifo" 
+    format          "48000:16:2"
+    mixer_type      "software"
+}
+
+## test direct to alsa in case of issues
+#audio_output {
+#    type            "alsa"
+#    name            "Default Audio Device"
+##    device          "bcm2835"
+#    mixer_type      "software"
+#}
+
+playlist_plugin {
+    name "m3u"
+    enabled "true"
+}
+EOF!
+
+
+
+## later if required ...
+sudo pacman -S upmpdcli
+sudo systemctl enable upmpdcli
+```
+
+See also:
+
+* tips and tricks from Archphile [http://archphile.org/howto/mpd-configuration]
+* list of roll your own software & config [http://krazedkrish.com/blog/2017/01/04/diy-music-server-with-archlinux-raspbery-pi-or-anywhere/]
+* Arch wiki on MPD [https://wiki.archlinux.org/index.php/Music_Player_Daemon]
+
+## Issues
+
+### audio problems
+
+```
+#### mpd errors
+
+# check card name & device
+sudo aplay --list-pcms
+
+#### snapclient issues
+
+# check devices
+sudo snapclient --list
+
+sudo snapclient -s 1 -h myHostname
+
+#### silence
+
+# devices muted by default
+sudo amixer sset PCM unmute
+
+# set output device
+sudo amixer cset numid=3 1 
+# 0 for Auto
+# 1 for Analog out
+# 2 for HDMI
+# set volume level high
+sudo amixer cset numid=2 1
+# -10000 = MIN, 400 = MAX, 0 = MUTE
+
+# test with pink noise output
+sudo speaker-test -c 2
+
+# check current settings
+sudo amixer contents
+# set manually
+sudo alsamixer
+```
+

@@ -73,6 +73,7 @@ These are aimed at RPi hardware and, like Volumio, they use MPD as (part of) the
 	* closed by dev Jun'17
 	* ArchLinuxArm + MPD-light + ympd (webui)
 	* aims to be minimal install with simple webui (no web config)
+	- ? did this aim to be embedded friendly ? (i.e. minimal SD writes)
 * Voyage
 * 
 
@@ -104,9 +105,11 @@ Most distros use MPD and their own web server:
 
 * ArchLinux
 	- [http://krazedkrish.com/blog/2017/01/04/diy-music-server-with-archlinux-raspbery-pi-or-anywhere/]
+	- includes MPD, 'ympd' lite web gui
+	- 'minidlna' Media Server + 'upmpdcli' front end control of mpd via dlna/upnp 
+	- 'vsftpd' for file upload
 * Raspbian
 	- [https://www.lesbonscomptes.com/pages/raspmpd.html]
-
 
 
 ### Music Player Daemon (MPD)
