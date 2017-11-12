@@ -301,15 +301,25 @@ Logitech and Creative are common makes, but there are so many available.
 
 As standard, the sound quality from the Pi is not bad, 
 and is sufficient for many peoples' ears and environments. 
-If you want better sound quality, as an alternative to the on-board audio chipset, use an external sound card or USB DAC 
-(Digital to Analogue Convertor). Some of these are available as HAT expansion boards
-for the Pi. 
+If you want better sound quality, 
+as an alternative to the on-board audio chipset, 
+use an external sound card or USB DAC (Digital to Analogue Convertor). 
+Some of these are available as HAT expansion boards for the Pi. 
 
-Even cheap devices may give an improved sound quality, and by the time you've spent £30-40 you can really notice the difference. 
+Even cheap devices may give an improved sound quality, 
+and by the time you've spent £30-40 you can really notice the difference. 
 
 * IQaudio Pi-DAC+ Full HD Audio Card
 * Behringer UCA202
 * hifiberry
+* Allo BOSS Master DAC
+
+The latter is a also a clock master. Another component driving audio quality 
+is the quartz crystal that makes the clock tick. 
+The cheap crystal on board the Pi can cause jitter. 
+Clock Master boards replace this with a higher quality crystal 
+to give very regular interval calculation during the analogue conversion. 
+
 
 #### DAC drivers
 
@@ -351,6 +361,14 @@ speaker-test -D plughw:0 -c 2 -twav
 Troubleshooting Notes: 
 * `pcm512x 1-004c: No SCLK, using BCLK: -2`
 	* referenced in above manufacturer guide as normal output
+
+#### Allo BOSS Master DAC
+
+* `sudo editor /boot/config.txt`
+* comment out the line `# dtparam=audio=on`
+* add the line `dtoverlay=allo-boss-dac-pcm512x-audio`
+
+see section above for more help, detail, tests etc
 
 
 ### DAC + AMP
