@@ -94,18 +94,18 @@ sudo fdisk /dev/$MEDIA_DEVICE
 sudo fdisk -l /dev/$MEDIA_DEVICE
 
 # Create the filesystems
-mkfs.vfat /dev/${MEDIA_DEVICE}1
-mkfs.ext4 /dev/${MEDIA_DEVICE}2
+sudo mkfs.vfat /dev/${MEDIA_DEVICE}1
+sudo mkfs.ext4 /dev/${MEDIA_DEVICE}2
 
 # Setting name on both partitions so Ext4 shows up on booted Pi and FAT shows up when inserted on other system
 # Rename 1 FAT and 2 Ext4 
 SHORT_LABEL=${MEDIA_LABEL:0:8}
-mlabel  -i /dev/${MEDIA_DEVICE}1 ::${SHORT_LABEL^^}\_OS
-e2label    /dev/${MEDIA_DEVICE}2 $MEDIA_LABEL\_disk
+sudo mlabel  -i /dev/${MEDIA_DEVICE}1 ::${SHORT_LABEL^^}\_OS
+sudo e2label    /dev/${MEDIA_DEVICE}2 $MEDIA_LABEL\_disk
 
 # display labels
-mlabel  -i /dev/${MEDIA_DEVICE}1 -s ::
-e2label    /dev/${MEDIA_DEVICE}2 
+sudo mlabel  -i /dev/${MEDIA_DEVICE}1 -s ::
+sudo e2label    /dev/${MEDIA_DEVICE}2 
 
 sudo mkdir -p /media/$USER/archboot
 sudo mkdir -p /media/$USER/archroot
@@ -125,6 +125,8 @@ sync
 
 # move the boot files to the fat partition
 sudo mv /media/$USER/archroot/boot/* /media/$USER/archboot
+# finish those writes
+sync
 
 
 #### configure the OS
@@ -142,6 +144,11 @@ network={
 EOF!
 fi
 
+
+
+## The following instructions might be flakey if installing from Ubuntu
+## It may be best to leave the password as default until you ssh in
+## and make sure you set it there immediately
 
 
 # best practice not to use root but create new user
@@ -167,6 +174,9 @@ sudo sed -i "s|^\(alarm\):\([^:]*\):\(.*\)\$|\1:${PASS}:\3|g" /media/$USER/archr
 ## according to /etc/login.defs in image default hash on arch is SHA512
 ## hope the --root takes this into consideration
 ## if not need to use chpasswd --crypt-method SHA512
+
+
+
 
 # Unmount the two partitions:
 sudo umount /media/$USER/archboot /media/$USER/archroot
@@ -224,8 +234,6 @@ visudo
 # check
 cat /etc/sudoers
 
-# back to alarm
-exit
 
 ### Locale / region
 
@@ -240,6 +248,10 @@ echo "LANG=$SET_LANG" >> /etc/locale.conf
 timedatectl set-timezone $SET_TIMECITY
 #ln -s /usr/share/zoneinfo/$SET_TIMECITY /etc/localtime
 
+
+# back to alarm
+exit
+
 ```
 
 
@@ -247,16 +259,7 @@ timedatectl set-timezone $SET_TIMECITY
 
 ### nfs
 
-* Variations to Ubuntu / Raspbian [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#nfs]
-```
-#install
-sudo pacman -S nfs-utils
-# fstab entry
-$NFS_SERVER:/$NFS_EXPORT   /mnt/nfs/$LOCAL_MOUNT   nfs   rsize=8192,wsize=8192,timeo=14,_netdev	0 0
-# or even using automount options
-$NFS_SERVER:/$NFS_EXPORT   /mnt/nfs/$LOCAL_MOUNT   nfs   auto,x-systemd.automount,x-systemd.device-timeout=10,timeo=14,x-systemd.idle-timeout=1min	0 0
-# credit [https://wiki.archlinux.org/index.php/NFS#Mount_using_.2Fetc.2Ffstab_with_systemd]
-```
+Moved out to [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#nfs]
 
 ## AUR packages
 
@@ -277,7 +280,7 @@ git clone http://aur.archlinux.org/$PACKAGE_NAME.git
 cd $PACKAGE_NAME
 makepkg -Acs
 # or if needed ...   makepkg --asroot -Acs
-sudo pacman -Uy PACKAGE_NAME-*.pkg.tar.xz
+sudo pacman -U --noconfirm $PACKAGE_NAME-*.pkg.tar.xz
 ```
 
 #### the 'easy' way
