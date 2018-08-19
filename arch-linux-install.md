@@ -3,10 +3,16 @@
 
 This assumes you are creating an installed Arch OS on a microSD card 
 for use in a RaspberryPi 2 or 3 from a PC running 
-Lubuntu or other Ubuntu derivative (rather than from Arch or Raspbian)
+Lubuntu or other Ubuntu derivative, or Raspbian (rather than from Arch)
 
-For now AArch64 is not fully supported for Pi 3, so we use the 
-same OS build for both Pi 2 and 3.
+You should choose which OS image to download.
+As of Summer 2018, AArch64 almost fully supports all built-in Pi 3 hardware, including the wifi.
+
+`IMAGE_FILENAME=ArchLinuxARM-rpi-3-latest.tar.gz`
+
+However if you use any additional hardware which require overlays, such as DACs, then you might be better sticking to the ARMv7 install.
+
+`IMAGE_FILENAME=ArchLinuxARM-rpi-2-latest.tar.gz`
 
 see also:
 
@@ -36,9 +42,11 @@ Credit:
 
 Browsing in pcmanfm in the folder containing the ISO image, press F4 for a terminal
 
-NB: although the variables below include a new user name 
-this is not yet implemented to the user password will be set for 
-the **alarm** user.
+NB: although the variables below include 
+a new user name and password
+this is not yet implemented 
+so to the **alarm** user and password 
+need changing on first boot.
 
 ```
 #### Set your variables
@@ -56,17 +64,20 @@ ROOT_PWD=
 WIFI_SSID=
 WIFI_PSK=
 
+#### Download
+
+# If you don't yet have the image on your device
+cd ~/Downloads
+wget http://os.archlinuxarm.org/os/$IMAGE_FILENAME
+
 #### Prepare
 
 # enter your password for su
 sudo echo
 
-# udisks2 is probably installed by default on ubuntu
-sudo apt-get install -y udisks2 mtools
-# avoid the error "not a multiple of sectors"
-echo mtools_skip_check=1 > ~/.mtoolsrc
-# also get mkpasswd
-sudo apt-get install -y whois
+#### not used for now
+## install mkpasswd
+#sudo apt install -y whois
 
 #### Partition
 
@@ -98,13 +109,34 @@ sudo mkfs.vfat /dev/${MEDIA_DEVICE}1
 sudo mkfs.ext4 /dev/${MEDIA_DEVICE}2
 
 # Setting name on both partitions so Ext4 shows up on booted Pi and FAT shows up when inserted on other system
-# Rename 1 FAT and 2 Ext4 
+
+# Prepare
 SHORT_LABEL=${MEDIA_LABEL:0:8}
-sudo mlabel  -i /dev/${MEDIA_DEVICE}1 ::${SHORT_LABEL^^}\_OS
+# detect unix release
+. /etc/os-release
+. /etc/*-release
+
+case "${ID}" in
+  raspbian)
+    FAT_LABEL_SET="sudo dosfslabel /dev/${MEDIA_DEVICE}1 ${SHORT_LABEL^^}_OS"
+    FAT_LABEL_GET="sudo dosfslabel /dev/${MEDIA_DEVICE}1"
+    ;;
+  ubuntu)
+    # udisks2 is probably installed by default
+    sudo apt install -y udisks2 mtools
+    # avoid the error "not a multiple of sectors"
+    echo mtools_skip_check=1 > ~/.mtoolsrc
+    FAT_LABEL_SET="sudo mlabel  -i /dev/${MEDIA_DEVICE}1 ::${SHORT_LABEL^^}_OS"
+    FAT_LABEL_GET="sudo mlabel  -i /dev/${MEDIA_DEVICE}1 -s ::"
+esac
+
+
+# Rename 1 FAT and 2 Ext4 
+${FAT_LABEL_SET}
 sudo e2label    /dev/${MEDIA_DEVICE}2 $MEDIA_LABEL\_disk
 
 # display labels
-sudo mlabel  -i /dev/${MEDIA_DEVICE}1 -s ::
+${FAT_LABEL_GET}
 sudo e2label    /dev/${MEDIA_DEVICE}2 
 
 sudo mkdir -p /media/$USER/archboot
@@ -133,9 +165,24 @@ sync
 
 # set the hostname
 sudo sed -i "s/alarmpi/$NEWHOSTNAME/g"    /media/$USER/archroot/etc/hostname
+# on AArch64 default is just `alarm`
+sudo sed -i "s/alarm/$NEWHOSTNAME/g"    /media/$USER/archroot/etc/hostname
 sudo sed -i "s/localhost/$NEWHOSTNAME/g"  /media/$USER/archroot/etc/hosts
 
+#### wifi
+
 if [[ $WIFI_SSID ]] ; then
+# AArch64 version
+sudo tee -a /media/$USER/archroot/etc/wpa_supplicant/wpa_supplicant-wlan0.conf <<EOF!
+ctrl_interface=/run/wpa_supplicant
+update_config=1
+network={
+    ssid="$WIFI_SSID"
+    psk="$WIFI_PSK"
+}
+EOF!
+
+# ARMv7 version
 sudo tee -a /media/$USER/archroot/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
 network={
     ssid="$WIFI_SSID"
@@ -144,6 +191,19 @@ network={
 EOF!
 fi
 
+# enable DHCP on all (including wireless)
+# required on AArch64
+# config wrapper and dhcp credit http://archpi.dabase.com/#wireless
+sudo tee -a /media/$USER/archroot/etc/systemd/network/any.network <<EOF!
+[Match]
+Name=*
+
+[Network]
+DHCP=both
+EOF!
+
+# NEEDS TESTING: enable the service without chroot and systemctl enable 
+ln -s /media/$USER/archroot/usr/lib/systemd/system/wpa_supplicant@.service /etc/systemd/system/multi-user.target.wants/wpa_supplicant@wlan0.service
 
 
 ## The following instructions might be flakey if installing from Ubuntu
@@ -200,29 +260,54 @@ Most things you will want, however, you'll likely have to install yourself!
 
 ## post boot manual steps
 
+* You might find these shortcuts useful:
+	* https://wiki.archlinux.org/index.php/Keyboard_shortcuts
+
 * install + configure
 	* check wifi
+		* http://archpi.dabase.com/#wireless
 		* [https://wiki.archlinux.org/index.php/WPA_supplicant#At_boot_.28systemd.29]
 	* initramfs ? [https://gist.github.com/rasschaert/0bb7ebc506e26daee585]
 * 
 
+### wifi finalisation
+
+* if you don't get a response from wifi when you first power up
+	* plug into ethernet to complete the setup
+* 
+
+```
+# credit and help - http://archpi.dabase.com/#wireless
+
+systemctl enable wpa_supplicant@wlan0
+systemctl enable systemd-networkd
+```
+
 ### basic security
 
 ```
-# ssh as user
+# ssh as user (default password alarm)
 ssh alarm@myhostname
 
 # set passwd if you haven't
 passwd
 
-# then su to root
+# then su to root (default password root)
 su
 
 # set passwd if you haven't
 passwd
 
+# credit - https://archlinuxarm.org/platforms/armv8/broadcom/raspberry-pi-3#installation
+# Initialize the pacman keyring and 
+# populate the Arch Linux ARM package signing keys
+pacman-key --init
+pacman-key --populate archlinuxarm
+
 # Update all packages
-pacman -Syu --noconfirm
+pacman -Syu
+
+
 # Install sudo
 pacman -S sudo --noconfirm
 

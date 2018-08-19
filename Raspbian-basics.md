@@ -3,7 +3,8 @@ See also:
 
 * how to automatically execute commands and scripts when Raspbian boots up
 	- [Raspbian autostart](https://github.com/artmg/MuGammaPi/wiki/Raspbian-autostart.md)
-* 
+* see also https://github.com/artmg/MuGammaPi/wiki/linux-operating-system-generic.md
+
 
 ## Prepare install media
 

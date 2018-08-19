@@ -54,4 +54,3 @@ sudo rmdir /media/$USER/osroot
 
 ```
 
-
