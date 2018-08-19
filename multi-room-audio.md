@@ -21,6 +21,8 @@ See `Volume Controller`below for how to balance volume levels between nodes.
 
 ### Install
 
+#### Raspbian
+
 These are command line instructions for setting up both the client and the server 
 on Raspbian Lite (tested with Jesse build Nov 2016). 
 
@@ -63,11 +65,59 @@ sudo apt-get update
 sudo apt-get -f install -y
 ```
 
+#### Arch Linux
+
+For regular ArchLinux the package is also available from AUR at https://aur.archlinux.org/packages/snapcast/ (see https://wiki.archlinux.org/index.php/Arch_User_Repository#Installing_packages) but that would likely not work on ArchinuxArm.
+
+```
+# Build snapcast from source
+# credit - https://github.com/badaix/snapcast/blob/master/doc/build.md
+
+sudo pacman -S git
+
+git clone https://github.com/badaix/snapcast.git
+cd snapcast/externals
+git submodule update --init --recursive
+
+cd ..
+
+sudo pacman -S base-devel
+sudo pacman -S alsa-lib avahi libvorbis flac alsa-utils
+
+# either build and install both
+
+make
+
+sudo make installserver
+sudo make installclient
+
+# or just make and install client
+
+cd client
+make
+
+sudo make install
+cd ..
+
+```
+
+#### SnapOS
+
+This is a BuildRoot-based embedded OS 
+created by the SnapCast author. 
+Buildroot allows you to created a custom 
+embedded OS image from a linux PC.
+
+For instructions see:
+
+https://github.com/artmg/MuGammaPi/wiki/buildroot#snapos
+
+
 ### Client
 
 For the client, that's it. There is a config file `/etc/default/snapclient` 
 but it should not need tweaking. It normally finds the host using bonjour, 
-but if you have multiple hosts you can point specify which in there. 
+but if you have multiple hosts you can specify which in there. 
 
 #### Lubuntu manual control
 
@@ -257,16 +307,21 @@ cd systemctl
 cp snapcast-ui.service.example snapcast-ui.service
 editor snapcast-ui.service
 ```
-You must change the Execstart line to be (manually replacing $SNAPVOL_VERSION with the version number)
+
+You must change the Execstart line to be (manually replacing `$SNAPVOL_VERSION` with the version number)
 
 ```
-ExecStart=/usr/bin/plackup -E production -p 8080  /home/pi/snapvol-$SNAPVOL_VERSION/bin/app.psgi
+
+ExecStart=/usr/bin/plackup -E production -p 8080  /home/pi/snapvol-${SNAPVOL_VERSION}/bin/app.psgi
+
 ```
+
 now carry on with
 
 ```
 editor Makefile
 ```
+
 Unfortunately the current version of the Makefile does not account for the debian systemd path convention 
 `/lib/systemd/system/` and so you will have to remove the `/usr` from the beginning of it to leave
 but don't forget that makefiles are fussy - must have single TAB not spaces!
@@ -274,10 +329,12 @@ but don't forget that makefiles are fussy - must have single TAB not spaces!
 ```
     install snapcast-ui.service /lib/systemd/system/
 ```
+
 And finish with 
 
 ```
 sudo make all
+
 # it should show as active, but is not yet 'enabled' for autostart so
 sudo systemctl enable snapcast-ui.service
 ```
@@ -286,12 +343,14 @@ reboot and test again.
 
 
 to recreate the file
+
+```
 cat << EOF! > snapcast-ui.conf
 # edit this file for personal setup
 SNAPCASTUI_PERL=/usr/share/perl5
 SNAPCASTUI_HOME=$(dirname "$(pwd)")
 EOF!
-
+```
 
 ### Integrations
 
@@ -327,6 +386,7 @@ For Volumio instructions see:
 This is a build with MPD and snapcast
 
 ```
+
 #### Base OS install
 
 MEDIA_DEVICE=sdbX
@@ -338,6 +398,7 @@ USER_GROUP=mpd
 USER_DESC="Music Player Daemon"
 USER_PWD=secret
 ROOT_PWD=stronger
+
 # NB: Wired Ethernet for now!
 
 # follow instructions in [https://github.com/artmg/MuGammaPi/wiki/arch-linux-install]
