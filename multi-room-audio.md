@@ -7,6 +7,28 @@ between players based in different rooms, or zones, of your house (or office, et
 the problem is usually that some play with a very slight delay, 
 which is off-putting to the human ear. 
 
+This article looks at technologies for local streaming 
+of audio from one room to another, especially where 
+the timing can be syncronised
+
+It also considers the options for A2DP sinks (Bluetooth audio receivers)
+
+
+see also:
+
+* [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/Volumio-and-MPD)
+    * Dedicated headless music player distro based on MPD - see intro below
+* [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
+    * Full media centre solutions for Pi, rather than simple audio
+* [Audio Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-hub)
+	* looks at software for playing audio files, especially music
+* [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+    * Common clients for audio server software
+    * options for remote control
+    * architecture of DLNA / UPnP
+    * how to create and manage playlist files
+    * lots of other useful info
+
 
 ## Snapcast
 
@@ -42,7 +64,7 @@ sudo echo
 
 # check the latest version at 
 # [https://github.com/badaix/snapcast/releases/latest]
-LATEST_VERSION=0.10.0
+SNAPCAST_VERSION=0.10.0
 # set this to false if you don't want to...
 SNAPCAST_INCLUDE_SERVER=TRUE
 
@@ -50,17 +72,19 @@ SNAPCAST_INCLUDE_SERVER=TRUE
 
 # download packages for Raspberry Pi architecture 
 if [[ $SNAPCAST_INCLUDE_SERVER -eq TRUE ]] ; then ( 
-  wget https://github.com/badaix/snapcast/releases/download/v$LATEST_VERSION/snapserver_$) ; fi
-{LATEST_VERSION}_armhf.deb
-wget https://github.com/badaix/snapcast/releases/download/v$LATEST_VERSION/snapclient_${LATEST_VERSION}_armhf.deb
+  wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapserver_${SNAPCAST_VERSION}_armhf.deb
+) ; 
+fi
+wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapclient_${SNAPCAST_VERSION}_armhf.deb
 
 ### Install packages and dependencies
 
 if [[ $SNAPCAST_INCLUDE_SERVER -eq TRUE ]] ; then ( 
-  sudo dpkg -i snapserver_${LATEST_VERSION}_armhf.deb
+  sudo dpkg -i snapserver_${SNAPCAST_VERSION}_armhf.deb
 ) ; fi
-sudo dpkg -i snapclient_${LATEST_VERSION}_armhf.deb
+sudo dpkg -i snapclient_${SNAPCAST_VERSION}_armhf.deb
 
+# add any missing dependencies
 sudo apt-get update
 sudo apt-get -f install -y
 ```
@@ -180,6 +204,10 @@ pactl list clients
 
 ### Server
 
+Snapcast server reads PCM chunks from the named pipe /tmp/snapfifo, so can transmit any PCM audio you can send to this file.
+
+#### mpd source
+
 After the server install the following is in /etc/mpd.conf
 
 ```
@@ -212,6 +240,42 @@ audio_output {
 For more help see 
 
 * [Snapcast player setup](https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#mpd-setup)
+
+#### other Sources
+
+The config above demonstrates using mpd as a source, 
+but librespot (https://github.com/badaix/snapcast/issues/208) and mopidy are also valid sources.
+
+According to https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#alsa the suggested input pipelines to snapserver's snapfifo pipe are:
+
+* Alsa: alsa file plugin, configured in asound.conf using pcm.writeFile
+* Pulse: pulseAudio pipe sink, configured by command pacmd load-module module-pipe-sink 
+
+#### Bluetooth sources
+
+For Bluetooth sources:
+
+* Bluetooth as snapserver source via pulse /tmp/fifobt
+	* https://github.com/badaix/snapcast/issues/108#issuecomment-248936293
+* User context issues with bluealsa 
+	* https://github.com/badaix/snapcast/issues/379
+* .
+
+See more below for using Bluetooth A2DP as a source.
+
+##### Auto switching
+
+Although these solutions can provide snapserver with 
+a bluetooth A2DP source as an input, 
+would it be feasible to automatically switch sources? 
+
+How could we satisfy the following use case: 
+
+* play an MPD-controlled source by default
+* accept incoming bluetooth A2DP connections
+* automatically switch snapserver over to the BT when connected
+* automatically revert to the MPD source when disconnected
+
 
 
 ### Diagnostics
@@ -575,4 +639,178 @@ sudo amixer contents
 # set manually
 sudo alsamixer
 ```
+
+## A2DP sink
+
+The Bluetooth profile Advanced Audio Distribution Profile (A2DP) 
+is sometimes also called Bluetooth Audio Streaming. 
+Some devices also implement the Audio/Video Remote Control Profile (AVRCP) for volume and other controls. 
+
+### Radio issues
+
+Note that several sources mention contention issues 
+when both Bluetooth and Wifi radios are connected, 
+which impact the performance, and therefore are 
+very disruptive to audio quality. 
+
+Suggested solutions include:
+
+* not connecting via both at the same time
+* using an external (USB) radio device for one
+
+### About linux sound stack
+
+See [Lubuild's about Sound software in Ubuntu](https://github.com/artmg/lubuild/blob/master/help/understand/about-Sound-software-in-Ubuntu.mediawiki) to understand more about the difference between the linux ALSA sound driver and Pulse sound mixer (or 'sound server').
+
+### Linux Bluetooth
+
+BlueZ is the 'official' Linux bluetooth stack, 
+and is the one most commonly shipped by distros 
+(other than Android). The code was originally 
+created and maintained by Qualcomm, chip manufacturer. 
+
+Up until version 4, you could connect directly 
+between Alsa and Bluetooth streams. 
+Since version 5, however you must go via PulseAudio. 
+Although this gives practical flexibility for most common scenarios, 
+adding a separate sound mixer layer into the stack 
+might not be ideal for all applications. 
+
+#### bluealsa
+
+For applications that are highly sensitive to latency 
+(e.g. high quality audio) on low-powered hardware (e.g. RaspberryPi), there is an alternative. 
+The bluealsa project, formerly known as bluez-alsa, 
+skips the PaulseAudio layer. 
+It will register the audio profiles with BlueZ 
+so that, via an alsa plugin, apps can simply access 
+the ALSA PCM device called bluealsa.
+
+https://github.com/Arkq/bluez-alsa
+
+The core depends on only:
+
+* alsa-lib
+* bluez >= 5.0
+* glib with GIO support
+* sbc
+
+Optional components also add support for (with package):
+
+* AAC (fdk-aac)
+* apt-X, apple's HQ audio codec (openaptx)
+* rfcomm for serial port modem (readline)
+* hcitop diagnostics utility (libbsd, ncurses)
+
+For details, like user context being member of **audio** group see also https://wiki.archlinux.org/index.php/Bluetooth_headset#Headset_via_Bluez5.2Fbluez-alsa
+
+### example Stacks
+
+#### Raspbian Stretch, bluez-alsa
+
+It uses: 
+
+* python-dbus, unknown depends 
+* bluetoothctl, manage devices
+* a2dp-agent, pair & auth, what source? bt-agent-a2dp.service
+* 
+
+example: see https://gist.github.com/mill1000/74c7473ee3b4a5b13f6325e9994ff84c
+
+According to this 
+https://wiki.debian.org/Bluetooth/Alsa
+BlueZ5 no longer supports alsa
+
+#### bt-speaker daemon
+
+https://github.com/lukasjapan/bt-speaker
+
+git bluez python python-gobject python-cffi python-dbus python-alsaaudio python-configparser sound-theme-freedesktop vorbis-tools
+
+* BT-Speaker daemon written in Python
+* uses Bluez5, via Bluez DBUS interface
+* BT-Speaker registers itself as A2DP capable, 
+* then route the received audio fully decoded to ALSAs aplay command
+
+Although it might be a slightly heavyweight implementation, there is some good detail in the 
+docs that might help other design ideas
+
+
+#### Rasbian Wheezy bluez and pulse
+
+bluez pulseaudio-module-bluetooth python-gobject python-gobject-2 bluez-tools
+
+* Uses udev 99-input.rules to launch script on BT connection
+* shell script runs pactl to set loopback between BT source and local audio sink
+* source is bluez_source device
+
+https://www.instructables.com/id/Turn-your-Raspberry-Pi-into-a-Portable-Bluetooth-A/
+
+##### Alternative with less script:
+
+alsa-utils bluez bluez-tools pulseaudio-module-bluetooth python-gobject python-gobject-2
+
+https://gist.github.com/oleq/24e09112b07464acbda1
+
+##### Alternative
+
+https://www.raspberrypi.org/forums/viewtopic.php?t=161944
+
+Uses `hacktooth` script
+
+
+### Config ideas
+
+Note: not checked that these are all needed or even work!
+
+```
+# Set Bluetooth Class of Device (for clients scanning)
+hciconfig hci0 up
+# Loudspeaker class
+hciconfig hci0 class 0x240414
+# could add Networking Service Class bit 0x260414
+
+tee -a /etc/bluetooth/audio.conf << EOF!
+[General]
+Enable=Source
+EOF!
+
+# example code from python dbus
+# detect connection
+bus.add_signal_receiver(property_changed, bus_name="org.bluez", signal_name = "PropertyChanged", path_keyword="path", interface_keyword="interface")
+# set up pulse loopback
+pactl load-module module-loopback source=bluez_source.%s sink=alsa_output.pci-0000_00_1b.0.analog-stereo" % bt_addr
+
+
+```
+
+Buildroot components required
+
+* rpi-bt-firmware
+* bluez-tools bluez5-utils
+* modules: bluetooth, bnep, btbcm, hci_uart
+* 
+
+### some techie background
+
+A single paired connection may set up multiple A2DP services in each direction. Each separate service is a uni-directional transfer 
+of an audio stream in up to 2 channel stereo. 
+The profile relies on AVDTP and GAVDP. 
+
+It includes mandatory support for the low-complexity SBC codec 
+(not to be confused with Bluetooth's voice-signal codecs such as CVSDM)
+and supports optionally MPEG-1 Part 3/MPEG-2 Part 3 (MP2 and MP3), MPEG-2 Part 7/MPEG-4 Part 3 (AAC and HE-AAC), and ATRAC, and is extensible to support manufacturer-defined codecs
+
+If a Bluetooth stack enforces the SCMS-T digital rights management (DRM) scheme, it may limit the transfer of high quality audio.
+
+~~~
+The A2DP standard operates in stereo and supports most of the standard audio compression codecs. The recommended sub-band coding (SBC) codec supports up to 345 kilobits per second at 48 kilohertz. That’s approximately one third the quality of standard CD audio—roughly the equivalent of a high-quality MP3 recording. Due to high “lossy” compression in the SBC codec, the reality of the audio quality is considerably lower, somewhere in the range of 256kbit/s.
+
+The system also supports other popular methods of encoding and compressing audio, like MP3 itself. If the audio source is already compressed in a format like MP3, AAC, or ATRAC, then it doesn’t need to be re-encoded in SBC in order to be broadcast from the source device. With A2DP’s maximum audio bandwidth of 728kbit/s, it’s at least possible to start approaching what we’d call “high-quality audio” with the basic standard alone. (CD quality audio, uncompressed, is approximately 1400kbit/s.)
+
+Unfortunately, very few hardware makers seem to be actually using this capability, and most A2DP-only devices are re-encoding audio to SBC and de-encoding on the receiver end. This makes the whole process more complicated, resulting in poorer audio quality.
+—— <cite>[HowToGeek][1]</cite>
+
+[1]:https://www.howtogeek.com/338750/whats-the-difference-between-bluetooth-a2dp-and-aptx/
+~~~
 
