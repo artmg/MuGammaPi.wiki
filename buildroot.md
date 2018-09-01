@@ -66,6 +66,15 @@ For more reliability, transfer the file directly onto
 a physical device with the SD card plugged in 
 and flash the image from there. 
 
+
+Note: this automation in the rest of this page 
+is similar to that used in the pages below, 
+so perhaps they could be merged at some point?
+
+* [ArchLinuxArm install](https://github.com/artmg/MuGammaPi/wiki/arch-linux-install)
+* [Raspbian basics](https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics)
+* [write Distro to flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md) 
+
 ```
 MEDIA_DEVICE=sdb
 MEDIA_LABEL=SdLabel
@@ -122,7 +131,7 @@ network={
 EOF!
 fi
 
-# SysLog server
+# connect SysLog client to nominated server
 if [[ $SYSLOG_SERVER ]] ; then
 # Buildroot init.d/S01logging calls out to /etc/default/logging for variable changes
 sudo tee /media/$USER/osroot/etc/default/logging <<EOF!

@@ -18,16 +18,16 @@ If you want to run a 'headless' server then
 choose the [Rasbpian Lite](https://www.raspberrypi.org/forums/viewtopic.php?f=63&t=127060) image 
 otherwise for a full desktop choose the regular Raspbian. 
 
-### write
+```
+wget https://downloads.raspberrypi.org/raspbian_lite_latest --trust-server-names -P ~/Downloads
+```
 
-* Simple
-    * dd
-* Safe
-    * mksub
+### write image
 
 See [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md]
-for safe **mkusb** image writing procedures or for links to the simple dd method.
+for the **safer** _mkusb_ image writing procedures.
 
+Below is automation using the **simpler** _dd_ method.
 
 ```
 MEDIA_DEVICE=
@@ -36,30 +36,79 @@ IMAGE_FILENAME=
 NEWHOSTNAME=
 WIFI_SSID=
 WIFI_PSK=
+ENABLE_SSH=  (=true)
 ```
 
 * Write the disk image [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#choice--simpler---dd]
-	- EXCEPT last line to power off
-* expand 2nd partition [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#expand-the-second-partition]
-	- then remount the volume
-* set hostname AND wifi and enable ssh [https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics#set-hostname-before-initial-boot]
-* insert, boot, shh and set the passwd
+	- EXCEPT last section to power off
 
-### expand partition ?
 
-FYI Jesse Lite 1602 produced an MBR device with the following partitions:
+### expand partition
+
+Raspbian images are full disk images, 
+and therefore the second partition is truncated.
+For instance Raspbian Jesse Lite 1602 produced a device with an MBR (Master Boot Record, aka 'msdos') partition table containing:
 
 * 4.2MB free (skip sectors before 8192)
 * 60MB FAT 'boot' (LBA, no bootable flag)
 * 1.3GB Linux
 
-See https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md 
-to understand how to expand this latter partition to fill the free space
+Naturally you are likely to want to use the space on your microSD for programs and data, 
+so you are likely to want to expand that partition 
+to fill the free space otherwise left on the disk.
+
+```
+# credit - http://elinux.org/RPi_Resize_Flash_Partitions
+# the article also explains why as well as various options for how
+
+MEDIA_DEVICE=sdX9
+
+# to manipulate partitions they should not be mounted 
+udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}1
+udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}2
+
+
+# sudo parted /dev/$MEDIA_DEVICE resize 
+# help
+
+# WIP #################
+# note that neither command line option (parted not fdisk delete and recreate) 
+# has a simple option to automatically expand to fill all available space
+# 
+echo ================================================
+echo for now use fdisk 
+echo * delete paritition (2) and create new 
+echo * accepting defaults will fill to end as type 83
+echo * do NOT remove the partition 2 signature
+echo * write the new table and exit
+echo ================================================
+
+sudo fdisk /dev/${MEDIA_DEVICE:0:3}
+
+# do a consistency check and resize the inner volume 
+sudo e2fsck -f /dev/${MEDIA_DEVICE:0:3}2
+sudo resize2fs /dev/${MEDIA_DEVICE:0:3}2
+```
+
+For more information about expanding partitions, 
+and how other tools and distros do it, 
+see: 
+
+* https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#raspberry-pi
 
 
 ### set hostname before initial boot
 
 TTD: Check consistency of variable names with other sections
+
+Note: this automation in the rest of this page 
+is similar to that used in the pages below, 
+so perhaps they could be merged at some point?
+
+* [Buildroot](https://github.com/artmg/MuGammaPi/wiki/buildroot)
+* [ArchLinuxArm install](https://github.com/artmg/MuGammaPi/wiki/arch-linux-install)
+* [write Distro to flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md) 
+
 
 ```
 NEWHOSTNAME=MyRaspbianName
@@ -67,22 +116,32 @@ NEWHOSTNAME=MyRaspbianName
 WIFI_SSID=your-station-name
 WIFI_PSK=Your_wifi_password
 
-
-# take mount point from label set earlier (or set by hand)
-MOUNT_POINT=$MEDIA_LABEL\_disk 
-MEDIA_ROOT=/media/$USER/$MOUNT_POINT
-
-export NEWHOSTNAME
 OLDHOSTNAME=raspberrypi
-export OLDHOSTNAME
 
-sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MEDIA_ROOT/etc/hosts
-sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MEDIA_ROOT/etc/hostname
+# remount at a consistent point
+# this assumes a first FAT boot partitions
+# followed by a second main OS partition (root)
+MOUNT_BOOT=/media/$USER/osboot
+MOUNT_ROOT=/media/$USER/osroot
+
+sudo umount /dev/${MEDIA_DEVICE:0:3}1
+sudo umount /dev/${MEDIA_DEVICE:0:3}2
+sudo partprobe
+
+sudo mkdir $MOUNT_BOOT
+sudo mkdir $MOUNT_ROOT
+sudo chmod 777 $MOUNT_BOOT
+sudo chmod 777 $MOUNT_ROOT
+sudo mount /dev/${MEDIA_DEVICE:0:3}1 $MOUNT_BOOT
+sudo mount /dev/${MEDIA_DEVICE:0:3}2 $MOUNT_ROOT
+
+sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MOUNT_ROOT/etc/hosts
+sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MOUNT_ROOT/etc/hostname
 
 # if you also want to set up your WIFI then use
 # credit [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#configure-Wifi-from-command-line]
 if [[ $WIFI_SSID ]] ; then
-sudo tee -a $MEDIA_ROOT/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
+sudo tee -a $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
 network={
     ssid="$WIFI_SSID"
     psk="$WIFI_PSK"
@@ -97,15 +156,29 @@ As of November 2016, ssh is disabled by default.
 To enable it we create an empty file called `ssh` in the boot folder. 
 See [https://www.raspberrypi.org/blog/a-security-update-for-raspbian-pixel/]
 
-```
-# Boot vol is FAT therefore label is uppercase
-MOUNT_POINT=${MEDIA_LABEL^^}\_OS
-MEDIA_BOOT=/media/$USER/$MOUNT_POINT
-
-sudo touch $MEDIA_BOOT/ssh
+* if you enable ssh you **MUST** change the password on first boot
+	* malware targets devices with default passwords
+	* exploits already exist for raspbian default credentials
 
 ```
+### enable ssh
 
+if [[ "$ENABLE_SSH" = true ]] ; then
+  sudo touch $MOUNT_BOOT/ssh
+fi
+
+```
+
+### Cleanup
+
+```
+### cleanup
+sync
+sudo umount /dev/${MEDIA_DEVICE}1
+sudo umount /dev/${MEDIA_DEVICE}2
+sudo rmdir $MOUNT_BOOT
+sudo rmdir $MOUNT_ROOT
+```
 
 ## first boot
 
@@ -128,6 +201,18 @@ ssh pi@$NEWHOSTNAME
 # passwd
 ```
 
+### Updates
+
+```
+# elevate to get password if required
+sudo echo
+
+# look for latest contents of repos
+sudo apt update
+# upgrade all, as you have no config yet to break
+sudo apt -y dist-upgrade
+```
+
 ### disk layout
 
 The two partitions will be presented to the running OS as:
@@ -143,6 +228,7 @@ Before updates the Boot partition is only about 34% utilised
 
 If you have additional disks (drives, pendrives, etc) permanently plugged in 
 then you will probably want to automatically mount them at boot time. 
+
 ```
 
 # simple steps - credit [http://www.raspberrypi-spy.co.uk/2014/05/how-to-mount-a-usb-flash-disk-on-the-raspberry-pi/]
@@ -217,15 +303,54 @@ sudo editor /etc/wpa_supplicant/wpa_supplicant.conf
 # help - [https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md] 
 ```
 
-### Bonjour / ZeroConf (name resolution)
+### Network discovery
+
+Basic local network discovery services, 
+including name resolution and service advertisement, 
+are provided over broadcast by mDNS 
+(a.k.a. Bonjour, ZeroConf or Avahi). 
+Most services provide their own advertisement files 
+but some may need manual configs. 
+
+For more see https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md
+
+NB Raspbian (even Lite) may already include mDNS packages
 
 ```
-sudo apt-get update
-sudo apt-get install -y libnss-mdns
-# credit - https://www.raspberrypi.org/forums/viewtopic.php?f=66&t=18207
+sudo echo
 
-# debug
-# http://askubuntu.com/questions/460371/trouble-using-ssh-and-avahi
+
+if [[ $"SERVICE_DISCOVERY" = true ]] ; then
+  sudo apt update
+  sudo apt install -y libnss-mdns
+  # credit - https://www.raspberrypi.org/forums/viewtopic.php?f=66&t=18207
+
+  # debug
+  # http://askubuntu.com/questions/460371/trouble-using-ssh-and-avahi
+fi
+```
+
+### Remote logging
+
+If the server is defined in environment variables, 
+this will install the rsyslog client (comes with Raspbian Lite)
+and point the logs towards the nominated server
+
+```
+sudo echo
+
+if [[ $SYSLOG_SERVER ]] ; then
+  # connect SysLog client to nominated server
+  # set your syslog server ip with...
+  #*.* @x.x.x.x
+  sudo apt install -y rsyslog
+  sudo tee -a /etc/rsyslog.conf <<EOF!
+*.* @$SYSLOG_SERVER
+# SYSLOGD_ARGS=-n -R $SYSLOG_SERVER
+EOF!
+
+  sudo service rsyslog restart
+fi
 ```
 
 ### Inside raspi-config
@@ -318,7 +443,7 @@ ls /etc/rc2.d -1
 # shows me that samba was next after ntp
 systemctl disable smbd
 
-````
+```
 
 unfortunately order is not used as Debian does concurrent startup. 
 To disable concurrent booting add `CONCURRENCY=none` to `/etc/default/rcS` 

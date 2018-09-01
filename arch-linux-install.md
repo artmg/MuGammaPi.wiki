@@ -48,6 +48,15 @@ this is not yet implemented
 so to the **alarm** user and password 
 need changing on first boot.
 
+Note: this automation in the rest of this page 
+is similar to that used in the pages below, 
+so perhaps they could be merged at some point?
+
+* [Buildroot](https://github.com/artmg/MuGammaPi/wiki/buildroot)
+* [Raspbian basics](https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics)
+* [write Distro to flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md) 
+
+
 ```
 #### Set your variables
 
@@ -193,7 +202,7 @@ fi
 
 # enable DHCP on all (including wireless)
 # required on AArch64
-# config wrapper and dhcp credit http://archpi.dabase.com/#wireless
+# config wrapper and dhcp credit http://archpi.dabase.com/#wireless
 sudo tee -a /media/$USER/archroot/etc/systemd/network/any.network <<EOF!
 [Match]
 Name=*
@@ -346,6 +355,13 @@ exit
 
 Moved out to [https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#nfs]
 
+### rsyslog
+
+For an introduction or comparison see https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#rsyslog-server
+
+See the **cower** example below for instructions.
+
+
 ## AUR packages
 
 ### on arm
@@ -373,4 +389,23 @@ sudo pacman -U --noconfirm $PACKAGE_NAME-*.pkg.tar.xz
 * according to [https://github.com/archlinuxarm/PKGBUILDs] the ALArm repos include:
 	* cower
 	* packer
+
+```
+# Initialize the pacman keyring and 
+# populate the Arch Linux ARM package signing keys
+sudo pacman-key --init
+sudo pacman-key --populate archlinuxarm
+sudo pacman -Syu cower
+
+# 'recursing' the download tells cower to also download dependencies 
+cower -dd rsyslog -d rsyslog
+# but you need to make them individually!
+cd libestr     && makepkg -Acs && cd ..
+cd libfastjson && makepkg -Acs && cd ..
+cd liblogging  && makepkg -Acs && cd ..
+cd librelp     && makepkg -Acs && cd ..
+# and finally make the main package
+cd rsyslog     && makepkg -Acs && cd ..
+
+```
 
