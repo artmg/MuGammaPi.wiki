@@ -43,7 +43,7 @@ See `Volume Controller`below for how to balance volume levels between nodes.
 
 ### Install
 
-#### Raspbian
+#### Raspbian install
 
 These are command line instructions for setting up both the client and the server 
 on Raspbian Lite (tested with Jesse build Nov 2016). 
@@ -87,6 +87,19 @@ sudo dpkg -i snapclient_${SNAPCAST_VERSION}_armhf.deb
 # add any missing dependencies
 sudo apt-get update
 sudo apt-get -f install -y
+
+
+cat <<EOF! | sudo tee /etc/default/snapclient 
+# defaults from installed /etc/default/snapclient file
+START_SNAPCLIENT=true
+USER_OPTS="--user snapclient:audio"
+
+# run sudo snapclient --help to see options available
+# and sudo snapclient --list to see PCM devices for soundcard option
+
+SNAPCLIENT_OPTS="--soundcard 1 --host localhost"
+EOF!
+
 ```
 
 #### Arch Linux
@@ -287,9 +300,20 @@ Log onto server and check with `sudo service snapserver status`
 
 ### Volume controller
 
-You might want to install the APK from snapcast github release folder 
-onto your android device, but you would have to allow unknown sources 
-in your Android security settings, at least for the time you install it. 
+Snapcast has an API for balancing the volume 
+between different 'rooms' playing snap streams. 
+
+#### Android APK
+
+There is a simple and quick Android client. 
+You can install the APK from snapcast github release folder, 
+but you would have to allow unknown sources 
+in your Android security settings, 
+at least for the time you install it. 
+
+#### Home Assistant plugin
+
+See https://github.com/artmg/MuGammaPi/wiki/home-automation
 
 
 #### snapcast-volumio-ui
@@ -318,14 +342,12 @@ but these instructions do not depend on any local snapcast installation or confi
 # install dependency packages - translated from requires list in 
 # [https://github.com/atoomic/snapcast-volume-ui/blob/master/cpanfile]
 # time hires is in perl core included in raspbian lite
-sudo apt-get install -y libdancer2-perl libplack-perl libclass-accessor-class-perl \ 
-  libtest-harness-perl libnet-telnet-perl libtemplate-perl libjson-xs-perl \ 
-  libfile-fcntllock-perl
+sudo apt install -y libdancer2-perl libplack-perl libclass-accessor-class-perl libtest-harness-perl libnet-telnet-perl libtemplate-perl libjson-xs-perl libfile-fcntllock-perl
 
 # now let's copy the code from the git repo
 # v.11 not ready yet
 # SNAPVOL_VERSION=0.11 
-SNAPVOL_VERSION=0.10.0
+SNAPVOL_VERSION=0.12.0
 SNAPVOL_BRANCH=snapcast/v$SNAPVOL_VERSION
 # create the destination folder
 mkdir -p ~/snapvol-$SNAPVOL_VERSION/
@@ -355,7 +377,6 @@ cp config.yml.example config.yml
 # set your own snapcast server IP & colors (view Configuration section)
 # server host must be IP address
 editor config.yml
-
 
 ### TEST
 
@@ -417,12 +438,6 @@ EOF!
 ```
 
 ### Integrations
-
-#### Home Automation 
-
-* Home Assistant [https://home-assistant.io/blog/2016/02/18/multi-room-audio-with-snapcast/]
-* FHEM [https://fhem.de/commandref.html#Snapcast]
-* 
 
 #### Other players
 
