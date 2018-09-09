@@ -139,7 +139,7 @@ you might see mentioned in some of these projects
 
 ## Domoticz 
 
-Currently using this as a home automation platform because it's
+This is a home automation platform worth trialling because it's
 
 * lightweight
 * extensible
@@ -267,6 +267,12 @@ mpc current     # outputs "Artist Name - Song Name" onto stdout
 
 ### Snapcast audio distribution
 
+For background on the Synchronous Network Audio Player multicast 
+protocol see
+
+https://github.com/artmg/MuGammaPi/wiki/multi-room-audio#snapcast
+
+
 * [Snapcast API documentation](https://github.com/badaix/snapcast/blob/master/doc/json_rpc_api/v2_0_0.md) showing how to control using  JSON-RPC 2.0 API over a raw TCP-Socket interface
 * Example Kodi python plugin that uses JSON [https://github.com/domoticz/domoticz/blob/master/plugins/examples/Kodi.py]
 
@@ -278,10 +284,119 @@ mpc current     # outputs "Artist Name - Song Name" onto stdout
 	- 
 * 
 
+#### Plugins
+
+* Home Assistant [https://home-assistant.io/blog/2016/02/18/multi-room-audio-with-snapcast/]
+* FHEM [https://fhem.de/commandref.html#Snapcast]
+* 
+
+
 ### Troubleshooting
 
 * Log file
 
+
+## Home Assistant
+
+Also styled as HASS, 
+this is another strong contender for Pi-based automation. 
+It is actually available for many platforms, 
+because it is written in Python. 
+This brings advantages for wide extensibility, 
+although it remains to be seen how strong it is
+on security and performance. 
+
+It offers extremely flexible availability, as  
+it is published via a good number of package managers, 
+as well as in its own docker-deployed virtual devices, 
+and even as a pre-built OS (Hass.io)
+
+### Install
+
+The examples below are based on installing over 
+Raspbian Stretch Lite. This uses Python 3, 
+but the software is installed on a virtualisation layer
+within Python.
+
+```
+#### Dependencies
+# credit - https://www.home-assistant.io/docs/installation/raspberry-pi/
+# Install Python 3 with virtual environments and installer
+# v3.5.3 requires c. 60MB on Stretch Lite 
+sudo apt-get install -y python3 python3-venv python3-pip
+
+# prepare homeassistant user etc
+sudo useradd -rm homeassistant -G dialout,gpio
+cd /srv
+sudo mkdir homeassistant
+sudo chown homeassistant:homeassistant homeassistant
+sudo -u homeassistant -H -s
+
+#### venv
+# Now as that user activate the virtual environment
+cd /srv/homeassistant
+python3 -m venv .
+source bin/activate
+
+#### obtain python modules
+# within that venv install the software and test it
+python3 -m pip install wheel
+pip3 install homeassistant
+# installing that software is likely to take a few minutes
+
+#### test
+hass
+# once you see `(MainThread)` messages it is running
+# test with http:MyServer:8123
+# break with Ctrl-C
+# and `exit` from su shell
+```
+
+```
+#### autostart daemon
+sudo tee /etc/systemd/system/home-assistant@homeassistant.service <<EOF!
+[Unit]
+Description=Home Assistant
+After=network-online.target
+
+[Service]
+Type=simple
+User=%i
+# this is the command for hass in python venv
+# credit https://www.home-assistant.io/docs/autostart/systemd/
+ExecStart=/srv/homeassistant/bin/hass -c "/home/homeassistant/.homeassistant"
+
+[Install]
+WantedBy=multi-user.target
+EOF!
+
+sudo systemctl start home-assistant@homeassistant
+sudo systemctl status home-assistant@homeassistant
+```
+
+### Update
+
+```
+# credit - https://www.home-assistant.io/docs/installation/raspberry-pi/#updating
+
+sudo -u homeassistant -H -s
+source /srv/homeassistant/bin/activate
+pip3 install --upgrade homeassistant
+```
+
+### Workflow
+
+Configuration tweaks:
+
+* Begin editing entities in web UI
+* Check the dev_state to see the settings
+* move important settings into configuration files
+
+Environments:
+
+* set up a 'dev' instance in a virtual machine (e.g. Lubuntu on Virtualbox)
+* save your config changes to GitLab (private repos for free)
+* when tested, pull this config to your Live device
 
 
 ## Communications
