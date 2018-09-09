@@ -34,12 +34,14 @@ MEDIA_DEVICE=
 MEDIA_LABEL=
 IMAGE_FILENAME=
 NEWHOSTNAME=
-WIFI_SSID=
+# Options...
+WIFI_SSID=      (or omitted if no wireless)
 WIFI_PSK=
-ENABLE_SSH=  (=true)
+ENABLE_SSH=true (or false or omitted)
+HEADLESS=true (or false or omitted)
 ```
 
-* Write the disk image [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#choice--simpler---dd]
+* Write the disk image [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#flash-automation]
 	- EXCEPT last section to power off
 
 
@@ -76,17 +78,18 @@ udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}2
 # has a simple option to automatically expand to fill all available space
 # 
 echo ================================================
-echo for now use fdisk 
-echo * delete paritition (2) and create new 
-echo * accepting defaults will fill to end as type 83
-echo * do NOT remove the partition 2 signature
-echo * write the new table and exit
+echo for now use fdisk
+echo - print to see current start
+echo - delete paritition (2) and create new 
+echo - accepting defaults will fill to end as type 83
+echo - do NOT remove the partition 2 signature
+echo - write the new table and exit
 echo ================================================
 
 sudo fdisk /dev/${MEDIA_DEVICE:0:3}
 
 # do a consistency check and resize the inner volume 
-sudo e2fsck -f /dev/${MEDIA_DEVICE:0:3}2
+sudo e2fsck -fy /dev/${MEDIA_DEVICE:0:3}2
 sudo resize2fs /dev/${MEDIA_DEVICE:0:3}2
 ```
 
@@ -169,6 +172,27 @@ fi
 
 ```
 
+### headless
+
+If intend to run the device as headless, 
+in other words with no screen attached, 
+then you should not need as much 'GPU memory'.
+Some other directly-connected devices, 
+like the camera, may use graphics memory, 
+but if this is mainly a server then you can 
+free up memory for the CPU processor to use:
+
+```
+if [[ "$HEADLESS" = true ]] ; then
+sudo tee -a $MOUNT_BOOT/config.txt <<EOF!
+
+# allocate less graphics memory for headless system
+gpu_mem=16
+EOF!
+fi
+
+```
+
 ### Cleanup
 
 ```
@@ -199,6 +223,13 @@ ssh pi@$NEWHOSTNAME
 # but as per [https://www.raspberrypi.org/blog/a-security-update-for-raspbian-pixel/]
 # we recommend you CHANGE your password from the default on first boot using
 # passwd
+
+
+# NB: NO need to set a Root Password
+# Raspbian (like Debian) leaves 
+# the root password disabled by default. 
+# This is to block actors who try to use
+# the root account as an attack vector
 ```
 
 ### Updates
@@ -320,7 +351,7 @@ NB Raspbian (even Lite) may already include mDNS packages
 sudo echo
 
 
-if [[ $"SERVICE_DISCOVERY" = true ]] ; then
+if [[ $"SERVICE_DISCOVERY"=true ]] ; then
   sudo apt update
   sudo apt install -y libnss-mdns
   # credit - https://www.raspberrypi.org/forums/viewtopic.php?f=66&t=18207
