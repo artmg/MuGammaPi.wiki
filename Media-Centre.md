@@ -17,12 +17,14 @@ see also:
 
 * [Audio Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-Hub)
     - Simpler solutions for rendering audio files and web radio streams
-* [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+* [Music and Multimedia](https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md)
 	- software including clients
 	- remote control
 	- configuring multimedia keys
-* [https://github.com/artmg/lubuild/blob/master/help/diagnose/video-display.md]
+* [video display](https://github.com/artmg/lubuild/blob/master/help/diagnose/video-display.md)
 	- troubleshooting video
+- [kiosk](https://github.com/artmg/MuGammaPi/wiki/kiosk#software)
+	- if you simply want to watch videos in a browser
 
 
 ## Software
@@ -242,6 +244,7 @@ see Dual Boot article
 
 If you have issues getting the grub options to appear, 
 install the **grub-customizer** utility which may help you find them
+
 ```
 #!/bin/sh
 #
@@ -327,6 +330,7 @@ However it is currently only supported on x86 hardware (not on ARM systems like 
 #### ssh
 
 Probably enabled by default. This is the simplest way to gain command line access to OpenElec. 
+
 ```
 # default password is openelec
 ssh root@MyDeviceName

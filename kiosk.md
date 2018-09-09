@@ -1,5 +1,6 @@
 
-This project is to add a small display with basic touch input, 
+This project looks at minimal ways to offer a browser. 
+It also looks to add a small display with basic touch input, 
 to use the Pi as a kiosk for purposes including:
 
 * monitoring and alerting
@@ -92,8 +93,7 @@ LCD35-SYS-SHOW
 
 ```
 
-## Kiosk software
-
+## Software
 
 
 ### browser
@@ -147,14 +147,13 @@ and certainly more educational, to build your own stack :)
 You could use Full Raspbian (rather than lite) and `startx` to go graphic. 
 Some people think that's overkill and propose other solutions. 
 You might find that a Pi 3 will be powerful enough to use the full 
-desktop stack and still work quickly enough. Perhaps a Pi Zero might 
-prefer a more minimal approach. You can always try Full Raspbian 
-first to see. 
+desktop stack and still work quickly enough. On the other hand a Pi Zero might 
+require a more minimal approach. 
+You can always try Full Raspbian first to see. 
 
 
 * LXDE desktop
-	- if it works fast enough, try the Pixel desktop improvements by RPF
-	- 
+	* if it works fast enough, try the Pixel desktop improvements by RPF
 * Xorg
 	* to set up minimal kiosk see [http://stackoverflow.com/a/24178824]
 * pygame
@@ -189,6 +188,65 @@ first to see.
 	- active development, but still a work in progress
 * 
 
+
+### Desktop on Raspbian Lite
+
+If you want to avoid some of the 'bloat' of full Raspbian, you can start off with Raspbian Lite. 
+On top you can add either a stripped version 
+or the regular version of the PIXEL desktop.
+
+```
+# credit - https://www.raspberrypi.org/forums/viewtopic.php?t=133691
+
+####  EITHER  Stripped Raspbian Pixel
+
+# this brings the bare minimum for desktop
+
+sudo apt install --no-install-recommends raspberrypi-ui-mods lxsession
+# these are optional extras to theme properly
+sudo apt install pi-greeter rpd-icons gtk2-engines-clearlookspix
+
+
+####     OR   regular Raspbian Pixel
+
+# This brings the usual Pixel experience, 
+but without all the apps and services of 
+full raspbian.
+
+sudo apt install raspberrypi-ui-mods
+
+
+#### Chromium Browser
+
+sudo apt install rpi-chromium-mods
+
+
+#### kiosk user
+
+KIOSK_USER=kiosk
+KIOSK_USERNAME=Kiosk
+KIOSK_PWD=kioSk4
+
+sudo adduser --disabled-password --gecos "$KIOSK_USERNAME" $KIOSK_USER
+echo ${KIOSK_USER}:${KIOSK_PWD} | sudo chpasswd
+
+#### Autologin
+sudo sed /etc/lightdm/lightdm.conf -i -e "s/^#autologin-user=,*/autologin-user=$KIOSK_USER/"
+
+
+#### Auto-start Chromium
+
+# credit - https://raspberrypi.stackexchange.com/a/40745
+cp /etc/xdg/lxsession/LXDE-pi/autostart /home/$KIOSK_USER/.config/lxsession/LXDE-pi/autostart
+
+tee -a /home/$KIOSK_USER/.config/lxsession/LXDE-pi/autostart <<EOF!
+@chromium-browser --incognito --kiosk https://www.google.co.uk/
+EOF!
+
+```
+
+You may choose to vary the incognito, kiosk or url, 
+and you may consider adding in ad- or flash-blocking components, depending on your use-case. 
 
 
 #### Other distros
