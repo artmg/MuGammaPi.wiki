@@ -13,11 +13,18 @@
 	- allow urls to be thrown at server
 		+ e.g. for YouTube videos
 
-see also:
+### see also
+
+Other topics dealt with elsewhere:
+
 * [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/Volumio-and-MPD)
     * Dedicated headless music player distro based on MPD - see intro below
 * [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
     * Full media centre solutions for Pi, rather than simple audio
+* [Multi-room audio](https://github.com/artmg/MuGammaPi/wiki/multi-room-audio)
+	* looks at technologies for local streaming of audio from one room to another
+	* includes SnapCast and SnapOS
+	* considers Bluetooth audio receivers (sinks)
 * [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
     * Common clients for audio server software
     * options for remote control
@@ -56,6 +63,7 @@ For full details see [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/V
 ### Other Dedicated Distros
 
 These are aimed at RPi hardware and, like Volumio, they use MPD as (part of) their music system:
+
 * Moode
 	* Raspbian + MPD + WebUI (seems to use fork of RaspFi)
 	* had a 16k song limit
@@ -99,17 +107,6 @@ Most distros use MPD and their own web server:
 	* built on Bootstrap framework
 	* light and simple
 	
-
-
-### Do It Yourself installs
-
-* ArchLinux
-	- [http://krazedkrish.com/blog/2017/01/04/diy-music-server-with-archlinux-raspbery-pi-or-anywhere/]
-	- includes MPD, 'ympd' lite web gui
-	- 'minidlna' Media Server + 'upmpdcli' front end control of mpd via dlna/upnp 
-	- 'vsftpd' for file upload
-* Raspbian
-	- [https://www.lesbonscomptes.com/pages/raspmpd.html]
 
 
 ### Music Player Daemon (MPD)
@@ -157,6 +154,45 @@ He is the author of the upmpdcli front-end used by Volumio, Mopidy, and others
 to provide UPnP / DLNA control of MPD. 
 
 Mopidy also allows this integration with the alternative Mopidy-MPRIS + Rygel
+
+## Custom stack examples
+
+### simple Raspbian player
+
+This stack is built on Raspbian Lite, 
+to combine ease of deployment with performance. 
+
+* mpd - music playing server
+* mdns - service advertisement
+
+You may also add options like:
+
+* snapcast - multi-room audio distribution
+* ympd - web frontend
+* minidlna - upnp/dlna renderer
+* upmpdcli - upnp to mpd interface
+
+
+```
+# Note that on an empty Raspbian Lite 
+# mpd plus all dependencies is around 250MB
+# as there are all manner of codecs and other libraries
+sudo apt install -y mpd libnss-mdns
+
+
+```
+
+
+### Other Do It Yourself installs
+
+* ArchLinux
+	- [http://krazedkrish.com/blog/2017/01/04/diy-music-server-with-archlinux-raspbery-pi-or-anywhere/]
+	- includes MPD, 'ympd' lite web gui
+	- 'minidlna' Media Server + 'upmpdcli' front end control of mpd via dlna/upnp 
+	- 'vsftpd' for file upload
+* Raspbian
+	- [https://www.lesbonscomptes.com/pages/raspmpd.html]
+
 
 
 ## Research notes
