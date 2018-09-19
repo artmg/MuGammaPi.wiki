@@ -58,6 +58,17 @@ The micro USB power socket [limits the total draw](https://www.raspberrypi.org/f
 into the Pi at 2A.
 
 
+## Monitoring CPU temperature
+
+You can use cron and syslog to periodically record the CPU temperature as follows:
+
+```
+sudo tee /etc/cron.d/cpu-temp-log <<EOF!
+*/10 * * * * pi logger CPU Monitor `vcgencmd measure_temp` `vcgencmd measure_clock arm`
+EOF!
+```
+
+
 ## Troubleshooting
 
 ### Undervoltage
