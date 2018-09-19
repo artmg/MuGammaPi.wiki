@@ -72,12 +72,14 @@ sudo reboot
 ### Tweaks
 
 ```
-### change orientation
+### change orientation (rotate display)
 sudo nano /boot/config.txt
 
 # At the top of the file, enter a new line:
-lcd_rotate=2
+display_lcd_rotate=2
 
+# display_hdmi_rotate=2   # alternative if you need to change orientation of your HDMI output
+# credit https://www.raspberrypi.org/documentation/configuration/config-txt/video.md
 
 
 ### switch between Quimat display and hdmi
@@ -88,9 +90,6 @@ HDMI-SYS-SHOW
 # Revert to LCD
 sudo su
 LCD35-SYS-SHOW
-
-
-
 ```
 
 ## Software
