@@ -541,8 +541,6 @@ comparing specifications and interoperability.
 
 ### Smart Meters in the UK
 
-According to the [UK Government's Smart Meter rollout programme](https://assets.publishing.service.gov.uk/media/56ebdf4ded915d117a000004/Appendix_5.1_-_Smart_meter_roll-out_in_Great_Britain.pdf), Smart Meters being installed from Feb 2017 could be SMETS1 or SMETS2 standard, and from August 2017 they must all be SMETS2 standard. 
-
 The [Smart Metering Equipment Technical Specifications Version 2 (SMETS2)](https://www.gov.uk/government/uploads/system/uploads/attachment_data/file/68898/smart_meters_equipment_technical_spec_version_2.pdf) 
 describes three main components: the Electricity Smart Meter Equipment (ESME), 
 the Gas Smart Meter Equipment (GSME), and the In Home Display (IHD). 
@@ -564,4 +562,14 @@ as well as Privacy PINs to protect personal data,
 it does not specify any structures for such commands or data, 
 so any additional devices the consumer may wish to attach to their HAN 
 must be specifically configured to interface with their particular meters.
+
+#### Consumer Access Devices (CAD)
+
+A Consumer Access Devices (CAD) is an extension to this specification allowing 
+the data to be accessed by third party equipment installed and configured into the HAN.
+Examples of such equipment include InHomeDisplays' [SmartHub](http://www.in-home-displays.co.uk/smarthub.html), Hildebrand's [Glow Hub](https://shop.glowmarkt.com/products/glow-cad-for-smart-meters) and the more generic [Telegesis Zigbee Ethernet Gateway](https://www.silabs.com/products/wireless/mesh-networking/telegesis-modules-gateways/zigbee-gateway-consumer-access-device). 
+
+Although a [UK government consultation](https://www.gov.uk/government/consultations/consultation-on-implementing-home-area-network-han-solutions-and-changes-to-technical-sub-committee-tsc) concluded in February 2017 that _"Local CAD Pairing will not be implemented at this time due to data privacy and consumer experience concerns"_, [this article](https://community.openenergymonitor.org/t/a-taste-of-things-to-come-uk-smart-meter-data-access/4820/16) suggests that some smart meter installers will pair a consumer's CAD when they pair the IHD to the smart meters, or that some Energy providers accept pairing requests by telephone. 
+However, Ofgem published a [BEAMA Guide to CADs](https://www.ofgem.gov.uk/ofgem-publications/93603/beama20connected20homes.pdf) indicating that CAD Pairing might become a more mainstream request soon. BEAMA is a UK trade association for building electrical and environmental systems, who are [advocating Consumer Access](http://www.beama.org.uk/news/beama-and-aberg-publish-briefing-paper-on-the-consumer-access-device.html)
+
 
