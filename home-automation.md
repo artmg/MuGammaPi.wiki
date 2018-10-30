@@ -449,6 +449,22 @@ Here are some simple ones you might already be aware of:
 * dismantle a $15 smart bulb to use the chip inside
 	- [https://www.hackster.io/BuddyC/20-zigbee-door-chime-98f016]
 
+### SDR RTL 443 DVB
+
+Lots of names all to describe one main concept. 
+There are a host of cheap (sometimes less than £10)
+DVB-T digital terestrial television broadcast receivers, 
+often USB 'dongle' form factor, 
+that are based on the Realtek RTL2832U controller chip. 
+Open source software is available to control these 'RTL' chips
+and use them as Software Defined Radio (SDR) receivers. 
+Applications include picking up aircraft telemetry data 
+sent using Automatic Dependent Surveillance-Broadcast (ADS-B)
+and the purpuse described here, picking up 433Mhz sensor signals.
+
+The software called **rtl_443** can be used to detect and read 
+data via this type of hardware.
+
 
 ### Domestic lighting systems
 
@@ -515,6 +531,54 @@ See the [Foundation article](https://www.raspberrypi.org/blog/controlling-electr
 If these aren't compatible check out hobbyist alternatives like 
 [https://github.com/barnybug/ener314] or [https://github.com/whaleygeek/pyenergenie]. 
 
+
+### Temperature sensors
+
+There are a number of sensing chips and boards for 
+Temperature and Humidity sensors 
+also known as therometers and hygrometers.
+There are many add-on board versions for makers, 
+but here are some integrated, ready made, packaged sensing devices.
+
+#### Acurite
+
+Acurite have a rather old fashioned looking weatherproof 
+Wireless Temperature and Humidity Sensor 592TX / 06002RM 
+which is hard to find in UK as a solo item, 
+but comes with indoor sensor/displays for as cheap as £10.
+These sensors send updates every 16 seconds and 
+can easily be detected using the rtl_433 software mentioned above.
+
+#### Xiaomi
+
+A more sleek modern looking sensor is from Xiaomi,
+their Aqara sensors have Zigbee versions around £10 
+and Wifi versions around £15.
+However these are powered by button cell batteries 
+so they are likely to need replacing more frequently.
+It is also unclear whether the updates are broadcast frequently. 
+
+Another copycat brand is **aqara**
+
+#### Others
+
+* Sonoff
+	* the sensors are cheap but require a more expensive 'wifi switch' relay to power them and transmit data 
+	* not sure how open the protocol is
+* Ubiquiti mPort mFi-THS
+	* £25-£40 Temperature only
+* Oregon Scientific have a THN132N for £20 using 433Mhz
+	*  but is temperature only
+* Heatmiser have an attractive indoor sensor for £15 
+	* only termperature, but is IP20 rated
+	* frequency 868 Mhz
+	* protocol unclear
+* Many weather-station display brands use 2.4Ghz which may be lower power and therefore penetrate walls less easily
+* John Guest / RWC JG Speedfit have a wireless system Aura
+	* readily available in DIY stores 
+	* including probes for underfloor heating (UFH) 
+	* uses Zigbee for communication
+* 
 
 ### Hardware Remotes
 
