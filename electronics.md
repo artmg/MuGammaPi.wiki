@@ -209,7 +209,7 @@ If you don't want the fun of making it yourself you can buy a £20 board
 
 ## more powerful control
 
-### using a Relay ###
+### using a Relay
 
 The power from the GPIO pins is not that great, so if you want to control something more powerful you can use a relay. The Sintron Component Kit included a relay (labelled __Sintron_SRly__)
 
@@ -233,6 +233,16 @@ Different Relay circuits may use different markings, but they generally have sli
     * NC / Normally Closed
         * the switch is closed (turned on) __until__ the Signal is activated - in other words "You can stay running, but I'll tell you when to stop" 
 
+### Building it yourself
+
+How to power a fan from the Raspberry Pi GPIO: 
+If you have only mild power requirements then you can build a fan controller using a simple transistor, like the 2n2222 in [this diagram](https://www.raspberrypi.org/forums/viewtopic.php?p=1248167#p1248167) with a pull-down resistor. The transistor protects the GPIO pin from the high current draw when the fan starts up, and there is also a diode to protect the Pi from back-current caused by the inductive windings in the fan when it stops.
+
+If you want to know how to vary the speed of the fan using Pulse Width Modulation (PWM) then see [Advanced Motor Control for robotics](https://github.com/artmg/MuGammaPi/wiki/CamJam-Robotics-Kit#advanced-motor-control).
+
+For more moderate power requirements you can use a Field-Effect Transistor (FET or a MOSFET) as in [this post](https://www.raspberrypi.org/forums/viewtopic.php?p=1172776&sid=c233041ec64214e5641f2efeff003771#p1172776). See also [this elinux page](https://elinux.org/RPi_GPIO_Interface_Circuits#Using_a_FET) which has these and other circuits.
+
+If you want even higher power, then you can use this last circult to drive a relay, or simply use a relay board as in the previous section.
 
 ## to check out
 
