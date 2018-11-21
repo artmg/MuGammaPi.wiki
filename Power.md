@@ -58,7 +58,17 @@ The micro USB power socket [limits the total draw](https://www.raspberrypi.org/f
 into the Pi at 2A.
 
 
-## Monitoring CPU temperature
+## CPU temperature
+
+In [the Raspberry Pi FAQs](https://www.raspberrypi.org/documentation/faqs/) the working temperature range for the CPU is quoted as -40℃ to 85℃ although [some sources](https://makezine.com/2016/03/02/raspberry-pi-3-not-halt-catch-fire/) suggest it may withstand higher for short periods. The FAQs say you should only need a heatsink to dissipate heat if you overclock the CPU, presumably because the circuitry automatically throttles the CPU when temperatures go over 80℃. So if you want to [avoid throttling](https://raspberrypi.stackexchange.com/a/60251) (or want to overclock) then you might like to add one anyway, just in case.
+
+As well as internally mounted heat sinks, you can also get aluminium cases that dissipate the heat outside the case, as long as you don't mind the case getting warm. The **[Flirc Case](https://flirc.tv/more/raspberry-pi-case)** has an extrusion that reaches down to the CPU to conduct heat out to the case, but it has a plastic bottom section that might allow wireless signals (Wifi and Bluetooth) to pass more easily. The **BIQU** and **Wicked Aluminum** cases also have an aluminium underside which touch the GPU too, to keep that cool, however they are more likely to interfere with radio signals. Don't forget that, as these cases need to match the exact position and profile of the chips on the Pi's circuit board, they may be limited to a specific model of Pi – so please check exact compatibility before you buy them.
+
+### CPU tests
+
+At 8:42 in [this video](https://www.youtube.com/watch?v=1AYGnw6MwFM) you can see how to stress-test your CPU cooling option. If also shows, between 9:19 and 10:20, comparative temperatures between the cooling options _they_ tried. Check out [more detail on the sysbench cpu test](https://www.geeks3d.com/20160322/tested-raspberry-pi-3-vs-raspberry-pi-2-cpu-and-gpu-benchmarks-burn-in-test/), but bear in mind that you take you own risk if you stress your device too far.
+
+### Monitoring CPU temperature
 
 You can use cron and syslog to periodically record the CPU temperature as follows:
 

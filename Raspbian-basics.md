@@ -3,7 +3,10 @@ See also:
 
 * how to automatically execute commands and scripts when Raspbian boots up
 	- [Raspbian autostart](https://github.com/artmg/MuGammaPi/wiki/Raspbian-autostart.md)
-* see also https://github.com/artmg/MuGammaPi/wiki/linux-operating-system-generic.md
+* how to upgrade firmware  
+	* https://github.com/artmg/MuGammaPi/wiki/linux-operating-system-generic.md
+* all about power consumption and CPU cooling
+	* https://github.com/artmg/MuGammaPi/wiki/Power.md
 
 
 ## Prepare install media

@@ -25,6 +25,8 @@ see also:
 	- troubleshooting video
 - [kiosk](https://github.com/artmg/MuGammaPi/wiki/kiosk#software)
 	- if you simply want to watch videos in a browser
+* [Power](https://github.com/artmg/MuGammaPi/wiki/Power)
+	* how to keep your CPU cool when watching long movies
 
 
 ## Software

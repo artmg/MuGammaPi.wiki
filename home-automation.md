@@ -25,6 +25,9 @@ see also:
 
 * MuGammaPi article on Google AIY project kit as voice interface
 	* [https://github.com/artmg/MuGammaPi/wiki/Google-AIY-projects]
+* all about power consumption
+	* https://github.com/artmg/MuGammaPi/wiki/Power.md
+
 
 
 ## Systems
@@ -298,7 +301,7 @@ https://github.com/artmg/MuGammaPi/wiki/multi-room-audio#snapcast
 
 ## Home Assistant
 
-Also styled as HASS, 
+Also styled as HASS, or Hass.io, 
 this is another strong contender for Pi-based automation. 
 It is actually available for many platforms, 
 because it is written in Python. 

@@ -1,3 +1,11 @@
+See also:
+
+* all about power consumption and CPU cooling
+	* https://github.com/artmg/MuGammaPi/wiki/Power
+* more dedicated, ready-made temperature sensing devices
+	* https://github.com/artmg/MuGammaPi/wiki/home-automation#temperature-sensors
+
+
 # components
 
 As well as the usual Raspberry Pi, this is the additional equipment we used for electronics experiments. Don't worry if you don't understand what any of these mean or do, we'll explain these as we go along.
