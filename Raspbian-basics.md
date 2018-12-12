@@ -27,10 +27,8 @@ wget https://downloads.raspberrypi.org/raspbian_lite_latest --trust-server-names
 
 ### write image
 
-See [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md]
-for the **safer** _mkusb_ image writing procedures.
-
-Below is automation using the **simpler** _dd_ method.
+First set up environment variables to control 
+the process and answer certain questions:
 
 ```
 MEDIA_DEVICE=
@@ -44,8 +42,7 @@ ENABLE_SSH=true (or false or omitted)
 HEADLESS=true (or false or omitted)
 ```
 
-* Write the disk image [https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#flash-automation]
-	- EXCEPT last section to power off
+Then use these [commands to write the Distro to Flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#flash-two-partitions) **EXCEPT** the last section to Power it Down. 
 
 
 ### expand partition
@@ -62,16 +59,17 @@ Naturally you are likely to want to use the space on your microSD for programs a
 so you are likely to want to expand that partition 
 to fill the free space otherwise left on the disk.
 
+
 ```
 # credit - http://elinux.org/RPi_Resize_Flash_Partitions
 # the article also explains why as well as various options for how
 
 MEDIA_DEVICE=sdX9
 
+
 # to manipulate partitions they should not be mounted 
 udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}1
 udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}2
-
 
 # sudo parted /dev/$MEDIA_DEVICE resize 
 # help
@@ -80,14 +78,15 @@ udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}2
 # note that neither command line option (parted not fdisk delete and recreate) 
 # has a simple option to automatically expand to fill all available space
 # 
-echo ================================================
-echo for now use fdisk
-echo - print to see current start
-echo - delete paritition (2) and create new 
-echo - accepting defaults will fill to end as type 83
-echo - do NOT remove the partition 2 signature
-echo - write the new table and exit
-echo ================================================
+echo "================================================
+  for now use fdisk
+   - Print to see current start
+   - Delete partition (2)
+   - create New and accepting most defaults 
+   - First Sector: type value from table printed
+   - do NOT remove the partition 2 signature
+   - write the new table and exit
+================================================"
 
 sudo fdisk /dev/${MEDIA_DEVICE:0:3}
 
@@ -134,8 +133,8 @@ sudo umount /dev/${MEDIA_DEVICE:0:3}1
 sudo umount /dev/${MEDIA_DEVICE:0:3}2
 sudo partprobe
 
-sudo mkdir $MOUNT_BOOT
-sudo mkdir $MOUNT_ROOT
+sudo mkdir -p $MOUNT_BOOT
+sudo mkdir -p $MOUNT_ROOT
 sudo chmod 777 $MOUNT_BOOT
 sudo chmod 777 $MOUNT_ROOT
 sudo mount /dev/${MEDIA_DEVICE:0:3}1 $MOUNT_BOOT
