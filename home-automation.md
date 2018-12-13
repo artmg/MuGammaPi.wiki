@@ -310,11 +310,33 @@ although it remains to be seen how strong it is
 on security and performance. 
 
 It offers extremely flexible availability, as  
-it is published via a good number of package managers, 
-as well as in its own docker-deployed virtual devices, 
-and even as a pre-built OS (Hass.io)
+it is published via a good number of package managers.
 
-### Install
+Please note the differences between Home Assistant and Hass.io pre-built system images:
+
+* Home Assistant is the software that can be installed on a variety of operating systems, and can use virtualisation at the python layer
+* Hass.io images are based on [HassOS](https://github.com/home-assistant/hassos) which has some hardware integration built-in using buildroot and runs in Docker containers
+	* containers: home-assistant, supervisor, plus one for each add-on
+	* although there is an 'ssh add on' it's limited to application executables
+* Hass.io has it's own specific GUI section, used to manage it's own specific Add-ons ecosystem
+* Home Assistant cannot use Hass.io add-ons, but you can usually install the software features yourself 'the hard way'
+* If you have a regular OS and really want to install Hass.io, you can simply follow [the Generic Linux Installer instructions](https://github.com/home-assistant/hassio-build/tree/master/install#install-hassio)
+
+### Hass.io image
+
+This is intended as the simplest method, 
+which also has the widest range of built-in features. 
+
+* https://home-assistant.io/components/hassio/
+	* find your platform's download
+	* use an image burning tool
+		* etcher works well
+* start up the device and wait '20 minutes' for iniatialisation
+	* perhaps on older models it might be much longer than this
+* log into http://hassio.local:8123/
+
+
+### Install Home Assistant
 
 The examples below are based on installing over 
 Raspbian Stretch Lite. This uses Python 3, 
@@ -344,13 +366,18 @@ source bin/activate
 #### obtain python modules
 # within that venv install the software and test it
 python3 -m pip install wheel
-pip3 install homeassistant
-# installing that software is likely to take a few minutes
 
-#### test
+# installing this software is likely to take a few minutes
+pip3 install homeassistant
+# if it fails with an error (such as urlopen) it could 
+# be a simple network hiccup - just retry that command
+
+#### initial install
+# this will likely to take a few minutes
 hass
 # once you see `(MainThread)` messages it is running
 # test with http:MyServer:8123
+# once the installation messages stop appearing...
 # break with Ctrl-C
 # and `exit` from su shell
 ```
@@ -375,6 +402,10 @@ EOF!
 
 sudo systemctl start home-assistant@homeassistant
 sudo systemctl status home-assistant@homeassistant
+
+# link config/data folders back to default pi user's home
+ln -s /home/homeassistant/.homeassistant/ ~/haconf
+ln -s /srv/Data/ ~/hadata
 ```
 
 ### Update
@@ -385,6 +416,12 @@ sudo systemctl status home-assistant@homeassistant
 sudo -u homeassistant -H -s
 source /srv/homeassistant/bin/activate
 pip3 install --upgrade homeassistant
+```
+
+### Troubleshoot Home Assistant
+
+```
+sudo journalctl -u home-assistant@homeassistant.service
 ```
 
 ### Workflow
@@ -400,6 +437,127 @@ Environments:
 * set up a 'dev' instance in a virtual machine (e.g. Lubuntu on Virtualbox)
 * save your config changes to GitLab (private repos for free)
 * when tested, pull this config to your Live device
+
+#### set up git for workflow
+
+```
+SERVICE_ID=gitlab
+SERVICE_USER=myuser
+SERVICE_DEVICE=myserver
+SERVICE_EMAIL=email@me.com
+SERVICE_HOST=gitlab.com
+SERVICE_REPO=myrepo
+```
+
+* see https://github.com/artmg/lubuild/blob/master/help/use/git-source-control.md#using-ssh-keys
+
+* Generate a main key on your main PC
+	* Add SSH Key to Account Settings
+* On instances generate different key
+	* e.g. `SERVICE_USER=myuser-myhass`
+	* go into the Project's Repository Settings
+	* add as Deploy Key with Read-Write access
+
+##### prepare to use git on device
+
+```
+##### Initial upload
+sudo apt install -y git
+
+# tweak permissions on folder owned by homeassistant user
+cd ~/haconf
+sudo chmod 777 .
+sudo chmod -R 766 *
+umask 11
+```
+
+##### first time to create repo
+
+```
+tee -a .gitignore << EOF!
+/secrets.yaml
+/home-assistant_v2.db*
+/home-assistant.log
+/.uuid
+/.storage
+/.HA_VERSION
+EOF!
+
+git init
+git config user.name $SERVICE_USER
+git config user.email $SERVICE_EMAIL
+git remote add origin git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
+
+git add *
+git add .gitignore
+git status
+git commit -m "Out of the box files from HA version `cat .HA_VERSION`"
+
+git push -u origin master
+```
+
+##### OR clone an existing repo
+
+```
+git clone git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
+```
+
+#### Pull latest versions
+
+```
+cd ~/haconf
+git fetch
+git pull
+
+sudo systemctl restart home-assistant@homeassistant
+sudo systemctl status home-assistant@homeassistant
+
+```
+
+### Configuration outside of yaml
+
+Although your main means of controlling the HA config 
+is via the configuration.yaml file and its subordinates, 
+there is also some data from the GUI that goes into other places:
+
+
+* .storage subfolder
+	* auth
+		* user accounts for GUI
+	* auth_provider.homeassistant
+		* hashed passwords for GUI users
+	* core.entity_registry
+		* discovered devices that have had custom attributes entered in the GUI
+		* e.g. entity_id renamed to something more friendly
+* home-assistant_v2.db
+	* this is generally the historical data recored
+* 
+
+### Data onto USB
+
+In order to make the device more resilient 
+by reducing the probability of drive failure 
+on the main OS microSD card, 
+we can move the recorder database onto a USB flash drive instead. 
+
+* (Moving database to USB)[http://blog.ceard.tech/2017/10/home-assistant-moving-logs-and-database.html]
+
+#### with MySQL
+
+Also, perhaps using MySql instead might help with resilience?
+
+* (using MySql for Recorder)[https://www.home-assistant.io/components/recorder/#custom-database-engines]
+
+```
+# check where mysql cnf file could be
+mysql --help | grep "Default options" -A 1 
+# now edit it
+datadir=
+# use a sed to change this?
+```
+
+* Later could consider using influx db instead, 
+although there may be a HA component (on its way to help with that)[https://community.home-assistant.io/t/64399]. 
 
 
 ## Communications
@@ -451,6 +609,25 @@ Here are some simple ones you might already be aware of:
 	- c£11
 * dismantle a $15 smart bulb to use the chip inside
 	- [https://www.hackster.io/BuddyC/20-zigbee-door-chime-98f016]
+- RasbBee hat c. $40
+
+#### Elelabs Zigbee Shield
+
+* Elelabs ZigBee Raspberry Pi Shield
+* $26 incl post via Tindie
+* More minimalist and less polished than RaspBee, but at least $10 cheaper
+
+```
+# On Pi 3 please add the following line to config.txt
+dtoverlay=pi3-miniuart-bt
+```
+
+See [product page](https://elelabs.com/products/elelabs_zigbee_shield.html) for more
+
+### Z-wave
+
+* RaZberry hat
+
 
 ### SDR RTL 443 DVB
 
