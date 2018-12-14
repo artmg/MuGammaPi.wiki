@@ -1,3 +1,13 @@
+# Miscellaneous
+
+## VLAN trunking
+
+Like all ethernet devices, the Raspberry Pi can be on an untagged Access Port of a VLAN on a switch that supports 802.1q vlan configuration. However the Pi's ethernet adaptor also supports dot1q itself, 
+so you can add the `vlan` package and configure your device on a trunk port with multiple VLANs tagged. 
+
+For a simple explanation of how to do this see
+https://www.sbprojects.net/projects/raspberrypi/vlan.php
+
 
 # Wifi Authentication with Radius
 
