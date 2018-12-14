@@ -1,5 +1,7 @@
 
-# Requirement
+# Wifi Authentication with Radius
+
+## Requirement
 **WPA Enterprise configuration** for Wifi Access Points (APs) to authenticate users 
 * Otherwise look for dual Pi HA implementations with simple user admin interface
 * With possibility to federate additional sites over internet (via VPN or at least securely)
