@@ -335,6 +335,62 @@ which also has the widest range of built-in features.
 	* perhaps on older models it might be much longer than this
 * log into http://hassio.local:8123/
 
+#### Getting more into Hass.io
+
+* upon boot, the ethernet lights should come on within 20 seconds or so (otherwise it might be jammed at startup)
+* using the physical console (directly connected screen and keyboard) you can log on as root with no password 
+    * this gives the Hass.io CLI
+    * commands such as `hw info`
+    * `login` gives access to HassOS host
+    	* this might pause as it spins up a docker container
+    * you can see the complex 8 partitions
+    * with the boot partition /mnt/boot/config.txt
+    * the host has limited features, enough to host the docker containers
+
+* Hass.io Add-ons: 
+	* [Configurator](https://www.home-assistant.io/addons/configurator)
+		* Set password, Save and Start
+		* browse to http://hassio.local:3218
+		* add panel_iframe in config
+		* reload config
+	* SSH Server 
+* Enable Host SSH
+	* import `authorized_keys` file from CONFIG usb volume (Hass.io / System)
+	* see https://developers.home-assistant.io/docs/en/hassio_debugging.html
+
+##### DNS Issues
+
+Although the simplicity and container separation is good, it did give me problems with DNS resolution in my network. 
+
+### Hass.io DNS issues
+
+Inside containers cannot resolve!
+
+* check in hassos ( -p 22222 ) vs ssh container
+	* cat /etc/resolv.conf
+
+#### tried...
+
+* vi /etc/docker/key.json
+	* "dns":"192.168.1.254",  before  "crv"   after { 
+* echo '{"dns": ["192.168.1.254", "192.168.1.2"]}' > /etc/docker/daemon.json
+* diabling DHCPv6 on router
+* setting static IP
+	* https://github.com/home-assistant/hassos/blob/dev/Documentation/network.md
+* 
+
+```
+vi /etc/NetworkManager/system-connections/default
+[ipv4]
+method=manual
+address=192.168.1.28/24,192.168.1.254
+dns=192.168.1.254
+```
+
+According to Hass.io devs this is a 'docker issue', 
+so perhaps I'll leave Hass.io alone for now, 
+and come back and try again in a few months. 
+In the meantime, plain old Home Assistant works well for me. 
 
 ### Install Home Assistant
 
@@ -542,6 +598,13 @@ we can move the recorder database onto a USB flash drive instead.
 
 * (Moving database to USB)[http://blog.ceard.tech/2017/10/home-assistant-moving-logs-and-database.html]
 
+You can also move (and trim) the log file too, 
+not by using the `logger:` in configuration.yaml, 
+but with command line options. 
+
+* https://www.home-assistant.io/docs/tools/hass/
+* https://community.home-assistant.io/t/custom-log-file-location/12360/13
+
 #### with MySQL
 
 Also, perhaps using MySql instead might help with resilience?
@@ -558,6 +621,74 @@ datadir=
 
 * Later could consider using influx db instead, 
 although there may be a HA component (on its way to help with that)[https://community.home-assistant.io/t/64399]. 
+
+### Hardware installation
+
+#### Serial device
+
+If you use Home Assistant and have access to a console 
+or SSH, you can check out which device is being used 
+
+```
+# discover serial device
+ls -la /dev/serial* 
+# or 
+ls -la /sys/class/tty/ | grep serial
+or 
+ls -la /sys/class/tty/*/device/driver
+```
+
+If you get permissions errors in the logs, 
+it may be because Raspbian defaults to making 
+a console available via GPIOs. 
+You can disable this to allow your device integration 
+full access to the port:
+
+```
+sudo cp /boot/cmdline.txt /boot/cmdline.txt.original
+# remove option   console=serial0,115200
+sudo editor /boot/cmdline.txt
+```
+
+### Thing connections
+
+#### Controlling devices without proprietary gateway
+
+Many smart device systems are built around a proprietary gateway device. Examples include Ikea Trådfri and Philips Hue lighting systems. However as these are all simply Zigbee meshes where the gateway provides an API for application-level access, it should be feasible to avoid the gateway.
+
+Candidates:
+
+* ZHA
+	* Zigbee Home Automation
+	* built in and works pretty well out of the box
+	* Supports a variety of hardware
+	* https://www.home-assistant.io/components/zha/
+* Zigbee2MQTT
+	* offloads the device code from HA to MQTT connectors
+	* https://github.com/Koenkk/zigbee2mqtt
+	* https://github.com/danielwelch/hassio-zigbee2mqtt
+* ZiGate
+	* This is actually a hardware device https://zigate.fr/
+	* https://community.home-assistant.io/t/36820/281
+* 
+
+NB: Early versions of some hardware may not be fully compatible, and may require the proprietary gateway to upgrade their firmware. https://community.home-assistant.io/t/52108/158
+
+
+
+
+## Services
+
+### Voice input
+
+Although Amazon Alexa and Google Home are well known, 
+there are other ways to get voice input working. 
+Some, like **Mycroft** are still web-based for now, but are 
+planning to make their open source software run locally. 
+
+Others, like **Snips**, are already capable of being run on local devices including Raspberry Pis. 
+If Pi is your platform, there is also **Rhasspy**, 
+although it may not be as well backed as the others. 
 
 
 ## Communications
