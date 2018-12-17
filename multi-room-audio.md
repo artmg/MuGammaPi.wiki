@@ -219,6 +219,18 @@ pactl list clients
 
 Snapcast server reads PCM chunks from the named pipe /tmp/snapfifo, so can transmit any PCM audio you can send to this file.
 
+The Snapcast transmissions use TCP port 1704, 
+previously registered to IANA as bcs-broker, 
+from knoware.nl. 
+The developer still hopes to publish details of the 
+Snapcast binary streaming protocol.
+
+The Snapcast Control protocol uses TCP port 1705, 
+previously registered to IANA as Slingshot, 
+a financial market data feed protocol from the nineties. 
+The developer has published the API details at 
+https://github.com/badaix/snapcast/blob/master/doc/json_rpc_api/v2_0_0.md
+
 #### mpd source
 
 After the server install the following is in /etc/mpd.conf
