@@ -71,7 +71,7 @@ SNAPCAST_INCLUDE_SERVER=TRUE
 ### Download
 
 # download packages for Raspberry Pi architecture 
-if [[ $SNAPCAST_INCLUDE_SERVER -eq TRUE ]] ; then ( 
+if [[ $SNAPCAST_INCLUDE_SERVER = TRUE ]] ; then ( 
   wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapserver_${SNAPCAST_VERSION}_armhf.deb
 ) ; 
 fi
@@ -79,7 +79,7 @@ wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/sna
 
 ### Install packages and dependencies
 
-if [[ $SNAPCAST_INCLUDE_SERVER -eq TRUE ]] ; then ( 
+if [[ $SNAPCAST_INCLUDE_SERVER = TRUE ]] ; then ( 
   sudo dpkg -i snapserver_${SNAPCAST_VERSION}_armhf.deb
 ) ; fi
 sudo dpkg -i snapclient_${SNAPCAST_VERSION}_armhf.deb
@@ -284,7 +284,7 @@ For Bluetooth sources:
 	* https://github.com/badaix/snapcast/issues/108#issuecomment-248936293
 * User context issues with bluealsa 
 	* https://github.com/badaix/snapcast/issues/379
-* .
+* for general advice on using the Bluetooth Audio Sink profile to receive audio, including pairing and connecting, see https://docs.google.com/document/d/12cK4heNd7kY3jYZI_sW1AD407dn_ds-9zZdX4qs-TJg/edit
 
 See more below for using Bluetooth A2DP as a source.
 
@@ -300,7 +300,7 @@ How could we satisfy the following use case:
 * accept incoming bluetooth A2DP connections
 * automatically switch snapserver over to the BT when connected
 * automatically revert to the MPD source when disconnected
-
+* could MPD player status be used in the logic (e.g. do not switch to BT Sink when MPD is playing)
 
 
 ### Diagnostics
