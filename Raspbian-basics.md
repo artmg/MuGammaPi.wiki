@@ -120,6 +120,7 @@ NEWHOSTNAME=MyRaspbianName
 # if you also want to set up your wifi then use
 WIFI_SSID=your-station-name
 WIFI_PSK=Your_wifi_password
+WIFI_COUNTRY=gb
 
 OLDHOSTNAME=raspberrypi
 
@@ -147,6 +148,7 @@ sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MOUNT_ROOT/etc/hostname
 # credit [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#configure-Wifi-from-command-line]
 if [[ $WIFI_SSID ]] ; then
 sudo tee -a $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
+country="$WIFI_COUNTRY"
 network={
     ssid="$WIFI_SSID"
     psk="$WIFI_PSK"
