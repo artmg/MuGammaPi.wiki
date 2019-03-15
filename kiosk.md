@@ -235,10 +235,11 @@ sudo sed /etc/lightdm/lightdm.conf -i -e "s/^#autologin-user=,*/autologin-user=$
 
 #### Auto-start Chromium
 
+sudo mkdir -p /home/$KIOSK_USER/.config/lxsession/LXDE-pi/
 # credit - https://raspberrypi.stackexchange.com/a/40745
-cp /etc/xdg/lxsession/LXDE-pi/autostart /home/$KIOSK_USER/.config/lxsession/LXDE-pi/autostart
+sudo cp /etc/xdg/lxsession/LXDE-pi/autostart /home/$KIOSK_USER/.config/lxsession/LXDE-pi/autostart
 
-tee -a /home/$KIOSK_USER/.config/lxsession/LXDE-pi/autostart <<EOF!
+sudo tee -a /home/$KIOSK_USER/.config/lxsession/LXDE-pi/autostart <<EOF!
 @chromium-browser --incognito --kiosk https://www.google.co.uk/
 EOF!
 
