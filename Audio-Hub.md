@@ -317,20 +317,21 @@ FYI: MPEG-DASH = Dynamic Adaptive Streaming over HTTP
 
 ## Hardware 
 
-### Amplifier
+Aside from the Pi, what else do you need? 
+Well, something to listen with.
+You are unlikely to have your audio hub plugged into 
+an HDMI screen with speakers, a
+nd you might find plugging headphones into the Pi a bind. 
+You will find some suggestions of speakers and amplifiers further down, 
+but first let's consider whether you want anything 
+installed in the Pi to give your sound a boost. 
 
-Many people would hook the Pi up to their existing audio amplifier setup. 
-
-If you don't have one you can get an amplified speaker kit 
-designed for computers, phones or portable media players. 
-They plug straight into the Pi's 3.5" *stereo phone jack* socket, 
-take mains power, and have the amp built into one of the speakers, 
-often the bass unit if they are a _2.1_ speaker kit. 
-
-As the stereo speakers tend to be small, they can struggle to deliver bass, 
-so 2.1's extra bass unit helps give more feel to the beat. 
-You can spend between £30 and £150 depending on your budget / taste - 
-Logitech and Creative are common makes, but there are so many available. 
+Please note that this section covers components that can cost 
+from twenty pounds to many hundreds of pounds, 
+and there is no guarantee you will hear the difference, 
+or care enough to actually be happy with what you bought. 
+If in doubt, try something cheaper first, 
+and only upgrade if you find its limits. 
 
 
 ### DAC
@@ -407,6 +408,35 @@ Troubleshooting Notes:
 see section above for more help, detail, tests etc
 
 
+#### DACBerry ONE +
+
+Although there is a comprehensive, multi-distro install script 
+that is referred to in the vendor's instructions 
+
+https://www.osaelectronics.com/learn/tutorials/dacberry-one-quick-start-guide/#retropie
+
+you may well find that the only change you need 
+for a standard default install is to use the HiFiBerry DAC+ overlay
+(with which this board is software compatible)
+
+* `sudo editor /boot/config.txt`
+* comment out the line `# dtparam=audio=on`
+* add the line `dtoverlay=hifiberry-dacplus`
+
+
+#### Orchard
+
+The ApplePi board kickstarted by Orchard Audio has been extremely 
+well received.
+Although reviews from sources like Volumio 
+and the ultra geek Audio Science Review 
+suggest it needs the companion clock adjustment board to shine, 
+they rate it very highly once that is done. 
+They have now announced their new PecanPi board which 
+takes the original ApplePi circuitry and integrates 
+the clockmods and power filtering/regulation to give what could be a very compelling solution, if you have £200 spare from summer 2019. 
+
+
 ### DAC + AMP
 
 If you want to do away with an extra amplifier, 
@@ -425,9 +455,7 @@ with no contention.
 
 These are best with full-range speaker units, 
 which sound good from bass thru mid-range to tweeters, 
-so are usually bigger and dearer. 
-However some people rave about QAcoustics compact full-range speakers, 
-and £200 gets you a pair of 3020 mini bookshelf or QI65s ceiling speakers.
+so are usually bigger and dearer. See below for speaker ideas. 
 
 Alternatively if you prefer a subwoofer to fill out the low-pitch sounds, 
 then you'll need a 2.1 (mono subwoofer) setup (2.2 - stereo subwoofer also available). 
@@ -435,6 +463,106 @@ then you'll need a 2.1 (mono subwoofer) setup (2.2 - stereo subwoofer also avail
 * Allo Piano 2.1 bundle - £150
 	- one reviewer thought this just shy in quality of a £2000 setup [https://community.roonlabs.com/t/allo-reclocker-dac-amp-for-raspberry-pi/16263]
 * 
+
+### Power Supply
+
+Before smart phones took over the world, 
+power supplies used to be big ugly heavy blocks,
+which barely clung to the wall socket. 
+Then switching power supplies became commonplace, 
+making them compact and more efficient, wasting less power as heat. 
+Hooray ... except the switching circuitry inside actually creates 
+a lot of 'noise' in the signal, which can impact audio solutions. 
+
+Many vendors, reviewers and community members 
+speak of the importance of a clean power supply. 
+You may have noticed, in the DAC section above, 
+mention of clock improvements to clean out the sound. 
+Well another very significant factor in the quality 
+of a sound signal that has to be seriously amplified to hear 
+is that the input voltage must be regular, sufficient and clean.
+The Pi does enough regulation for binary computing, 
+but DACs that have to generate an analogue signal 
+can have better performance and quality with 
+a power supply unit (PSU) upgrade.
+
+You can add a filter to the USB power cable for around £20, 
+or get a supply with a filter built in for around £50, 
+such as the ifi iPower. 
+Many people rate the iPower highly, but as well as just 'clean', 
+you still have to consider the regular and sufficient. 
+Some people with Pi3+ have written that the 
+iPower gives undervoltage errors. 
+
+As opposed to the switching power supplies you find everywhere now, [linear regulators](https://www.rohm.com/electronics-basics/dc-dc-converters/linear-vs-switching-regulators) do their work inefficiently, but very smoothly. 
+If you are being really serious and spending loads on other components, 
+you might want to consider a proper Linear PSU with a regulated voltage just over 5v. 
+You may also end up with multiple PSUs for different stages of your DAC, but follow vendor recommendations on this. 
+One popular recomendation is [Audiophonics LPSU 25](https://www.audiophonics.fr/en/hifi-power-supply/audiophonics-lpsu25-linear-regulated-low-noise-power-supply-usb-220v-to-5v-2a-25va-p-11364.html) at €90. You can find very similar looking devices on eBay for half that price, but until you get it and check it (with your ears or with an osciliscope) can you be sure it is correctly rated and smooth enough?
+
+
+### Amplifiers
+
+Many people would hook the Pi up to their existing audio amplifier setup. Here are some options if you don't have an existing sound system.
+
+#### Computer Speaker kit
+
+The cheapet and simplest option is an amplified speaker kit 
+designed for computers, phones or portable media players. 
+They plug straight into the Pi's 3.5" *stereo phone jack* socket, 
+take mains power, and have the amp built into one of the speakers, 
+often the bass unit if they are a _2.1_ speaker kit. 
+
+As the stereo speakers tend to be small, they can struggle to deliver bass, 
+so 2.1's extra bass unit helps give more feel to the beat. 
+You can spend between £30 and £150 depending on your budget / taste - 
+Logitech and Creative are common makes, but there are so many available. 
+
+At the higher end (i.e. more expensive) 
+you can also get Active Speakers that, 
+contrary to normal 'passive' speakers, each have an amplifier built in.  
+
+#### Dedicated Amplifier
+
+If you already have some speakers then you can get hold of an amplifier. 
+There are many 'entry-level' standalone amplifiers for around £20
+although they are rather limited on quality. SMSL does some 
+acceptable deciated amps from £35 upwards, and 
+some people find the SMSL SA-50 at £60 great value, 
+or there is a SA-98E for £100 with a lot more raw power. 
+Behringer is also a popular make in this range, 
+and some FX-Audio models have been very well received. 
+
+Those whose ears have been spoiled by more expensive hifi might 
+find these amplifiers a little rough in places, and there is a whole spectrum available to suit their budget and taste. 
+Most low-end to mid-range hifi amplifiers are 'integrated' amplifiers, 
+they have other components built in, which you proabably don't need. 
+
+In some cases, spending £200-300 on an integrated device might not net you any significant improvement on the low end dedicated amps, 
+but shopping around and following advice should improve your results. 
+Then there are occasional devices that get outstanding reviews for their price, like NAD D 3020 at £400 or Rega Brio around £600, 
+and these both have solid older versions from a few years back 
+that you should be able to pick up much cheaper. 
+The former has a built-in DAC that you could try using with your Pi, 
+but it might just serve to illustrate the improvement you can get with 
+a modest spend on a Pi DAC hat.
+
+Beyond these mid-range integrated amps, you could look at Power Amplifiers, which are dedicated to taking a line level signal,
+such as the DAC provides, and feeding it directly to speakers.
+However these tend to be a top-end product and could cost 
+you a grand or more.
+
+
+#### Speakers
+
+Speakers can be a highly subjective choice, 
+and can sometimes work better or worse with particular amplifiers, 
+so specific recommendations can be tough to make. 
+However, if you are looking for compact speakers
+that are particularly well reviewed and recommended consider:
+Monitor 50's (£150), QAcoustics 3020 (bookshelf £200) 
+or QI65s (in-ceiling £200), Keff Q350 (£500).
+
 
 ### Appliance alternative
 
