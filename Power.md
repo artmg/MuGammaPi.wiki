@@ -10,6 +10,10 @@ The [recommended output specification](https://www.raspberrypi.org/help/faqs/#po
 
 However you may be able to supply less current depending what you connect to the Pi.
 
+NB: the Pi 3 Model B+ (a.k.a. 'Pi 3+') comes with a 
+recommendation to use a 2.5A supply. 
+See 'Power Supplies' section below. 
+
 
 ### The main board ###
 
@@ -83,6 +87,8 @@ EOF!
 
 ### Undervoltage
 
+NB: see also the section on Power Supplies
+
 A simple Pi might be able to use 'any old' 5v USB power adaptor, 
 sometimes even with only 500mA on older models. 
 However, as you start adding more devices and connections into the 
@@ -137,4 +143,90 @@ adding ONE (or more) of the following to ``cmdline.txt``
 usbcore.old_scheme_first=Y
 usbcore.use_both_schemes=Y
 dwc_otg.speed=1
+
+## Power supplies
+
+Many people have spare mobile phone chargers, 
+which are 1 to 2A 5v switching power supply units (PSU), 
+and seem ideal for running Pis. 
+With older Pi 2 models and firmware this did not seem to cause issues, even if SD cards could often seem flaky.
+
+Newer Pi 3 Model B+ (Pi 3+) recommendations state 
+a minimum of 2.5A 5v supply, 
+partly as the processors are slightly more powerful. 
+Also newer firmware is more verbose about 
+any shortcomings in the power being supplied, 
+and you may notice undervoltage errors in the system log. 
+
+Single board computers are pretty exacting about 
+the voltage they require, whereas 
+mobile device battery charging circuits are far more forgiving. 
+This is why so many '5V' supplies cannot manage to keep supplying that amount exactly - they just drop the voltage when more current is drawn. 
+Unfortunately, if the Pi happens to be writing 
+to the microSD card at the point when the power stutters, 
+you can easily get corruption that could even prevent you booting in future, so it's quite a risk.
+
+You might prefer to consider a supply like 
+the **official Raspberry Pi PSU**, which aims to deliver 
+just over 5v instead of just under 5v, allowing the on-board regulator to strip off the extra. 
+It's hard to know just how suitable any other PSUs might be, 
+as most vendors just say 5V instead of 4.8V or 5.2V.
+Fortunately the 'official' PSU is not overpriced, 
+but it is a very limited configuration.
+
+As long as the voltage is regulated high enough, you will normally be best off with a switching power supply, 
+as the switching regulator is an efficient design, 
+taking less space and giving off less heat. 
+There are however some applications that might find 
+an 'old fashioned' linear regulator more suitable, 
+as it provides a nice steady signal with less noise. 
+Audio applications, especially using refined hardware, 
+tend to make any noise in the power input show more clearly in the output. 
+Inline adaptors can filter some of the noise out, 
+but you might find a linear PSU goes a step further. 
+Note that audiophile hardware configurations may have 
+multiple power supplies, say a linear PSU for the audio 
+and a switching PSU for the comupute. For more see [Audio Hub power supplies](https://github.com/artmg/MuGammaPi/wiki/audio-hub#power-supply).
+
+
+## Powering off
+
+The Pi is designed to be left in continually powered operation, 
+and it varies it's power draw as required according to what it is doing at the time. 
+In certain cases you may be able to soft disable specific features, 
+to reduce power draw even further, 
+but if you are running from mains with an efficient power supply, 
+a typical 'at rest' draw of 30-40mA at 5v is 2 Watts (2W) or under.
+
+Typical Desktop PCs might run between 50W and 200W in normal use,
+and even low power 'Nettops' or 'NUC' devices can draw 10-30W. 
+They often have a Wake on LAN (WoL) or Wake on USB feature upon power-off, 
+where the motherboard draws just enough power to listen out for demands, 
+before powering on automatically. Considering the Pi's power draw in use 
+is probably no more that these PCs' off-but-listening mode, 
+you can see why the Pi's designers didn't bother with Wake on Anything.
+
+Still, there may be reasons for you to find ways to reduce or remove that power draw, 
+so your options include:
+
+* 'shutdown mode'
+	* your device will reduce to draw around 10mA, about half a watt
+	* you will need to wake from this mode manually
+		* cut and restore the power (see also USB switch below)
+		* pull down GPIO3 / Pin 5
+			* e.g. bridge it with a button to Pin 6 GND
+			* here's a clear example project https://howchoo.com/g/mwnlytk3zmm/how-to-add-a-power-button-to-your-raspberry-pi
+* manually Power off
+	* you should 'shutdown' first to avoid SD corruption
+		* if you don't have remote shutdown capability you can add a button for that https://www.raspberrypi.org/magpi/off-switch-raspberry-pi/
+	* remove the power
+		* simplest way is to unplug the micro USB cable
+		* consider doing it at the power supply end to reduce wear on Pi
+		* alternatively you can find USB 'power switches' cheaply
+			* e.g. https://www.amazon.co.uk/gp/product/B07M5ZVHSZ/ or search for USB Switch or USB Power Switch
+* use an add-on board to simplify these steps
+	* The Pimoroni OnOffShim does remote shutdown and full power on/off https://shop.pimoroni.com/products/onoff-shim
+	* PetRockBlock has a more extensible but much more expensive alternative https://www.modmypi.com/raspberry-pi/power-1051/switches-1052/powerblock-raspberry-pi-power-switch
+	* WittyPi is a reasonably priced module that also allows auto-powerup at programmable times http://www.uugear.com/product/wittypi-mini/
+
 
