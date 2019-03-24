@@ -134,6 +134,134 @@ exit
 sudo journalctl -u home-assistant@homeassistant.service
 ```
 
+
+## http services
+
+Clients connect to Hass via a web browser, 
+and by default this is on port 8123
+
+
+### allow privileged ports
+
+Note that this has to allow the home assistant user 
+to attach to privileged ports (those under port 1024).
+Normally only root can attach to privileged ports. 
+
+```
+# This will not work!
+# sudo setcap 'cap_net_bind_service=+ep' /srv/homeassistant/bin/hass
+# because it actually runs python
+```
+
+We chose to not use setcap to allow **any** python program whatsoever, 
+but you make the choice for the security of your environment. 
+We assume here that you are happy to trust any code run by the 
+home assistant user to bind to listen for https.
+
+```
+sudo apt install -y autobind
+sudo touch /etc/authbind/byport/443
+sudo chown homeassistant:homeassistant /etc/authbind/byport/443
+sudo chmod 755 /etc/authbind/byport/443
+
+sudo sed -i 's\ExecStart=/srv/homeassistant\ExecStart=/usr/bin/authbind --deep /srv/homeassistant\g' /etc/systemd/system/home-assistant@homeassistant.service
+
+```
+
+If you are hesitant to allow access to any privileged ports, 
+then consider using nginx to proxy in front of hass - 
+see https://www.home-assistant.io/docs/ecosystem/nginx/
+
+Alternatively you can use iptables to redirect
+
+
+### automatic port redirects
+
+Redirect to default port on correct protocol and 
+fully qualified domain name (FQDN).
+
+```
+sudo apt install -y nginx
+
+DOMAIN_NAME=example.tld
+PROTOCOL_PREFIX=https
+WRONG_PORT1=80
+WRONG_PORT2=8123
+
+# credit https://www.home-assistant.io/docs/ecosystem/nginx_subdomain/#http-to-https-redirection
+# credit https://www.reddit.com/r/nginx/comments/4hov19/redirect_from_short_name_to_fqdn/
+
+sudo tee /etc/nginx/sites-available/default <<EOF!
+server {
+    listen       $WRONG_PORT1;
+    server_name  _;
+    return       301 $PROTOCOL_PREFIX://\$host.$DOMAIN_NAME\$request_uri;
+}
+
+server {
+    listen       $WRONG_PORT1;
+    server_name  *.$DOMAIN_NAME;
+    return       301 $PROTOCOL_PREFIX://\$host\$request_uri;
+}
+
+server {
+    listen       $WRONG_PORT2;
+    server_name  _;
+    return       301 $PROTOCOL_PREFIX://\$host.$DOMAIN_NAME\$request_uri;
+}
+
+server {
+    listen       $WRONG_PORT2;
+    server_name  *.$DOMAIN_NAME;
+    return       301 $PROTOCOL_PREFIX://\$host\$request_uri;
+}
+EOF!
+
+```
+
+remember to switch from the default port 8123 in configuration.yaml
+
+http:
+    server_port: 443
+
+### Issues
+
+#### Empty Response
+
+If your browser tells you the server does not respond, it might be because you switched over to https with an ssl certificate.
+
+If you use standard ports, you can 
+redirect http (80) requests to https (443) 
+by configuring a lightweight webserver to respond instead. 
+
+If you use a custom port then you simply have to remember the correct protocol to specify on the url!
+
+#### misc issues
+
+```
+[aiohttp.access] Error in logging
+asyncio/sslproto.py", line 306, in get_extra_info
+```
+
+Fixed in recent Python versions
+https://github.com/home-assistant/home-assistant/issues/9762
+
+### https certificate issues with API
+
+requests.exceptions.SSLError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed (_ssl.c:720)
+
+This occurred when running scenegen on server with https certs
+
+`sudo pip3 install certifi`
+
+still fails
+
+`sudo pip3 install requests[security]`
+
+requests.exceptions.SSLError: ("bad handshake: Error([('SSL routines', 'tls_process_server_certificate', 'certificate verify failed')],)",)
+
+
+
 ## Workflow
 
 Configuration tweaks:
