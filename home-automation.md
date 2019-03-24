@@ -1,8 +1,9 @@
 
 ## Introduction
 
-Home Automation, or domotica, systems are intended to 
-detect inputs from and send output controls to 
+Home Automation, Domotics, or Smart Home 
+systems are intended to detect inputs from 
+and send output controls to 
 various devices typically found around the home. 
 The great thing about putting a computer 
 into this simple loop is the addition of logic, and 
@@ -24,10 +25,12 @@ used to retail for £,000s but has since been given away for free.
 see also:
 
 * MuGammaPi article on Google AIY project kit as voice interface
-	* [https://github.com/artmg/MuGammaPi/wiki/Google-AIY-projects]
+	* https://github.com/artmg/MuGammaPi/wiki/Google-AIY-projects
 * all about power consumption
 	* https://github.com/artmg/MuGammaPi/wiki/Power.md
-
+* how to use kiosk facilites to present a simple browser interface 
+	* https://github.com/artmg/MuGammaPi/wiki/kiosk.md
+* 
 
 
 ## Systems
@@ -610,6 +613,11 @@ Another copycat brand is **aqara**
 
 ### Hardware Remotes
 
+Many home automation systems assume 
+a browser-type interface, for full customisation. 
+However hand-held remote control transmitters 
+have provided a familiar (if limited) interface for decades. 
+
 Combined remote control devices can be programmed to replace multiple 
 device remotes. They generally work over IR, so if you want to control an 
 HA system, it either needs an IR receiver built in, or a FLIRC USB adapter. 
@@ -619,7 +627,6 @@ HA system, it either needs an IR receiver built in, or a FLIRC USB adapter.
 	- easy to customise
 	- integrated LCD screen for programmable "hard keys"
 	- may consume batteries
-* 
 
 
 ### Commercial controllers
