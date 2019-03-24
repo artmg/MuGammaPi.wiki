@@ -121,7 +121,19 @@ however these projects were not active for long and are now somewhat dusty.
 Also they require a thick stack below them, so might not be optimal. 
 
 
-#### WPE: Web Platform for Embedded
+### Android apps
+
+If you want to use a tablet-type system 
+as a limited function kiosk, 
+or remote-control style device
+you might consider the following apps:
+
+* https://www.ozerov.de/fully-kiosk-browser/
+* https://thanksmister.com/wallpanel-android/
+* 
+
+
+### WPE: Web Platform for Embedded
 
 One to watch may be **WPE** developed by 
 metrological Bv (NL), smart TV developers, that is being adopted 
@@ -205,6 +217,9 @@ sudo apt install --no-install-recommends raspberrypi-ui-mods lxsession
 # these are optional extras to theme properly
 sudo apt install pi-greeter rpd-icons gtk2-engines-clearlookspix
 
+# if you get errors setting up raspberrypi-ui-mods update-desktop-database: not found
+#  sudo apt install desktop-file-utils gconf2
+
 
 ####     OR   regular Raspbian Pixel
 
@@ -242,6 +257,7 @@ sudo cp /etc/xdg/lxsession/LXDE-pi/autostart /home/$KIOSK_USER/.config/lxsession
 sudo tee -a /home/$KIOSK_USER/.config/lxsession/LXDE-pi/autostart <<EOF!
 @chromium-browser --incognito --kiosk https://www.google.co.uk/
 EOF!
+sudo chown $KIOSK_USER:$KIOSK_USER /home/$KIOSK_USER/.config/lxsession/LXDE-pi/autostart
 
 ```
 
