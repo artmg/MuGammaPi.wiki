@@ -193,6 +193,51 @@ sudo systemctl status home-assistant@homeassistant
 
 ```
 
+## Capture scene from current settings
+
+Scenegen to capture current settings into yaml files for Scenes
+
+https://github.com/home-assistant/scenegen
+
+```
+# credit https://www.home-assistant.io/docs/ecosystem/scenegen/
+git clone https://github.com/home-assistant/scenegen.git
+cd scenegen
+sudo pip3 install configparser
+```
+
+### API tokens
+
+* Create a Long Lived Access Token (LLAT):
+ 	* log onto instance
+ 	* show the Hass Menu (top left)
+ 	* click on the (i) account info symbol to see your Profile
+ 	* Long-Lived Access Tokens / Create Token
+ 	* copy the token and save somewhere safe
+ 
+### scenegen example
+
+```
+LLAT=...
+PORT=443
+./scenegen.py https://server.domain.name:$PORT/api/states -k $LLAT
+```
+
+[certificate error]
+
+tried:
+
+sudo pip3 install certifi
+
+sudo pip3 install requests[security]
+
+
+requests.exceptions.SSLError: ("bad handshake: Error([('SSL routines', 'tls_process_server_certificate', 'certificate verify failed')],)",)
+
+
+ 
+
+
 ## Configuration outside of yaml
 
 Although your main means of controlling the HA config 

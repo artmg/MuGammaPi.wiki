@@ -113,6 +113,7 @@ so perhaps they could be merged at some point?
 * [Buildroot](https://github.com/artmg/MuGammaPi/wiki/buildroot)
 * [ArchLinuxArm install](https://github.com/artmg/MuGammaPi/wiki/arch-linux-install)
 * [write Distro to flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md) 
+* [disks - rename](https://github.com/artmg/lubuild/blob/master/help/configure/disks.md#rename)
 
 
 ```

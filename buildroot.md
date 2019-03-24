@@ -74,6 +74,7 @@ so perhaps they could be merged at some point?
 * [ArchLinuxArm install](https://github.com/artmg/MuGammaPi/wiki/arch-linux-install)
 * [Raspbian basics](https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics)
 * [write Distro to flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md) 
+* [disks - rename](https://github.com/artmg/lubuild/blob/master/help/configure/disks.md#rename)
 
 ```
 MEDIA_DEVICE=sdb
