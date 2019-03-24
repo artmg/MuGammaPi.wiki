@@ -5,22 +5,46 @@ This article looks specifically at the home automation software called Home Assi
 
 See also:
 
-* [home automation]()
+* https://github.com/artmg/MuGammaPi/wiki/home-automation
 	* For Hass.IO, the turnkey, containerised variant based on Home Assistant
 	* For other home automation software products, such as Domoticz
 	* For accompanying hardware products
-* [audio hub]()
+* https://github.com/artmg/MuGammaPi/wiki/audio-hub
 	* for audio systems you can integrate and control using 
-* [Raspbian basics]
+* https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics
 	* for setting up an OS ready if you are using a Pi to host Hass
 * 
 
 ## Install Home Assistant
 
 The examples below are based on installing over 
-Raspbian Stretch Lite. This uses Python 3, 
-but the software is installed on a virtualisation layer
-within Python.
+Raspbian Stretch Lite. 
+
+The Home Assistant software is written in Python 3. 
+In this method of deploying Hass, 
+the developers recommend using a [Python Virtual Environment](https://docs.python.org/3/tutorial/venv.html), 
+a neat way to avoid clashes over version dependencies. 
+The virtual environment below is set up in the folder 
+**/srv/homeassistant/**.
+
+The simplest way is to follow the instructions below. 
+However, you may be interested to know that 
+Raspbian's Python package versions 
+lag behind the latest available for download from python.org.
+You may instead choose to download and build 
+the latest version by following instructions such as 
+
+* https://samx18.io/blog/2018/09/05/python3_raspberrypi.html
+* https://gist.github.com/SeppPenner/6a5a30ebc8f79936fa136c524417761d
+
+You may also 'upgrade' the Python version by 
+downloading and building the new version 
+and then creating a new virtual environment 
+using this newer Python version.
+
+* https://community.home-assistant.io/t/python-3-6-upgrade-of-a-virtualenv/21722
+
+Or you can just keep it simple using these instructions:
 
 ```
 ### Dependencies
@@ -95,6 +119,13 @@ ln -s /srv/Data/ ~/hadata
 sudo -u homeassistant -H -s
 source /srv/homeassistant/bin/activate
 pip3 install --upgrade homeassistant
+
+# this will begin the download and upgrade process
+# which may take a few minutes
+
+# quit the virtual environment
+exit
+
 ```
 
 ## Troubleshoot Home Assistant
