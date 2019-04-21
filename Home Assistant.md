@@ -17,34 +17,17 @@ See also:
 
 ## Install Home Assistant
 
-The examples below are based on installing over 
-Raspbian Stretch Lite. 
+### venv install
 
 The Home Assistant software is written in Python 3. 
-In this method of deploying Hass, 
-the developers recommend using a [Python Virtual Environment](https://docs.python.org/3/tutorial/venv.html), 
+Once of the recommended methods of deploying it  
+is using a [Python Virtual Environment](https://docs.python.org/3/tutorial/venv.html), 
 a neat way to avoid clashes over version dependencies. 
-The virtual environment below is set up in the folder 
+
+Here are a straightforward set of instructions for 
+installing on a clean Raspbian Stretch Lite distro, 
+with a virtual environment set up in the folder 
 **/srv/homeassistant/**.
-
-The simplest way is to follow the instructions below. 
-However, you may be interested to know that 
-Raspbian's Python package versions 
-lag behind the latest available for download from python.org.
-You may instead choose to download and build 
-the latest version by following instructions such as 
-
-* https://samx18.io/blog/2018/09/05/python3_raspberrypi.html
-* https://gist.github.com/SeppPenner/6a5a30ebc8f79936fa136c524417761d
-
-You may also 'upgrade' the Python version by 
-downloading and building the new version 
-and then creating a new virtual environment 
-using this newer Python version.
-
-* https://community.home-assistant.io/t/python-3-6-upgrade-of-a-virtualenv/21722
-
-Or you can just keep it simple using these instructions:
 
 ```
 ### Dependencies
@@ -111,7 +94,7 @@ ln -s /home/homeassistant/.homeassistant/ ~/haconf
 ln -s /srv/Data/ ~/hadata
 ```
 
-## Update
+### Update HA
 
 ```
 # credit - https://www.home-assistant.io/docs/installation/raspberry-pi/#updating
@@ -128,11 +111,130 @@ exit
 
 ```
 
+For other options, such as downgrading 
+to a specific version, or upgrading to the beta or head, 
+see https://www.home-assistant.io/docs/installation/virtualenv/#run-a-specific-version
+
+### Upgrade Python
+
+You may be interested to know that 
+Raspbian's Python package versions 
+lag behind the latest available for download from python.org.
+You may instead choose to download and build 
+the latest version by following instructions such as below:
+
+NB: for python 3.7 - depends: add libffi-dev
+Also use the make option:   `make -j4   # use 4 cores = much faster``
+
+* https://www.scivision.dev/compile-install-python-beta-raspberry-pi/
+* old sources 
+  * https://samx18.io/blog/2018/09/05/python3_raspberrypi.html
+  * https://gist.github.com/SeppPenner/6a5a30ebc8f79936fa136c524417761d
+
+Alternatively you could use **conda** (not sure if 3.7 is there yet?)
+
+* install in user (not sudo)
+* add the rpi channel `conda config --add channels rpi` 
+* install it precompiled `conda install python=3.6`
+* you can even use conda to manage your environments `conda create -n hass python=3.6` that you then `source activate hass`
+
+
+#### create new venv
+
+Once you have upgraded the Python version
+you must then create a new virtual environment 
+using this newer Python version.
+
+```
+# credit https://community.home-assistant.io/t/you-just-won-the-lottery-how-do-you-build-the-most-stable-ha-server/50762/9
+
+# stop the service so it can't interfere
+sudo service home-assistant@homeassistant stop
+# save the old environment
+sudo mv /srv/homeassistant{,.`date +%y%m%d`}
+# permission a folder for the new one
+sudo mkdir /srv/homeassistant
+sudo chown homeassistant:homeassistant /srv/homeassistant
+
+# back in the user context set up the new venv
+sudo -u homeassistant -H -s
+
+# creating the venv may take a minute
+python3.7 -m venv /srv/homeassistant
+source /srv/homeassistant/bin/activate
+
+# test the version
+python --version
+python3 --version
+pip3 --version
+
+pip3 install homeassistant
+hass
+```
+
+
+##### OLD recreate venv using previous packages
+
+This old method was more time-consuming and proved less reliable:
+
+```
+# install python 
+# https://community.home-assistant.io/t/python-3-6-upgrade-of-a-virtualenv/21722
+
+# freeze the local requirements (package list) 
+# (in the article above) but  
+# remember you should work in the venv as the HA user
+sudo -u homeassistant -H -s
+
+# after deactivating the old venv
+cp /srv/homeassistant/requirements.txt ~/requirements.`date +%y%m%d`
+
+# exit to admin user
+exit
+
+# stop the service so it can't interfere
+sudo service home-assistant@homeassistant stop
+# save the old environment
+sudo mv /srv/homeassistant{,.`date +%y%m%d`}
+# permission a folder for the new one
+sudo mkdir /srv/homeassistant
+sudo chown homeassistant:homeassistant /srv/homeassistant
+
+# back in the user context set up the new venv
+sudo -u homeassistant -H -s
+
+# creating the venv may take a minute
+python3.7 -m venv /srv/homeassistant
+source /srv/homeassistant/bin/activate
+
+# test the version
+python --version
+python3 --version
+pip3 --version
+
+# reinstall the previous packages
+pip3 install -r ~/requirements.`date +%y%m%d`
+```
+
+
 ## Troubleshoot Home Assistant
+
+### Check the Logs
+
+From the front-end, you can view the Logs on the About Page:
+
+* open the side-bar
+* look under Developer
+* click on the last icon (i) for Info page
+* when the "About" page appears, scroll down towards the bottom
+
+If you are logged onto the console via ssh:
 
 ```
 sudo journalctl -u home-assistant@homeassistant.service
 ```
+
+and if you want to capture the logs into a file add `> filename` onto the end.
 
 
 ## http services
@@ -395,9 +497,9 @@ requests.exceptions.SSLError: ("bad handshake: Error([('SSL routines', 'tls_proc
 
 
  
+## Advanced configuration
 
-
-## Configuration outside of yaml
+### Configuration outside of yaml
 
 Although your main means of controlling the HA config 
 is via the configuration.yaml file and its subordinates, 
@@ -416,7 +518,7 @@ there is also some data from the GUI that goes into other places:
 	* this is generally the historical data recored
 * 
 
-## Data onto USB
+### Data onto USB
 
 In order to make the device more resilient 
 by reducing the probability of drive failure 
@@ -432,7 +534,7 @@ but with command line options.
 * https://www.home-assistant.io/docs/tools/hass/
 * https://community.home-assistant.io/t/custom-log-file-location/12360/13
 
-### with MySQL
+#### with MySQL
 
 Also, perhaps using MySql instead might help with resilience?
 
@@ -501,4 +603,36 @@ Candidates:
 
 NB: Early versions of some hardware may not be fully compatible, and may require the proprietary gateway to upgrade their firmware. https://community.home-assistant.io/t/52108/158
 
+
+## Maintenance
+
+### Config backup
+
+#### Zigbee Device Backup
+
+Once you have configured your Zigbee devices, 
+you might consider backing up the database file 
+specified in the zha section of configuration.yaml
+
+#### General backup of databases and storage
+
+
+```
+# as main (admin) user:
+
+# You should quiesce your services 
+# to maintain db integrity during the copy
+sudo service home-assistant@homeassistant stop
+
+cd $HOME
+STAMP=`date +%y%m%d-%H%M%S`
+mkdir backup.$STAMP
+cd backup.$STAMP
+mkdir data
+cp -p ../hadata/* data/
+mkdir storage
+sudo cp -p ../haconf/.storage/* storage/
+cd ..
+sudo service home-assistant@homeassistant start
+```
 
