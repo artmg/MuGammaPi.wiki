@@ -469,6 +469,10 @@ Here is a simple abstraction, but useful in a room with many identical lights.
 
 https://www.home-assistant.io/components/light.group/
 
+Note that the resulting entity ids will be based on the name
+but using the typical entity ID format, lowercase, underscores for spaces, dashes and non-alphnums
+e.g. `Kitchen Lights` becomes `light.kitchen_lights`
+
 For some background on alternatives to Light Groups with pros and cons see
 
 * https://community.home-assistant.io/t/new-light-groups-why-migrate/46811
