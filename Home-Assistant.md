@@ -454,6 +454,58 @@ sudo systemctl status home-assistant@homeassistant
 
 ```
 
+## Abstractions
+
+Although this might be a little hard to get your head around at first, 
+you can abstract entities in HA to make things easier to use. 
+For example you can create groups of objects, 
+so that several items can be controlled simultaneously. 
+Or you can use automations to define _behaviours_, 
+that can then be controlled via the interface or by other automations. 
+
+### Light Groups
+
+Here is a simple abstraction, but useful in a room with many identical lights. 
+
+https://www.home-assistant.io/components/light.group/
+
+For some background on alternatives to Light Groups with pros and cons see
+
+* https://community.home-assistant.io/t/new-light-groups-why-migrate/46811
+* https://bonani.tech/three-different-approaches-for-grouping-light-entities-in-home-assistant/
+
+#### Workaround for parallel control
+
+The current implementation of Groups and Scenes works through the entities in series,
+which makes for a less pleasing effect in many cases. 
+Here is an example of sequences being used to execute changes in parallel instead. 
+
+https://github.com/home-assistant/home-assistant/issues/17477
+
+### Automations to give human spaces context
+
+Thanks to @Tinkerer in [HA Discord channels](https://discordapp.com/channels/330944238910963714/330990175188418561) for these suggestions
+
+* Overview:
+  * the first decision point is - is the room in use
+  * Then the second is - if so, how bright is it/what state should the room be in
+  * Then the third is - make it so!
+
+* "is the living room occupied"
+  * https://github.com/DubhAd/Home-AssistantConfig/blob/master/automation/living_room/living_room_occupied.yaml 
+  * https://github.com/DubhAd/Home-AssistantConfig/blob/master/automation/living_room/living_room_not_occupied.yaml
+  * Those look purely at whether the media devices in the room are being used - regardless of whether anybody is home, guests are over, etc
+* define typical States for the room
+  * https://github.com/DubhAd/Home-AssistantConfig/blob/master/input_select/living_room.yaml
+* choose which state is the most appropriate
+  * https://github.com/DubhAd/Home-AssistantConfig/blob/master/automation/living_room/living_room_day_on.yaml
+  * uses the light level and whether the room is occupied to map the room to one of a number of states
+* Use an automation to set the lights to the desired state
+  * https://github.com/DubhAd/Home-AssistantConfig/blob/master/automation/living_room/living_room_lights_day_on.yaml
+  * this is one of many examples
+  * assumes that lighting automations are enabled
+
+
 ## Capture scene from current settings
 
 Scenegen to capture current settings into yaml files for Scenes
