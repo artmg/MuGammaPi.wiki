@@ -444,14 +444,33 @@ git clone git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
 
 ### Pull latest versions
 
+Create the three workflow scripts you will use over and over again
+to pull the latest config, restart the server 
+and check the logs for progress/errors. 
+
 ```
 cd ~/haconf
-git fetch
-git pull
 
+tee update-config.sh << EOF!
+# updates the configuration from the repo
+# and sets permissions
+git stash
+git pull
+sudo chown homeassistant:homeassistant *
+sudo chmod -R 777 .
+EOF!
+chmod +r update-config.sh
+
+tee restart.sh << EOF!
 sudo systemctl restart home-assistant@homeassistant
 sudo systemctl status home-assistant@homeassistant
+EOF!
+chmod +r restart.sh
 
+tee log-view.sh << EOF!
+sudo journalctl -u home-assistant@homeassistant.service
+EOF!
+chmod +r log-view.sh
 ```
 
 ## Abstractions
