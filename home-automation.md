@@ -304,6 +304,7 @@ https://github.com/artmg/MuGammaPi/wiki/multi-room-audio#snapcast
 
 ## Home Assistant
 
+
 Also styled as HASS, or Hass.io, 
 this is another strong contender for Pi-based automation. 
 It is actually available for many platforms, 
@@ -324,6 +325,14 @@ Please note the differences between Home Assistant and Hass.io pre-built system 
 * Hass.io has it's own specific GUI section, used to manage it's own specific Add-ons ecosystem
 * Home Assistant cannot use Hass.io add-ons, but you can usually install the software features yourself 'the hard way'
 * If you have a regular OS and really want to install Hass.io, you can simply follow [the Generic Linux Installer instructions](https://github.com/home-assistant/hassio-build/tree/master/install#install-hassio)
+
+### About the project
+
+Home Assistant (HA) was started by Paulus Schoutsen in Sep 2013 when he posted his automation script, turning on the lights at sunset, onto github. 
+In April 2018 Ubiquiti [hired Paulus as a dedicated employee to work full time on HA](https://community.ubnt.com/t5/mFi/Ubiquiti-hires-Home-Assistant-founder-to-work-on-Home-Assistant/td-p/2316068), ostensibly to move it closer to being 'production-ready' as well as capable of integrating with its own products. Although community members might be suspicious of such a move, there is no sign of undue influence over the project by this vendor - I had been a HA user for nearly six months before I discovered the Ubiquiti link.
+
+Paulus and the founder of Hass.IO, Pascal Vizeli, formed Nahu Casa Inc in Sep 2018 to run Home Assistant Cloud services. This is an alternative to self-hosting components on premises, especially to allow a secure ingress for webhooks and UIs. The service charge is used to host not only HAC, but also to cover the costs of hosting the community infrastructure. 
+
 
 ### Hass.io image
 
@@ -450,6 +459,48 @@ Here are some simple ones you might already be aware of:
 * USB and Pi HATs similar price to ZigBee
 	* examples of price range [http://www.vesternet.com/smart-home/controllers/adapters-software]
 + 
+
+### Security concerns
+
+IoT devices introduce a wide range of security risks, 
+so here are some with mitigations. 
+
+Cheap devices are often built with a focus on functionality, which often conflicts with security, 
+especially when it comes to choosing which corners to cut. If you create a network where you know you may have less secure devices, you can logically separate it from important networks. For instance, Things with IP addresses might be on their own VLAN – you can stop traffic from leaving that network, or at least just let these devices 'phone home' to their own cloud servers without being able to go near you sensitive home data network.
+
+Mesh networks are more difficult to monitor and control than traditional IP networks. 
+
+Some devices may provide physical access to premises, for instance an electric door strike controller used to remotely 'buzz someone in'. In cases like this you would want a physical backup latch or mortice that you can lock with a key for times when you are not there to check who might have found a way to let themselves in! 
+
+Much of the issue comes down to initialisation, 
+where plaintext (or well-known keys which are equivalent) 
+is used for the first connection, or even reconnection of devices. 
+This appears to be a factor of the choice of 
+making the mesh network easy to join 
+and widely compatible. 
+
+#### Specific exploits
+
+Z-Wave hit the news in spring 2018 with an attack
+call Z-Shave, which seemed damning but actually required 
+the exploit to take place at the time of pairing, 
+which kind of limits its value. 
+However it demonstrates that pairing is a vulnerable moment in the lifetime of a secure network. 
+And that compatibility (with older less secure standards) is a feature baked into designs (and even standards) that often runs contrary to security. 
+
+If you want to understand potential vectors for attack 
+in a mesh device network, check out this paper 
+from Vaccari, Cambiaso and Aiello at the Italian National Research Council (CNR) called ["Remotely Exploiting AT Command Attacks on ZigBee Networks"](https://www.hindawi.com/journals/scn/2017/1723658/). 
+Although it's now a couple of years since their work, 
+they outline the known attack vectors of the time. Although there are many routes for Denial of Service (DoS) there are fewer routes to subvert functionality. 
+They give very little detail of their Remote AT exploit, 
+it it too seems to be to knock a device off the network, 
+rather than specifically utilise it.
+
+Wright's Killerbee seems to be one of the most widely used toolsets, and the Eichelberger/Cognosec's paper ["Using Software Defined Radio to Attack
+"Smart Home" Systems"](https://www.cognosec.com/app/uploads/2017/12/document.pdf) goes into more detail about the Zigbee architecture and explains the tools
+required to perform command injection on Zigbee devices. 
+
 
 
 ## Hardware
