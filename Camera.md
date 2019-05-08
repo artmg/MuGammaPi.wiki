@@ -1,5 +1,124 @@
 
 
+## Hardware
+
+You have several options when choosing 
+how to capture images with a Raspberry Pi.
+As most models have USB 2.0 ports, 
+you can simply plug in a USB Webcam.
+See https://www.raspberrypi.org/documentation/usage/webcams/
+for instructions for using fswebcam package. 
+
+However a more common choice is one of the
+dedicated Raspberry Pi Camera Modules 
+that connect directly into the motherboard 
+via a ribbon cable. 
+One of the advantages with these is 
+that they are compact and fit neatly into 
+many Pi cases, and there are plenty that 
+allow you to mount the module on the inside 
+and have a lens hole to point the whole Pi
+as if it were a camera body.
+
+We tried the Camera Module v1, 
+which has 5 Megapixel resolution
+
+### Enabling the module
+
+After you have plugged in the ribbon 
+of the camera module, you need to make sure 
+the hardware driver is loaded at boot. 
+
+Use `raspi-config` to enable the camera
+
+* Interfacing Options
+* Enable Camera
+
+Otherwise if you are hand-configuring Raspbian, 
+
+```
+sudo echo 
+
+# and you need more memory for the GPU 
+# instead of the CPU if you use the camera module
+# start_x switches which firmware to use to 
+# re-address things giving the camera that memory
+
+```
+
+
+### Enabling video conversion
+
+If you are going to be capturing moving images
+rather than stills, then you are likely to find 
+the Video4Linux2 (v4l2) subsystem much simpler. 
+There is a driver that does the conversion
+automatically, so make sure that gets loaded. 
+
+```
+# driver to convert picam into standard v4l2 camera
+# load it manually to test now
+sudo modprobe bcm2835-v4l2
+
+# make sure it autoloads every time you boot...
+echo "bcm2835-v4l2" | sudo tee -a /etc/modules 
+# credit http://raspberrypi.stackexchange.com/a/26386
+```
+
+
+## Video streaming
+
+This is a common use-case for the camera, 
+a live stream via a local web server
+showing you what the camera can see. 
+Like a video surveillance camera, 
+or one of those 'outdoors near me' webcams.
+
+First you need to:
+
+* set up the hardware
+* enable the camera
+* use the video conversion driver
+
+See the beginning of this article for instructions on these steps.
+
+### Simple with python
+
+If you have python3 installed 
+you can simply use it's built-in webserver
+via the script:
+
+https://picamera.readthedocs.io/en/latest/recipes2.html#web-streaming
+
+create a file called `picamera_streaming.py`
+and paste in the code
+
+```
+sudo apt install python3-picamera
+
+python3 picamera_streaming.py
+```
+
+now browse to http://mypi:8000/
+
+#### More about this
+
+* `picamera` python library [https://www.raspberrypi.org/blog/picamera-pure-python-interface-for-camera-module/]
+	- example `pi-mation` also using `pygame` [https://www.gadgetdaily.xyz/raspberry-pi-stop-motion-animation/]
+* 
+
+
+### More features with motion
+
+Some people use the `motion` package simply for streaming. Just install it, restart and browse to 
+
+http://mypi:8081/
+
+for more details see the section below on motion, 
+or read about the project at 
+https://motion-project.github.io/index.html
+
+
 ## time lapse photography
 
 ### equipment
@@ -7,7 +126,7 @@
 The basics are:
 
 * a Raspberry Pi single board computer - we used the model 2
-* a Camera Module - ours was v1 with 5 Megapixel resolution
+* a Camera Module or webcam - see hardware above
 * power supply - we used a Micro USB cable, a phone charger and a mains extension lead
 * USB wifi dongle 
 * USB flash drive to store the photos (see below)
@@ -259,12 +378,4 @@ to get fluid-looking motion, e.g.:
 	-  add packages `uv4l uv4l-raspicam uv4l-raspicam-extras`
 		+  credit [http://www.makeuseof.com/tag/make-stop-motion-video-rig-raspberry-pi/]
 *  
-
-
-
-## Roll your own code
-
-* `picamera` python library [https://www.raspberrypi.org/blog/picamera-pure-python-interface-for-camera-module/]
-	- example `pi-mation` also using `pygame` [https://www.gadgetdaily.xyz/raspberry-pi-stop-motion-animation/]
-* 
 
