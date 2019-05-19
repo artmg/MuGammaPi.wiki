@@ -184,6 +184,7 @@ in other words with no screen attached,
 then you should not need as much 'GPU memory'.
 Some other directly-connected devices, 
 like the camera, may use graphics memory, 
+(see the [Camera](https://github.com/artmg/MuGammaPi/wiki/Camera) article) 
 but if this is mainly a server then you can 
 free up memory for the CPU processor to use:
 
@@ -197,6 +198,15 @@ EOF!
 fi
 
 ```
+
+NB: because you are limiting the graphical memory, 
+certain features may be disabled, and you may see 
+warnings or errors in the system log. For instance 
+`vchi` may give errors at startup if the
+VideoCore (Broadcom's on SoC GPU) Host Interface 
+cannot access that memory. For more detail see 
+https://www.raspberrypi.org/documentation/configuration/config-txt/memory.md
+
 
 ### Cleanup
 
