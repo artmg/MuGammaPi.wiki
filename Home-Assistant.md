@@ -97,6 +97,9 @@ ln -s /srv/Data/ ~/hadata
 ### Update HA
 
 ```
+# first ensure the service is stopped for the upgrade
+sudo systemctl stop home-assistant@homeassistant
+
 # credit - https://www.home-assistant.io/docs/installation/raspberry-pi/#updating
 
 sudo -u homeassistant -H -s
