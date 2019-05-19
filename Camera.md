@@ -35,15 +35,15 @@ Use `raspi-config` to enable the camera
 * Enable Camera
 
 Otherwise if you are hand-configuring Raspbian, 
+set the following values using `sudo nano /boot/config.txt`
 
 ```
-sudo echo 
-
-# and you need more memory for the GPU 
+# You need more memory for the GPU 
 # instead of the CPU if you use the camera module
 # start_x switches which firmware to use to 
 # re-address things giving the camera that memory
-
+gpu_mem=128
+start_x=1
 ```
 
 
