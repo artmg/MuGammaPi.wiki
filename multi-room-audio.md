@@ -215,6 +215,24 @@ pactl list clients
 ```
 
 
+#### Macos
+
+```
+# credit https://github.com/badaix/snapcast/blob/master/doc/build.md#macos-native
+
+# prep
+brew install flac libvorbis
+git clone https://github.com/badaix/snapcast
+git submodule update --init --recursive
+
+# make
+cd snapcast/client
+make TARGET=MACOS
+sudo make install TARGET=MACOS
+ 
+/usr/local/bin/snapclient
+```
+
 ### Server
 
 Snapcast server reads PCM chunks from the named pipe /tmp/snapfifo, so can transmit any PCM audio you can send to this file.
