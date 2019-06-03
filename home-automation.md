@@ -505,13 +505,36 @@ required to perform command injection on Zigbee devices.
 
 ## Hardware
 
-### Zigbee
+### Zigbee + ZWave
 
-* Linker ZigBee gateway module
-	- c£11
-* dismantle a $15 smart bulb to use the chip inside
-	- [https://www.hackster.io/BuddyC/20-zigbee-door-chime-98f016]
-- RasbBee hat c. $40
+#### Nortek HUSBZB-1
+
+This device is very popular with home automation 
+enthusiasts on forums. It has a good combination 
+of being simple to use, reliable, cheap and feature rich 
+– especially as it contains radios for 
+the two most common home automation mesh networks. 
+
+I purchased one from amazon.com for around 40usd 
+brand as a `GoControl CECOMINOD016164 HUSBZB-1 USB Hub`. 
+In raspbian `lsusb` it shows up as
+
+```
+Bus 001 Device 004: ID 10c4:8a2a Cygnal Integrated Products, Inc.
+```
+
+Without any modifications to `config.txt`, 
+two new entries also appear in `ls -la /dev/tty*`:
+
+```
+crw-rw---- 1 root dialout 188,  0 Dec 31 23:59 /dev/ttyUSB0
+crw-rw---- 1 root dialout 188,  1 Dec 31 23:59 /dev/ttyUSB1
+```
+
+According to [this post](https://community.home-assistant.io/t/resolved-husbzb-1-not-detected-properly-shows-as-ttyacm0-only-instead-of-ttyusb0-and-ttyusb1/51826/2) ZWave is on 0 and Zigbee on 1.
+
+
+### Zigbee
 
 #### Elelabs Zigbee Shield
 
@@ -525,6 +548,16 @@ dtoverlay=pi3-miniuart-bt
 ```
 
 See [product page](https://elelabs.com/products/elelabs_zigbee_shield.html) for more
+
+#### Alternatives
+
+* Linker ZigBee gateway module
+	- c£11
+* dismantle a $15 smart bulb to use the chip inside
+	- [https://www.hackster.io/BuddyC/20-zigbee-door-chime-98f016]
+* RasbBee hat c. $40
+
+
 
 ### Z-wave
 

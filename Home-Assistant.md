@@ -8,7 +8,7 @@ See also:
 * https://github.com/artmg/MuGammaPi/wiki/home-automation
 	* For Hass.IO, the turnkey, containerised variant based on Home Assistant
 	* For other home automation software products, such as Domoticz
-	* For accompanying hardware products
+	* For accompanying hardware products like radios
 * https://github.com/artmg/MuGammaPi/wiki/audio-hub
 	* for audio systems you can integrate and control using 
 * https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics
@@ -831,6 +831,90 @@ Candidates:
 
 NB: Early versions of some hardware may not be fully compatible, and may require the proprietary gateway to upgrade their firmware. https://community.home-assistant.io/t/52108/158
 
+
+### Hue Bulb reset
+
+As I could not reset Hue bulbs with an on/off light sequence, 
+I set up a separate python venv for huethief
+
+```
+#### Set up the venv and software
+# install system packages if not already installed
+sudo apt install -y git python3-venv
+
+# create the folder and permission it for interactive use
+sudo mkdir /srv/huethief
+sudo chown pi:pi /srv/huethief
+
+# create the venv, add the software and the python prereqs
+python3 -m venv /srv/huethief
+cd /srv/huethief
+git clone https://github.com/vanviegen/hue-thief
+cd /srv/huethief/hue-thief
+source /srv/huethief/bin/activate
+pip3 install wheel
+pip3 install -r requirements.txt
+
+
+#### run the software
+cd /srv/huethief/hue-thief
+source /srv/huethief/bin/activate
+sudo systemctl stop home-assistant@homeassistant
+
+# power on the devices and immediately run...
+python3 hue-thief.py /dev/ttyAMA0
+
+```
+
+## Removing devices
+
+If you have issues with ZHA devices then 
+remove them using the Configuration / ZHA pane.
+Dropping down the list and choosing the name is 
+now simpler than the old method of using 
+the service interface (dev-service) and selecting:
+
+`zha.remove  {"ieee_addr": "...."}`
+
+
+### How to find the ieee address
+
+It is now easier as you can simply 
+Look at the object in the Entity Registry,
+although the 'Cog' settings menu still tells you 
+the last few bytes.
+
+
+### remove from database
+
+If you still get errors you might try manual removal.
+Get the IEEE address from the GUI and then follow this.
+
+**WARNING**: this risks messing up your database, 
+especially if you have not already removed the item 
+as well as you can via the interface. Be Warned! 
+And make sure you hang onto the backup made below.
+
+```
+# install sqlite3 if you don't have it yet
+
+# move to the folder containing your zigbee.db, 
+# e.g. where your configuration.yaml is
+cd path
+
+
+ieee_addr=00:15:8d:00:02:9a:78:82
+sql_db=zigbee.db
+
+# back up the database just in case
+sudo cp $sql_db{,.`date +%y%m%d.%H%M%S`}
+
+sudo sqlite3 $sql_db "delete from attributes where ieee=\""$ieee_addr"\""
+sudo sqlite3 $sql_db "delete from devices where ieee=\""$ieee_addr"\""
+sudo sqlite3 $sql_db "delete from output_clusters where ieee=\""$ieee_addr"\""
+sudo sqlite3 $sql_db "delete from clusters where ieee=\""$ieee_addr"\""
+sudo sqlite3 $sql_db "delete from endpoints where ieee=\""$ieee_addr"\""
+```
 
 ## Maintenance
 
