@@ -62,6 +62,33 @@ The micro USB power socket [limits the total draw](https://www.raspberrypi.org/f
 into the Pi at 2A.
 
 
+## Portable power
+
+Its very easy to use a 'portable power bank' to supply 
+a 5v power input to a pi, if you want to untether it. 
+If you go wire free frequently, you might 
+want to make things a little slicker, like:
+
+* Use a LiPo or Lithium Ion battery without the bulky case
+	* so that it might fit in a smaller space
+* include a hat that regulates to the power requirements of the Pi itself
+	* no more SD crashing through dodgy supply
+* Allow for power management features
+	* like auto-shutdown as the battery discharges
+
+Here are a couple of solutions:
+
+* LiPo Shim
+  * very compact, can be soldered directly, or using female header
+  * good value for money at £11
+  * you can order with a battery for between £7-14
+  * they also do a USB charge adaptor for £6
+  * You might be able to fit all this inside your current case
+* PiJuice HAT
+  * they've done it all for you in a single board at £48
+  * they also have cases to hold your pi plus the hat
+
+
 ## CPU temperature
 
 In [the Raspberry Pi FAQs](https://www.raspberrypi.org/documentation/faqs/) the working temperature range for the CPU is quoted as -40℃ to 85℃ although [some sources](https://makezine.com/2016/03/02/raspberry-pi-3-not-halt-catch-fire/) suggest it may withstand higher for short periods. The FAQs say you should only need a heatsink to dissipate heat if you overclock the CPU, presumably because the circuitry automatically throttles the CPU when temperatures go over 80℃. So if you want to [avoid throttling](https://raspberrypi.stackexchange.com/a/60251) (or want to overclock) then you might like to add one anyway, just in case.
