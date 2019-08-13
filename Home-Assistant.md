@@ -29,6 +29,12 @@ installing on a clean Raspbian Stretch Lite distro,
 with a virtual environment set up in the folder 
 **/srv/homeassistant/**.
 
+Note that although the sudo command is used to 'become' 
+the homeassistant user, the elevated privilege is rarely 
+required. We simply use sudo instead of su 
+so no user password is requested. 
+
+
 ```
 ### Dependencies
 # credit - https://www.home-assistant.io/docs/installation/raspberry-pi/
@@ -48,6 +54,8 @@ sudo -u homeassistant -H -s
 cd /srv/homeassistant
 python3 -m venv .
 source bin/activate
+# technically speaking, as you have initiated the current venv
+# with python3 you no longer need to specify 3 after python or pip
 
 ### obtain python modules
 # within that venv install the software and test it
@@ -67,6 +75,8 @@ hass
 # break with Ctrl-C
 # and `exit` from su shell
 ```
+
+### install as service
 
 ```
 ### autostart daemon
@@ -88,164 +98,7 @@ EOF!
 
 sudo systemctl start home-assistant@homeassistant
 sudo systemctl status home-assistant@homeassistant
-
-# link config/data folders back to default pi user's home
-ln -s /home/homeassistant/.homeassistant/ ~/haconf
-ln -s /srv/Data/ ~/hadata
 ```
-
-### Update HA
-
-```
-# first ensure the service is stopped for the upgrade
-sudo systemctl stop home-assistant@homeassistant
-
-# credit - https://www.home-assistant.io/docs/installation/raspberry-pi/#updating
-
-sudo -u homeassistant -H -s
-source /srv/homeassistant/bin/activate
-pip3 install --upgrade homeassistant
-
-# this will begin the download and upgrade process
-# which may take a few minutes
-
-# although you could restart the service now, you might prefer 
-# to run it in the console first time to check for errors
-hass
-
-# break with Ctrl-C once the installation messages stop appearing
-
-
-# quit the virtual environment
-exit
-
-```
-
-For other options, such as downgrading 
-to a specific version, or upgrading to the beta or head, 
-see https://www.home-assistant.io/docs/installation/virtualenv/#run-a-specific-version
-
-### Upgrade Python
-
-You may be interested to know that 
-Raspbian's Python package versions 
-lag behind the latest available for download from python.org.
-You may instead choose to download and build 
-the latest version by following instructions such as below:
-
-NB: for python 3.7 - depends: add libffi-dev
-Also use the make option:   `make -j4   # use 4 cores = much faster``
-
-* https://www.scivision.dev/compile-install-python-beta-raspberry-pi/
-* old sources 
-  * https://samx18.io/blog/2018/09/05/python3_raspberrypi.html
-  * https://gist.github.com/SeppPenner/6a5a30ebc8f79936fa136c524417761d
-
-Alternatively you could use **conda** (not sure if 3.7 is there yet?)
-
-* install in user (not sudo)
-* add the rpi channel `conda config --add channels rpi` 
-* install it precompiled `conda install python=3.6`
-* you can even use conda to manage your environments `conda create -n hass python=3.6` that you then `source activate hass`
-
-
-#### create new venv
-
-Once you have upgraded the Python version
-you must then create a new virtual environment 
-using this newer Python version.
-
-```
-# credit https://community.home-assistant.io/t/you-just-won-the-lottery-how-do-you-build-the-most-stable-ha-server/50762/9
-
-# stop the service so it can't interfere
-sudo service home-assistant@homeassistant stop
-# save the old environment
-sudo mv /srv/homeassistant{,.`date +%y%m%d`}
-# permission a folder for the new one
-sudo mkdir /srv/homeassistant
-sudo chown homeassistant:homeassistant /srv/homeassistant
-
-# back in the user context set up the new venv
-sudo -u homeassistant -H -s
-
-# creating the venv may take a minute
-python3.7 -m venv /srv/homeassistant
-source /srv/homeassistant/bin/activate
-
-# test the version
-python --version
-python3 --version
-pip3 --version
-
-pip3 install homeassistant
-hass
-```
-
-
-##### OLD recreate venv using previous packages
-
-This old method was more time-consuming and proved less reliable:
-
-```
-# install python 
-# https://community.home-assistant.io/t/python-3-6-upgrade-of-a-virtualenv/21722
-
-# freeze the local requirements (package list) 
-# (in the article above) but  
-# remember you should work in the venv as the HA user
-sudo -u homeassistant -H -s
-
-# after deactivating the old venv
-cp /srv/homeassistant/requirements.txt ~/requirements.`date +%y%m%d`
-
-# exit to admin user
-exit
-
-# stop the service so it can't interfere
-sudo service home-assistant@homeassistant stop
-# save the old environment
-sudo mv /srv/homeassistant{,.`date +%y%m%d`}
-# permission a folder for the new one
-sudo mkdir /srv/homeassistant
-sudo chown homeassistant:homeassistant /srv/homeassistant
-
-# back in the user context set up the new venv
-sudo -u homeassistant -H -s
-
-# creating the venv may take a minute
-python3.7 -m venv /srv/homeassistant
-source /srv/homeassistant/bin/activate
-
-# test the version
-python --version
-python3 --version
-pip3 --version
-
-# reinstall the previous packages
-pip3 install -r ~/requirements.`date +%y%m%d`
-```
-
-
-## Troubleshoot Home Assistant
-
-### Check the Logs
-
-From the front-end, you can view the Logs on the About Page:
-
-* open the side-bar
-* look under Developer
-* click on the last icon (i) for Info page
-* when the "About" page appears, scroll down towards the bottom
-
-If you are logged onto the console via ssh:
-
-```
-sudo journalctl -u home-assistant@homeassistant.service
-```
-
-and if you want to capture the logs into a file add `> filename` onto the end.
-
 
 ## http services
 
@@ -374,6 +227,159 @@ requests.exceptions.SSLError: ("bad handshake: Error([('SSL routines', 'tls_proc
 
 
 
+## Maintain and troubleshoot
+
+
+### Check the Logs
+
+From the front-end, you can view the Logs on the About Page:
+
+* open the side-bar
+* look under Developer
+* click on the last icon (i) for Info page
+* when the "About" page appears, scroll down towards the bottom
+
+If you are logged onto the console via ssh:
+
+```
+sudo journalctl -u home-assistant@homeassistant.service
+```
+
+and if you want to capture the logs into a file add `> filename` onto the end. See also Workflow Scripts below for **./log-view.sh**
+
+
+### Update HA
+
+```
+# first ensure the service is stopped for the upgrade
+sudo systemctl stop home-assistant@homeassistant
+
+# credit - https://www.home-assistant.io/docs/installation/raspberry-pi/#updating
+
+sudo -u homeassistant -H -s
+source /srv/homeassistant/bin/activate
+# you may want to upgrade the pip version at the same time
+# pip3 install --upgrade pip
+pip3 install --upgrade homeassistant
+
+# this will begin the download and upgrade process
+# which may take a few minutes
+
+# although you could restart the service now, you might prefer 
+# to run it in the console first time to check for errors
+hass
+
+# break with Ctrl-C once the installation messages stop appearing
+
+
+# quit the virtual environment
+exit
+
+```
+
+For other options, such as downgrading 
+to a specific version, or upgrading to the beta or head, 
+see https://www.home-assistant.io/docs/installation/virtualenv/#run-a-specific-version
+
+### Upgrade Python
+
+You may be interested to know that 
+Raspbian's Python package versions 
+lag behind the latest available for download from python.org.
+You may instead choose to download and build 
+the latest version by following instructions such as below:
+
+NB: for python 3.7 - depends: add libffi-dev
+Also use the make option:   `make -j4   # use 4 cores = much faster``
+
+* https://www.scivision.dev/compile-install-python-beta-raspberry-pi/
+* old sources 
+  * https://samx18.io/blog/2018/09/05/python3_raspberrypi.html
+  * https://gist.github.com/SeppPenner/6a5a30ebc8f79936fa136c524417761d
+
+Alternatively you could use **conda** (not sure if 3.7 is there yet?)
+
+* install in user (not sudo)
+* add the rpi channel `conda config --add channels rpi` 
+* install it precompiled `conda install python=3.6`
+* you can even use conda to manage your environments `conda create -n hass python=3.6` that you then `source activate hass`
+
+
+#### create new venv
+
+Once you have upgraded the Python version
+you must then create a new virtual environment 
+using this newer Python version.
+
+```
+# credit https://community.home-assistant.io/t/you-just-won-the-lottery-how-do-you-build-the-most-stable-ha-server/50762/9
+
+# stop the service so it can't interfere
+sudo service home-assistant@homeassistant stop
+# save the old environment
+sudo mv /srv/homeassistant{,.`date +%y%m%d`}
+# permission a folder for the new one
+sudo mkdir /srv/homeassistant
+sudo chown homeassistant:homeassistant /srv/homeassistant
+
+# go into the user context ready to set up the new venv
+sudo -u homeassistant -H -s
+
+# check which versions are installed
+ls -la /usr/bin/python*
+# and choose the APPROPRIATE VERSION below
+
+# use the version you want to create the venv 
+# this may take a minute or three
+python3 -m venv /srv/homeassistant
+# now activate it
+source /srv/homeassistant/bin/activate
+
+# test the version
+# in the venv the major version is set automatically
+python --version
+pip --version
+
+# you may want to upgrade the pip version at the same time
+pip install --upgrade pip
+
+pip install homeassistant
+hass
+```
+
+This method is less time consuming and more reliable than 
+a previously used method of freezing the requirements.txt file
+as described in https://community.home-assistant.io/t/python-3-6-upgrade-of-a-virtualenv/21722
+
+
+### Upgrade Raspbian
+
+Very occasionally you may come across an issue that requires 
+you to upgrade your whole OS to a new version of Raspbian. 
+It takes quite a while, but is pretty straightforward, 
+and is usually far less effort than reinstalling afresh. 
+
+```
+# change e.g. from stretch to buster
+sudo editor /etc/apt/sources.list
+sudo editor /etc/apt/sources.list.d/raspi.list
+sudo apt update
+
+# do the upgrade
+sudo apt dist-upgrade
+# alternatively if you want it to be totally hands off...
+# this leaves old configs you had changed as they were
+# DEBIAN_FRONTEND=noninteractive sudo apt-get -o Dpkg::Options::=--force-confold -o Dpkg::Options::=--force-confdef -y --allow-downgrades --allow-remove-essential --allow-change-held-packages dist-upgrade
+# credit https://stackoverflow.com/a/55043303
+
+sudo apt autoremove
+sudo apt list --installed
+```
+
+As the Python version is likely to have been upgraded, 
+you should follow instructions above to recreate the venv.
+
+
 ## Workflow
 
 Configuration tweaks:
@@ -387,6 +393,14 @@ Environments:
 * set up a 'dev' instance in a virtual machine (e.g. Lubuntu on Virtualbox)
 * save your config changes to GitLab (private repos for free)
 * when tested, pull this config to your Live device
+
+### make config easy to find
+
+```
+# link config/data folders back to default pi user's home
+ln -s /home/homeassistant/.homeassistant/ ~/haconf
+ln -s /srv/Data/ ~/hadata
+```
 
 ### set up git for workflow
 
@@ -437,6 +451,8 @@ git init
 git config user.name $SERVICE_USER
 git config user.email $SERVICE_EMAIL
 git remote add origin git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
+# ignore file mode flags
+git config core.fileMode false
 
 git add *
 git add .gitignore
@@ -452,7 +468,7 @@ git push -u origin master
 git clone git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
 ```
 
-### Pull latest versions
+### Workflow scripts
 
 Create the three workflow scripts you will use over and over again
 to pull the latest config, restart the server 
@@ -482,6 +498,30 @@ sudo journalctl -u home-assistant@homeassistant.service
 EOF!
 chmod +r log-view.sh
 ```
+
+### Custom Components
+
+#### HACS
+
+This is a Community Store allowing you to browse, install
+and update custom components from github
+
+```
+sudo -u homeassistant -H -s
+HACS_DIR=/home/homeassistant/.homeassistant/custom_components
+mkdir $HACS_DIR
+cd $HACS_DIR
+```
+
+* download and install
+  - https://custom-components.github.io/hacs/installation/terminal/
+  - now `exit` from HA user context
+* create a minimally privleged github access token
+  - https://custom-components.github.io/hacs/installation/configuration/
+  - this just allows HACS to browse github as you, not to modify any repos
+* add this to your configuration.yaml
+* pull the latest config version
+
 
 ## Abstractions
 
