@@ -520,8 +520,35 @@ cd $HACS_DIR
   - https://custom-components.github.io/hacs/installation/configuration/
   - this just allows HACS to browse github as you, not to modify any repos
 * add this to your configuration.yaml
-* pull the latest config version
 
+```
+hacs:
+  token: 
+```
+
+* pull the latest config version
+* restart the server
+* ensure you have added firewall allow rules for github.com
+
+
+#### Manual example
+
+https://github.com/kalkih/mini-media-player
+
+```
+sudo -u homeassistant -H -s
+mkdir -p www
+cd www
+wget https://github.com/kalkih/mini-media-player/releases/download/v1.2.2/mini-media-player-bundle.js
+```
+
+* add this to your ui-lovelace.yaml
+
+```
+resources:
+  - url: /local/mini-media-player-bundle.js?v=1.2.2
+    type: module
+```
 
 ## Abstractions
 
