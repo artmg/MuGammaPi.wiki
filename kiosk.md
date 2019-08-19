@@ -240,11 +240,14 @@ sudo apt install rpi-chromium-mods
 KIOSK_USER=kiosk
 KIOSK_USERNAME=Kiosk
 KIOSK_PWD=kioSk4
-
+ 
 sudo adduser --disabled-password --gecos "$KIOSK_USERNAME" $KIOSK_USER
 echo ${KIOSK_USER}:${KIOSK_PWD} | sudo chpasswd
+sudo usermod -a -G audio,video $KIOSK_USER
 
 #### Autologin
+sudo sed /etc/lightdm/lightdm.conf -i -e "s/^autologin-user=pi/autologin-user=$KIOSK_USER/"
+# earlier versions did not have it enabled
 sudo sed /etc/lightdm/lightdm.conf -i -e "s/^#autologin-user=,*/autologin-user=$KIOSK_USER/"
 
 
@@ -264,6 +267,7 @@ sudo chown $KIOSK_USER:$KIOSK_USER /home/$KIOSK_USER/.config/lxsession/LXDE-pi/a
 You may choose to vary the incognito, kiosk or url, 
 and you may consider adding in ad- or flash-blocking components, depending on your use-case. 
 
+To help understand and diagnose issues with Desktop configurations, see also: https://github.com/artmg/lubuild/blob/master/help/configure/Desktop.md
 
 #### Other distros
 
