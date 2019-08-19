@@ -17,9 +17,13 @@ See also:
 the [Raspberry Pi Foundation images](https://www.raspberrypi.org/downloads) 
 as the most widely supported images for Raspbian. 
 
-If you want to run a 'headless' server then 
-choose the [Rasbpian Lite](https://www.raspberrypi.org/forums/viewtopic.php?f=63&t=127060) image 
-otherwise for a full desktop choose the regular Raspbian. 
+Editions (see [details](https://www.raspberrypi.org/downloads/raspbian/)):
+
+Filename | Edition | Use case
+--- | --- | ---
+raspbian\_full\_latest | Full | User desktop with apps
+raspbian\_latest | Desktop | Kiosk / basic desktop
+raspbian\_lite\_latest | Lite | Server / headless
 
 ```
 wget https://downloads.raspberrypi.org/raspbian_lite_latest --trust-server-names -P ~/Downloads
@@ -48,12 +52,16 @@ Then use these [commands to write the Distro to Flash](https://github.com/artmg/
 ### expand partition
 
 Raspbian images are full disk images, 
-and therefore the second partition is truncated.
-For instance Raspbian Jesse Lite 1602 produced a device with an MBR (Master Boot Record, aka 'msdos') partition table containing:
+with an MBR (Master Boot Record, aka 'msdos'),
+and a small boot partition followed by 
+a main second partition truncated to the size required. 
+Here are some example sizes. 
 
-* 4.2MB free (skip sectors before 8192)
-* 60MB FAT 'boot' (LBA, no bootable flag)
-* 1.3GB Linux
+Partition | Jesse Lite Feb'16 | Buster Desktop Jul'19 | Notes
+--- | --- | --- | ---
+Initial gap | 4.2 MB | 4.2 MB | sectors skipped before 8192
+FAT 'boot' | 60 MB | 256 MB | LBA, no bootable flag
+Main Linux | 1.3 GB | 3.3 GB |
 
 Naturally you are likely to want to use the space on your microSD for programs and data, 
 so you are likely to want to expand that partition 
