@@ -736,8 +736,12 @@ REMOTE_SERVER=username@remote.example.com
 
 # set up a socket to hold open the connection for multiple commands
 SSH_SOCKET=~/.ssh/$REMOTE_SERVER
-ssh -M -f -N -o ControlPath=$SSH_SOCKET $REMOTE_SERVER
+echo "We are about to open an SSH socket in the HA user context 
+This means no certs are yet in place, so you may need to:
+  a) say 'yes' to add to known hosts
+  b) enter the password for $REMOTE_SERVER"
 # credit https://stackoverflow.com/a/51792596
+ssh -M -f -N -o ControlPath=$SSH_SOCKET $REMOTE_SERVER
 
 # don't use ssh-copy-id as that copies to the current user 
 # who is logging on, not the new user we are about to create
@@ -811,9 +815,12 @@ EOF!
 
 # Exit remote shell
 exit
+# Need to paste the next bits separately #########
+
 # exit the SSH 'Master' socket to close that
 ssh -S $SSH_SOCKET -O exit $REMOTE_SERVER
-
+# Exit the HA user context
+exit
 
 ```
 
