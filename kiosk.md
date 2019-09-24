@@ -6,21 +6,40 @@ to use the Pi as a kiosk for purposes including:
 * monitoring and alerting
 * home automation
 * media playback information and control
-
-It uses a direct-controlled display panel, 
-as opposed to the regular HDMI connection. 
+* simply watching videos in a browser
 
 For simplicity we assume that the main application is web-based, 
 so we only need a browser. Alternatives could include minimal 
 media centre solutions (e.g. Kodi-oriented LibreElec), 
-but these often don't have browsing capabilites. 
+but these often don't have full browsing capabilities. 
 
 Also, our use-cases for kiosks are concerned more with accessibility 
 than security. We do not anticipate them being used in environments 
 where security or session refresh / cleanup are issues. 
 
+see also:
+
+- [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Centre)
+	- specialist distros for playing videos and music
+* [Music and Multimedia](https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md)
+	- software including clients
+	- remote control
+	- configuring multimedia keys
+* [video display](https://github.com/artmg/lubuild/blob/master/help/diagnose/video-display.md)
+	- troubleshooting video
+* [Power](https://github.com/artmg/MuGammaPi/wiki/Power)
+	* alternative ways to power independent devices
+	* how to keep your CPU cool when watching long movies
+
+
+
+
 
 ## Display
+
+As opposed to the regular HDMI connection, 
+you may have an integral screen on the device, 
+using a direct-controlled display panel, 
 
 ### Hardware
 
@@ -28,7 +47,6 @@ where security or session refresh / cleanup are issues.
 	- single point touch
 	- may be ordered with Protective Case + 3 x Heat sinks+ To [ASIN: B06W55HBTX] (c. £20)
 	- 
-
 
 ### Drivers
 
@@ -129,6 +147,8 @@ or remote-control style device
 you might consider the following apps:
 
 * https://www.ozerov.de/fully-kiosk-browser/
+  * after trial period there is a small charge but you get bags of features for the price
+  * commonly used by [Home Assistant](https://github.com/artmg/MuGammaPi/wiki/Home-Assistant) [community](https://community.home-assistant.io/) 
 * https://thanksmister.com/wallpanel-android/
 * 
 
