@@ -1,12 +1,12 @@
 Home Assistant
 ==============
 
-This article looks specifically at the home automation software called Home Assistant (Hass).
+This article looks specifically at the home automation software called Home Assistant (HA or Hass).
 
 See also:
 
 * https://github.com/artmg/MuGammaPi/wiki/home-automation
-	* For Hass.IO, the turnkey, containerised variant based on Home Assistant
+	* For other deployment method with Home Assistant
 	* For other home automation software products, such as Domoticz
 	* For accompanying hardware products like radios
 * https://github.com/artmg/MuGammaPi/wiki/audio-hub
@@ -16,6 +16,9 @@ See also:
 * 
 
 ## Install Home Assistant
+
+This article currently focusses on a single deployment method. For others see 
+https://github.com/artmg/MuGammaPi/wiki/home-automation#comparing-deployment-options
 
 ### venv install
 

@@ -316,22 +316,51 @@ on security and performance.
 It offers extremely flexible availability, as  
 it is published via a good number of package managers.
 
-Please note the differences between Home Assistant and Hass.io pre-built system images:
-
-* Home Assistant is the software that can be installed on a variety of operating systems, and can use virtualisation at the python layer
-* Hass.io images are based on [HassOS](https://github.com/home-assistant/hassos) which has some hardware integration built-in using buildroot and runs in Docker containers
-	* containers: home-assistant, supervisor, plus one for each add-on
-	* although there is an 'ssh add on' it's limited to application executables
-* Hass.io has it's own specific GUI section, used to manage it's own specific Add-ons ecosystem
-* Home Assistant cannot use Hass.io add-ons, but you can usually install the software features yourself 'the hard way'
-* If you have a regular OS and really want to install Hass.io, you can simply follow [the Generic Linux Installer instructions](https://github.com/home-assistant/hassio-build/tree/master/install#install-hassio)
-
 ### About the project
 
 Home Assistant (HA) was started by Paulus Schoutsen in Sep 2013 when he posted his automation script, turning on the lights at sunset, onto github. 
 In April 2018 Ubiquiti [hired Paulus as a dedicated employee to work full time on HA](https://community.ubnt.com/t5/mFi/Ubiquiti-hires-Home-Assistant-founder-to-work-on-Home-Assistant/td-p/2316068), ostensibly to move it closer to being 'production-ready' as well as capable of integrating with its own products. Although community members might be suspicious of such a move, there is no sign of undue influence over the project by this vendor - I had been a HA user for nearly six months before I discovered the Ubiquiti link.
 
 Paulus and the founder of Hass.IO, Pascal Vizeli, formed Nahu Casa Inc in Sep 2018 to run Home Assistant Cloud services. This is an alternative to self-hosting components on premises, especially to allow a secure ingress for webhooks and UIs. The service charge is used to host not only HAC, but also to cover the costs of hosting the community infrastructure. 
+
+
+### Comparing deployment options
+
+Home Assistant is software that can be installed on a variety of operating systems. 
+There are three basic modes of deployment:
+
+* python venv - install Home Assistant on an existing device to try it out
+* Hass.io - dedicated device using custom OS and basic containers
+* Docker - fully flexible containerised services
+
+#### venv
+
+Installing Home Assistant into a Python Venv (virtualisation at the python layer) is covered in detail below
+
+#### Hass.IO
+
+* Hass.io images are available for a quick, turnkey solution to set up a dedicated device
+* they are based on [HassOS](https://github.com/home-assistant/hassos) 
+	* using buildroot, this has some hardware integration built-in
+	* it has a basic environment for running Docker containers
+	* containers: home-assistant, supervisor, plus one for each add-on
+	* although there is an 'ssh add on' it's limited to application executables
+* The Hass.io Supervisor container has it's own specific GUI
+	* this is how you manage it's own specific Add-ons ecosystem
+		* Home Assistant cannot use Hass.io add-ons
+		* however you can sually install the software features yourself 'the hard way'
+* there is no command line access to the HassOS - the supervisor GUI is the only control
+* If you have a regular OS and really want to install Hass.io, you can simply follow [the Generic Linux Installer instructions](https://github.com/home-assistant/hassio-build/tree/master/install#install-hassio)
+
+#### docker
+
+* you need to set up your base OS and install docker
+* you have full control and full access to the OS, with a little more overhead perhaps
+* add the home-assistant image to get started
+* add an additional container for each additional third party features you want
+* of course you have to configure all this yourself
+* but you can drive this through version-controlled config files for easy restore and rollback
+* 
 
 
 ### Hass.io image
