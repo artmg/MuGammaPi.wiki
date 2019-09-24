@@ -233,6 +233,18 @@ sudo make install TARGET=MACOS
 /usr/local/bin/snapclient
 ```
 
+Note that this installs the program as a launchd 'service'
+so you would control it using the following commands:
+
+```
+# suspend the service
+launchctl unload /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
+
+# rei
+launchctl unload /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
+```
+
+
 ### Server
 
 Snapcast server reads PCM chunks from the named pipe /tmp/snapfifo, so can transmit any PCM audio you can send to this file.
