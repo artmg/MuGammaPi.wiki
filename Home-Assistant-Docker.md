@@ -1,0 +1,354 @@
+Home Assistant Docker
+=====================
+
+This article focusses on a single deployment method the home automation software called Home Assistant (HA or Hass).
+
+See also:
+
+* https://github.com/artmg/MuGammaPi/wiki/home-assistant
+    * deploying Home Assistant using Python Virtual Environment (venv)
+* https://github.com/artmg/MuGammaPi/wiki/home-automation#comparing-deployment-options
+    * Comparison of various deployment methods
+
+
+## Docker three-tier containers
+
+This procedure will get you working as quickly as possible 
+with Home Assistant in Docker containers on Ubuntu Server. 
+The deployment is for a vanilla install, but using three 
+separate containers for the classic split of web front-end, 
+application layer and database back-end. 
+The intention is that the system configuration can be managed 
+through a git repository, allowing you to come back and rebuild 
+this deployment from scratch very quickly. 
+
+
+### Initial install
+
+* Power on device
+* Press F11 (or DEL or other key) for boot options
+* Ubuntu Server 18.03.4 LTS live USB installer
+* user@networkname
+* password
+* install openssh
+* do NOT bother with docker snap (buggy config needs too much cleanup)
+
+* Check BIOS in dmesg to ensure your platform is current
+* Insert any communications hardware and check, e.g.
+
+```
+lssub
+```
+ 
+
+### SSH config and hardening
+
+A sensible security recommendation is only to allow SSH 
+logon using certificates. Generate yourself a certificate
+using `ssh-keygen` and upload the public key to the server. 
+
+`ssh-copy-id -i ~/.ssh/mycertificate.pub user@hostname`
+
+* log on to test that it works
+
+`ssh -i ~/.ssh/mycertificate.pub user@hostname`
+
+```
+sudo sed -i "s/.*PasswordAuthentication.*/PasswordAuthentication no/g" /etc/ssh/sshd_config
+sudo sed -i "s/.*X11Forwarding.*/X11Forwarding no/g" /etc/ssh/sshd_config
+sudo tee -a /etc/ssh/sshd_config <<EOF!
+AllowUsers=build
+EOF!
+
+sudo systemctl reload ssh.service
+sshd -T
+```
+
+### Container management
+
+#### Install docker
+
+Managed to getdocker snap install to run containers using https://askubuntu.com/a/990058
+but it would still be buggy on permissions elsewhere
+Most people used the 'don't bother with docker snap' approach.
+
+```
+# Docker CE (Community Edition install)
+# credit https://docs.docker.com/install/linux/docker-ce/ubuntu/
+sudo add-apt-repository \
+    "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+    $(lsb_release -cs) \
+    stable"
+sudo apt install -y docker-ce docker-ce-cli containerd.io
+```
+
+#### Install container mgmt gui
+
+Using Portainer just to get a simple GUI view of docker. 
+You could use Rancher as a front end to Kubernetes & suite,
+but that requires a DB and more resources so is probably over the top. 
+
+
+```
+sudo docker volume create portainer_data
+# run Portainer in detach mode
+docker run -d -p 9000:9000 --restart always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer
+```
+
+Theoretically we could just roll this
+in with the others below. 
+But then we would loose the handy portainer 
+diagnostic features whilst debugging our compose files. 
+
+So skip this bit for now.
+
+```
+tee example.portainer.docker-compose.yaml <<EOF!
+version: '3'
+services:
+  portainer:
+    container_name: portainer
+    image: portainer/portainer
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    ports:
+      - "9000:9000"
+    restart: always
+EOF!
+
+```
+
+* set up your admin password
+* connect to local
+
+### The containers and configs
+
+#### Environment variables
+
+Now see what the current user and docker IDs are 
+and put them into PUID and PGID below
+
+```
+id
+
+##### These are examples, tweak to your own circumstances
+
+PUID=1000
+PGID=133
+
+POSTGRES_DB=hass
+POSTGRES_USER=homeassistant
+POSTGRES_PASSWORD=my3pass7word
+TZ=Europe/London
+
+ROOTDIR=/srv/docker
+
+```
+
+#### User context issues
+
+This configuration attempts to use least-privilege principles, 
+executing as a regular user account instead of root where possible.
+The configuration and data folders are permissioned as the user, 
+but it would appear that the Home Assistant Docker container 
+currently disregards the PUID and PGID variables. 
+
+Of course the typical fallback is leave everything 
+permissioned to run in the root context, but to try and avoid that 
+we are using the technique developed in 
+
+https://github.com/tribut/homeassistant-docker-venv
+
+
+#### Configuration
+
+If you need to clean up any old setup before retrying 
+the command block below, use...
+
+```
+rm ~/cfg
+sudo rm -rf $ROOTDIR
+```
+
+ – now let's begin with the setup
+
+```
+#### Paste JUST THIS NEXT LINE to authenticate yourself first
+sudo echo
+
+
+#### Prepare area for config files
+sudo mkdir -p $ROOTDIR/
+# if issues consider 
+# sudo chmod 777 -R $ROOTDIR/
+sudo mkdir -p $ROOTDIR/data/
+sudo mkdir -p $ROOTDIR/config/compose
+sudo mkdir -p $ROOTDIR/config/hass
+sudo mkdir -p $ROOTDIR/config/nginx
+sudo chown $USER:$USER -R $ROOTDIR/
+# link back to user home for easy finding
+ln -s $ROOTDIR/config ~/cfg
+
+
+
+#### Home Assistant config files
+
+cd $ROOTDIR/config/hass
+
+tee secrets.yaml << EOF!
+db_url: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postdb/${POSTGRES_DB}
+EOF!
+
+tee configuration.yaml <<EOF!
+default_config:
+recorder: 
+  db_url: !secret db_url
+#group: !include groups.yaml
+#automation: !include automations.yaml
+#script: !include scripts.yaml
+EOF!
+
+tee .gitignore <<EOF!
+secrets.yaml
+home-assistant_v2.db*
+home-assistant.log
+.uuid
+.storage
+.HA_VERSION
+*.cer
+*.key
+EOF!
+
+mkdir -p $ROOTDIR/config/hass/docker
+cd $ROOTDIR/config/hass/docker
+
+##### temporary fix for user context in docker
+wget https://raw.githubusercontent.com/tribut/homeassistant-docker-venv/master/run
+chmod 777 run
+
+#### nginx config
+
+cd $ROOTDIR/config/nginx
+
+tee nginx.conf <<EOF!
+events { } 
+http {
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://homeassistant:8123/; 
+#            proxy_set_header Host $host;
+#            proxy_http_version 1.1;
+#            proxy_set_header X-Forwarded-For             $proxy_add_x_forwarded_for;
+#            proxy_set_header Upgrade $http_upgrade;
+#            proxy_set_header Connection “upgrade”;
+        }
+    }
+}
+EOF!
+
+
+
+#### Docker compose files
+
+cd $ROOTDIR/config/compose
+
+tee .env <<EOF!
+PUID=${PUID}
+PGID=${PGID}
+TZ=${TZ}
+CONFDIR=$ROOTDIR/config
+DATADIR=$ROOTDIR/data
+POSTGRES_DB=${POSTGRES_DB}
+POSTGRES_USER=${POSTGRES_USER}
+POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+EOF!
+
+tee .gitignore <<EOF!
+.env
+EOF!
+
+
+
+
+tee docker-compose.yaml <<EOF!
+version: '3'
+networks:
+  webapp:
+    driver: bridge
+  appdb:
+    driver: bridge
+services:
+
+  homeassistant:
+    restart: unless-stopped
+    image: homeassistant/home-assistant
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0
+      - /dev/ttyUSB1:/dev/ttyUSB1
+#      - /dev/ttyACM0:/dev/ttyACM0
+    volumes:
+      - \${CONFDIR}/hass:/config
+      - /etc/localtime:/etc/localtime:ro
+# leave this to avoid issues if USB device ids switch
+      - /dev/serial/by-id/:/dev/serial/by-id/
+    environment:
+      - PUID=\${PUID}
+      - PGID=\${PGID}
+      - TZ=\${TZ}
+# credit - https://community.home-assistant.io/t/97994/2
+# omitting hardcoded image names as network auto creates aliases
+# WARNING: reports of some USB devices failing with privileged: true
+#    privileged: true
+    networks:
+      - webapp
+      - appdb
+
+##### temporary fix for user context in docker
+    user: \${PUID}:\${PUID}
+    command: /config/docker/run
+
+
+  postdb:
+    restart: unless-stopped
+    image: postgres
+    volumes:
+      - \${DATADIR}/postgresql:/var/lib/postgresql/data
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - POSTGRES_DB=\${POSTGRES_DB}
+      - POSTGRES_USER=\${POSTGRES_USER}
+      - POSTGRES_PASSWORD=\${POSTGRES_PASSWORD}
+      # troubleshooting - https://community.home-assistant.io/t/81388/15
+    networks:
+      - appdb
+
+  nginx:
+    image: library/nginx:alpine
+    volumes:
+#      - \${CONFDIR}/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - \${CONFDIR}/nginx:/etc/nginx:ro
+      - \${DATADIR}/secrets:/secrets:ro
+    ports:
+      - 80:80
+      - 443:443
+    networks:
+      - webapp
+
+EOF!
+
+
+#### Now run the Compose 
+# without the -d if you want to test the results interactively
+
+docker-compose up -d
+
+# docker-compose restart
+```
+
+Now set up (or restore) your Git Workflow, 
+and add your other secrets
+
+* https://github.com/artmg/MuGammaPi/wiki/home-assistant#set-up-git-for-workflow
+

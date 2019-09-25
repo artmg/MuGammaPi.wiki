@@ -5,14 +5,16 @@ This article looks specifically at the home automation software called Home Assi
 
 See also:
 
+* https://github.com/artmg/MuGammaPi/wiki/home-assistant-docker
+    * deploying Home Assistant using Docker
 * https://github.com/artmg/MuGammaPi/wiki/home-automation
-	* For other deployment method with Home Assistant
-	* For other home automation software products, such as Domoticz
-	* For accompanying hardware products like radios
+    * For other deployment method with Home Assistant
+    * For other home automation software products, such as Domoticz
+    * For accompanying hardware products like radios
 * https://github.com/artmg/MuGammaPi/wiki/audio-hub
-	* for audio systems you can integrate and control using 
+    * for audio systems you can integrate and control using 
 * https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics
-	* for setting up an OS ready if you are using a Pi to host Hass
+    * for setting up an OS ready if you are using a Pi to host Hass
 * 
 
 ## Install Home Assistant
