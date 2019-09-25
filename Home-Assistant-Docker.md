@@ -167,8 +167,11 @@ If you need to clean up any old setup before retrying
 the command block below, use...
 
 ```
-rm ~/cfg
+cd $ROOTDIR/config/compose
+docker-compose down
+cd ~
 sudo rm -rf $ROOTDIR
+rm ~/cfg
 ```
 
  – now let's begin with the setup
@@ -321,6 +324,7 @@ services:
       - POSTGRES_USER=\${POSTGRES_USER}
       - POSTGRES_PASSWORD=\${POSTGRES_PASSWORD}
       # troubleshooting - https://community.home-assistant.io/t/81388/15
+      - TZ=\${TZ}
     networks:
       - appdb
 
