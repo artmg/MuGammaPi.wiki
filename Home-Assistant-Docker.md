@@ -265,7 +265,8 @@ http {
     }
 }
 EOF!
-
+# NB: this has slashes before the dollars because it's being echo-ed
+# you wont need these if you paste the config into an editor!
 
 
 #### Docker compose files
