@@ -25,6 +25,10 @@ this deployment from scratch very quickly.
 
 ### Initial install
 
+This is using Ubuntu Server LTS as the OS under docker, 
+for a combination of efficiency, flexibility and control. 
+And because Ubuntu is a pleasantly familiar environment for me :) 
+
 * Power on device
 * Press F11 (or DEL or other key) for boot options
 * Ubuntu Server 18.03.4 LTS live USB installer
@@ -32,6 +36,8 @@ this deployment from scratch very quickly.
 * password
 * install openssh
 * do NOT bother with docker snap (buggy config needs too much cleanup)
+
+I was doing this on a NUC, but any kit that runs x86 will do
 
 * Check BIOS in dmesg to ensure your platform is current
 * Insert any communications hardware and check, e.g.
@@ -161,18 +167,27 @@ we are using the technique developed in
 https://github.com/tribut/homeassistant-docker-venv
 
 
-#### Configuration
+#### Clean previous attempts
 
-If you need to clean up any old setup before retrying 
-the command block below, use...
+If this is your first time, skip this section.
+
+It's just here in case you are coming back up to here 
+to retry after diagnostics or tweaks 
+and you need to clean up any old setup beforehand...
 
 ```
+#### Paste JUST THIS NEXT LINE to authenticate yourself first
+sudo echo
+
+
 cd $ROOTDIR/config/compose
 docker-compose down
 cd ~
 sudo rm -rf $ROOTDIR
 rm ~/cfg
 ```
+
+#### Configuration
 
  – now let's begin with the setup
 
@@ -241,11 +256,11 @@ http {
         listen 80;
         location / {
             proxy_pass http://homeassistant:8123/; 
-#            proxy_set_header Host $host;
-#            proxy_http_version 1.1;
-#            proxy_set_header X-Forwarded-For             $proxy_add_x_forwarded_for;
-#            proxy_set_header Upgrade $http_upgrade;
-#            proxy_set_header Connection “upgrade”;
+            proxy_set_header Host \$host;
+            proxy_http_version 1.1;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header Upgrade \$http_upgrade;
+            proxy_set_header Connection “upgrade”;
         }
     }
 }
