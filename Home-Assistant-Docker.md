@@ -32,7 +32,7 @@ And because Ubuntu is a pleasantly familiar environment for me :)
 * Power on device
 * Press F11 (or DEL or other key) for boot options
 * Ubuntu Server 18.03.4 LTS live USB installer
-* user@networkname
+* user@hostname
 * password
 * install openssh
 * do NOT bother with docker snap (buggy config needs too much cleanup)
@@ -101,8 +101,11 @@ sudo docker volume create portainer_data
 docker run -d -p 9000:9000 --restart always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer
 ```
 
-Theoretically we could just roll this
-in with the others below. 
+* browse to http://hostname:9000
+* set up your admin password
+* connect to local
+
+Theoretically we could just roll this container in with the others below. 
 But then we would loose the handy portainer 
 diagnostic features whilst debugging our compose files. 
 
@@ -124,9 +127,6 @@ services:
 EOF!
 
 ```
-
-* set up your admin password
-* connect to local
 
 ### The containers and configs
 
