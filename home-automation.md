@@ -30,7 +30,9 @@ see also:
 	* https://github.com/artmg/MuGammaPi/wiki/Power.md
 * how to use kiosk facilites to present a simple browser interface 
 	* https://github.com/artmg/MuGammaPi/wiki/kiosk.md
-* 
+* How to outgrow the Pi hardware
+    * https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware
+
 
 
 ## Systems
@@ -335,7 +337,14 @@ There are three basic modes of deployment:
 
 #### venv
 
-Installing Home Assistant into a Python Venv (virtualisation at the python layer) is covered in detail below
+Installing Home Assistant into a Python Venv (virtualisation at the python layer) 
+is an easy and efficient way to isolate a single 
+python application on a machine. 
+
+The method is covered in detail in the article: 
+
+https://github.com/artmg/MuGammaPi/wiki/home-assistant
+
 
 #### Hass.IO
 
@@ -360,7 +369,12 @@ Installing Home Assistant into a Python Venv (virtualisation at the python layer
 * add an additional container for each additional third party features you want
 * of course you have to configure all this yourself
 * but you can drive this through version-controlled config files for easy restore and rollback
-* 
+ 
+Despite it seeming like a lot to take in, 
+it can actually be very quick and 
+straightforward to get going
+
+https://github.com/artmg/MuGammaPi/wiki/Home-Assistant-Docker
 
 
 ### Hass.io image

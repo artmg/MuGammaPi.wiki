@@ -1,6 +1,10 @@
 
 ## Power requirements
 
+* Need more 'power'? Improving performance and reliability:
+    * https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware
+
+
 ### Raspberry Pi 2
 
 The [recommended output specification](https://www.raspberrypi.org/help/faqs/#power) for a power supply adapter for the Pi 2 is:

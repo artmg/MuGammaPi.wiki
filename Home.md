@@ -25,3 +25,6 @@ Welcome to the MuGammaPi solutions and documentation wiki!
 * [Power](https://github.com/artmg/MuGammaPi/wiki/Power)
 * [Ready made input devices](https://github.com/artmg/MuGammaPi/wiki/Ready-made-input-devices) - computer- or console-style peripherals, as opposed to sensors, wires, voltage levels and ADCs
 * [Electronics](https://github.com/artmg/MuGammaPi/wiki/electronics) - what's _really_ going on inside gizmos, and how can I do stuff like that?
+* [How to outgrow the Pi hardware](https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware)
+
+

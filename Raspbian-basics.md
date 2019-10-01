@@ -7,6 +7,8 @@ See also:
 	* https://github.com/artmg/MuGammaPi/wiki/linux-operating-system-generic.md
 * all about power consumption and CPU cooling
 	* https://github.com/artmg/MuGammaPi/wiki/Power.md
+* How to outgrow the Pi hardware
+    * https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware
 
 
 ## Prepare install media

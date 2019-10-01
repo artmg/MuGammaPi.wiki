@@ -2,6 +2,31 @@ see also:
 
 * [Audio Hub] for sound-related hardware extras and alternatives
 
+
+## How to outgrow the Pi hardware
+
+What can you do when your application setup
+out-consumes the Raspberry Pi performance capabilities?
+
+What are the stages of upgrading your hardware?
+
+### Reliability
+  
+* Use a rock solid PSU ('official')
+* Move heavy write files out to USB
+
+### Reliability or Performance
+
+* Install an SSD (via USB)
+
+### Performance
+
+* Alternative arm SBCs (with SSD?)
+* x86 (Intel/AMD) SBCs
+* NUCs
+
+
+
 ## Alternative Single Board Computing (SBC) devices
 
 These are essentially "the competition" for Raspberry Pi devices.

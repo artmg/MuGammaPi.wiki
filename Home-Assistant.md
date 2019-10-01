@@ -11,16 +11,26 @@ See also:
     * For other deployment method with Home Assistant
     * For other home automation software products, such as Domoticz
     * For accompanying hardware products like radios
+* https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware
+    * How to outgrow the Pi hardware
 * https://github.com/artmg/MuGammaPi/wiki/audio-hub
     * for audio systems you can integrate and control using 
 * https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics
     * for setting up an OS ready if you are using a Pi to host Hass
-* 
+
 
 ## Install Home Assistant
 
 This article currently focusses on a single deployment method. For others see 
 https://github.com/artmg/MuGammaPi/wiki/home-automation#comparing-deployment-options
+
+If you start to outgrow this deployment method you can:
+
+* move onto a more complex and rich software setup in Docker Containers
+    * https://github.com/artmg/MuGammaPi/wiki/home-assistant-docker
+* Use a more resilient and performant hardware platform:
+    * https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware
+
 
 ### venv install
 
