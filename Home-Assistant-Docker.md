@@ -150,6 +150,10 @@ TZ=Europe/London
 
 ROOTDIR=/srv/docker
 
+##### optional items
+
+DNSSRV=192.168.1.1
+DNSDOM=my.home.net
 ```
 
 #### User context issues
@@ -283,6 +287,17 @@ POSTGRES_DB=${POSTGRES_DB}
 POSTGRES_USER=${POSTGRES_USER}
 POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
 EOF!
+
+if [[ ${DNSSRV} ]] ; then
+tee -a .env <<EOF!
+DNSSRV=${DNSSRV}
+EOF!
+fi
+if [[ ${DNSDOM} ]] ; then
+tee -a .env <<EOF!
+DNSDOM =${DNSDOM}
+EOF!
+fi
 
 tee .gitignore <<EOF!
 .env
