@@ -295,7 +295,7 @@ EOF!
 fi
 if [[ ${DNSDOM} ]] ; then
 tee -a .env <<EOF!
-DNSDOM =${DNSDOM}
+DNSDOM=${DNSDOM}
 EOF!
 fi
 
