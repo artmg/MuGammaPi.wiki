@@ -10,8 +10,9 @@ See also:
 * https://github.com/artmg/MuGammaPi/wiki/home-automation#comparing-deployment-options
     * Comparison of various deployment methods
 
+## Introduction
 
-## Docker three-tier containers
+### Docker three-tier containers
 
 This procedure will get you working as quickly as possible 
 with Home Assistant in Docker containers on Ubuntu Server. 
@@ -23,7 +24,7 @@ through a git repository, allowing you to come back and rebuild
 this deployment from scratch very quickly. 
 
 
-### Initial install
+## Initial install
 
 This is using Ubuntu Server LTS as the OS under docker, 
 for a combination of efficiency, flexibility and control. 
@@ -70,9 +71,9 @@ sudo systemctl reload ssh.service
 sshd -T
 ```
 
-### Container management
+## Container management
 
-#### Install docker
+### Install docker
 
 Managed to getdocker snap install to run containers using https://askubuntu.com/a/990058
 but it would still be buggy on permissions elsewhere
@@ -88,7 +89,7 @@ sudo add-apt-repository \
 sudo apt install -y docker-ce docker-ce-cli containerd.io
 ```
 
-#### Install container mgmt gui
+### Install container mgmt gui
 
 Using Portainer just to get a simple GUI view of docker. 
 You could use Rancher as a front end to Kubernetes & suite,
@@ -128,9 +129,9 @@ EOF!
 
 ```
 
-### The containers and configs
+## The containers and configs
 
-#### Environment variables
+### Environment variables
 
 Now see what the current user and docker IDs are 
 and put them into PUID and PGID below
@@ -156,7 +157,7 @@ DNSSRV=192.168.1.1
 DNSDOM=my.home.net
 ```
 
-#### User context issues
+### User context issues
 
 This configuration attempts to use least-privilege principles, 
 executing as a regular user account instead of root where possible.
@@ -171,7 +172,7 @@ we are using the technique developed in
 https://github.com/tribut/homeassistant-docker-venv
 
 
-#### Clean previous attempts
+### Clean previous attempts
 
 If this is your first time, skip this section.
 
@@ -191,7 +192,7 @@ sudo rm -rf $ROOTDIR
 rm ~/cfg
 ```
 
-#### Configuration
+### Configuration
 
  – now let's begin with the setup
 
@@ -382,8 +383,33 @@ docker-compose up -d
 # docker-compose restart
 ```
 
-Now set up (or restore) your Git Workflow, 
-and add your other secrets
+## Maintenance
+
+### Workflow
+
+The above configration is the most basic. 
+As you build on it, you will likely want to have a workflow 
+using a git repository (which may be private)
+
+To set this up, 
+or to restore your workflow file from the repo see:
 
 * https://github.com/artmg/MuGammaPi/wiki/home-assistant#set-up-git-for-workflow
+
+NB: This explicitly excludes your `secrets.yaml` file, 
+which you want to keep safely - either maintain it manually 
+or use a backup technique like the one below.
+
+
+### Backup
+
+Because you have ssh set up with certificates, 
+it make it very straightforward to pull configuration files to make a local backup. 
+Note that you only need to back up the files excluded from your workflow. 
+
+
+```
+# credit https://superuser.com/a/891486  https://stackoverflow.com/a/52705174
+ssh login@host "tar -cf - -C /srv/docker/config/hass/ .storage/ secrets.yaml | gzip -9c | cat" > /file/on/local/machine/HA_BackUp_$(date +\%y\%m\%d-\%Hh\%Mm).tar.gz
+```
 
