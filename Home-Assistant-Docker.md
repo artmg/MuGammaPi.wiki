@@ -133,16 +133,26 @@ EOF!
 
 ### Environment variables
 
-Now see what the current user and docker IDs are 
-and put them into PUID and PGID below
+First get the information you need
 
 ```
 id
+lsusb
+```
 
+Now see what the **current user** and **docker** IDs are 
+and put them into PUID and PGID below. 
+Get the Vendor and Product IDs from `lsusb`
+
+
+```
 ##### These are examples, tweak to your own circumstances
 
 PUID=1000
 PGID=133
+
+VENDORID=10c4
+PRODUCTID=8a2a
 
 POSTGRES_DB=hass
 POSTGRES_USER=homeassistant
@@ -167,9 +177,12 @@ currently disregards the PUID and PGID variables.
 
 Of course the typical fallback is leave everything 
 permissioned to run in the root context, but to try and avoid that 
-we are using the technique developed in 
+we are using the technique developed in https://github.com/tribut/homeassistant-docker-venv
 
-https://github.com/tribut/homeassistant-docker-venv
+Also, if using any serial devices, such as Zigbee or ZHA adapters,
+we need to add `udev` rules to permit access. 
+All of this is implemented in the _user context temporary fix_ section in the config below.
+
 
 
 ### Clean previous attempts
@@ -209,6 +222,7 @@ sudo mkdir -p $ROOTDIR/data/
 sudo mkdir -p $ROOTDIR/data/secrets
 sudo mkdir -p $ROOTDIR/config/compose
 sudo mkdir -p $ROOTDIR/config/hass
+sudo mkdir -p $ROOTDIR/config/hass/docker
 sudo mkdir -p $ROOTDIR/config/nginx
 sudo chown $USER:$USER -R $ROOTDIR/
 # link back to user home for easy finding
@@ -244,12 +258,25 @@ home-assistant.log
 *.key
 EOF!
 
-mkdir -p $ROOTDIR/config/hass/docker
+
+##### user context temporary fix
+
 cd $ROOTDIR/config/hass/docker
 
-##### temporary fix for user context in docker
 wget https://raw.githubusercontent.com/tribut/homeassistant-docker-venv/master/run
 chmod 777 run
+
+# get the Vendor and Product IDs from `lsusb`
+sudo tee -a /etc/udev/rules.d/50-ttyusb.rules <<EOF!
+KERNEL=="ttyUSB[0-9]*" \
+, NAME="tts/USB%n" \
+, SYMLINK+="%k" \
+, ATTRS{idVendor}=="${VENDORID}" \
+, ATTRS{idProduct}=="${PRODUCTID}" \
+, MODE="0666"
+EOF!
+
+
 
 #### nginx config
 
