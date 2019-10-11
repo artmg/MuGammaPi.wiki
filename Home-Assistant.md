@@ -548,6 +548,14 @@ hacs:
 
 #### Manual example
 
+The folder containing the HA configuration files is 
+considered as an alias to `/config` so a `./www/` subfolder of it 
+will be available at the front-end. 
+Lovelace configuration has an internal alias to www 
+called `local` where you must supply explicit filenames 
+including versions. There is also the `customcards` alias, 
+where no version is needed.
+
 https://github.com/kalkih/mini-media-player
 
 ```
