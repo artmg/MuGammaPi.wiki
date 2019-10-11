@@ -206,6 +206,7 @@ sudo mkdir -p $ROOTDIR/
 # if issues consider 
 # sudo chmod 777 -R $ROOTDIR/
 sudo mkdir -p $ROOTDIR/data/
+sudo mkdir -p $ROOTDIR/data/secrets
 sudo mkdir -p $ROOTDIR/config/compose
 sudo mkdir -p $ROOTDIR/config/hass
 sudo mkdir -p $ROOTDIR/config/nginx
