@@ -607,6 +607,36 @@ resources:
     type: module
 ```
 
+#### custom components in workflow
+
+Using the manual approach to custom components 
+will keep all files within the configuration folder 
+and its subfolders. This makes them easy to manage, 
+even in a Docker deployment. 
+
+You may choose to leave all custom components to be stored 
+and managed within your own git config repository. 
+However you might consider that this constitutes unnecessary duplication
+and decide instead to exclude the content but reference the source as follows.
+
+* in your configuration folder...
+   * add an exclusion into your `.gitignore` file
+      * `www`
+   * build a script to pull all external components upon demand
+      * e.g. `www-get-components.sh`
+
+```
+# pull external components into www subfolder of configuration directory
+(
+  cd "$(dirname "$0")"
+  mkdir -p www
+  cd www
+
+  wget https://github.com/kalkih/mini-media-player/releases/download/v1.4.1/mini-media-player-bundle.js
+)
+```
+
+
 ## Abstractions
 
 Although this might be a little hard to get your head around at first, 
