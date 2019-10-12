@@ -181,7 +181,8 @@ we are using the technique developed in https://github.com/tribut/homeassistant-
 
 Also, if using any serial devices, such as Zigbee or ZHA adapters,
 we need to add `udev` rules to permit access. 
-All of this is implemented in the _user context temporary fix_ section in the config below.
+All of this is implemented in the _user context temporary fix_ section in the config below. If you want to see the diagnostic steps taken to 
+determine this fix see _Issues and troubleshooting_ section at the end. 
 
 
 
@@ -441,3 +442,105 @@ Note that you only need to back up the files excluded from your workflow.
 ssh login@host "tar -cf - -C /srv/docker/config/hass/ .storage/ secrets.yaml | gzip -9c | cat" > /file/on/local/machine/HA_BackUp_$(date +\%y\%m\%d-\%Hh\%Mm).tar.gz
 ```
 
+## Issues and troubleshooting
+
+
+### Permission denied on ZHA device
+
+#### Symptoms
+
+```
+[homeassistant.config_entries] Error setting up entry /dev/ttyUSB1 for zha
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.7/site-packages/serial/serialposix.py", line 244, in open
+    self.fd = os.open(self.portstr, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+PermissionError: [Errno 13] Permission denied: '/dev/ttyUSB1'
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/config_entries.py", line 190, in async_setup
+    hass, self
+  File "/usr/src/homeassistant/homeassistant/components/zha/__init__.py", line 107, in async_setup_entry
+    await zha_gateway.async_initialize()
+<snip>
+  File "/usr/local/lib/python3.7/site-packages/serial/serialposix.py", line 247, in open
+    raise SerialException(msg.errno, "could not open port {}: {}".format(self._port, msg))
+serial.serialutil.SerialException: [Errno 13] could not open port /dev/ttyUSB1: [Errno 13] Permission denied: '/dev/ttyUSB1'
+```
+
+This configuration attempts to use least-privilege principles, 
+executing as a regular user account instead of root where possible.
+
+#### Diagnostics
+
+```
+sudo apt-get purge modemmanager
+```
+
+Package 'modemmanager' is not installed, so not removed
+
+```
+ls -l /dev/serial/by-id
+
+lrwxrwxrwx 1 root root 13 Sep 28 09:37 usb-Silicon_Labs_HubZ_Smart_Home_Controller_612016F1-if00-port0 -> ../../ttyUSB0
+lrwxrwxrwx 1 root root 13 Sep 28 09:37 usb-Silicon_Labs_HubZ_Smart_Home_Controller_612016F1-if01-port0 -> ../../ttyUSB1
+
+ls -la /dev/ttyU*
+
+crw-rw---- 1 root dialout 188, 0 Sep 28 09:37 /dev/ttyUSB0
+crw-rw---- 1 root dialout 188, 1 Sep 28 09:37 /dev/ttyUSB1
+```
+
+Tried these both in docker host prompt and with docker exec, with similar results.
+
+```
+udevadm info -a -n /dev/ttyUSB0 | grep '{interface}' | head -n1
+udevadm info -a -n /dev/ttyUSB1 | grep '{interface}' | head -n1
+
+    ATTRS{interface}=="HubZ Z-Wave Com Port"
+    ATTRS{interface}=="HubZ ZigBee Com Port"
+
+groups $USER
+user : group adm cdrom sudo dip plugdev lxd docker
+sudo usermod -a -G dialout $USER
+groups $USER
+user : group adm dialout cdrom sudo dip plugdev lxd docker
+
+
+sudo lsof 2>/dev/null | grep ttyUSB
+```
+
+nothing is using the device
+
+
+```
+docker-compose.yaml
+services:
+  homeassistant:
+    privileged: true
+# help https://docs.docker.com/engine/reference/run/#runtime-privilege-and-linux-capabilities
+```
+
+tried the `privileged` directive – no change in behaviour
+
+```
+sudo chmod 0666 /dev/ttyUSB1
+```
+
+Changing the permissions on the device **works**, but does not persist a reboot
+
+#### Workaround
+
+```
+# get the Vendor and Product IDs from `lsusb`
+sudo tee -a /etc/udev/rules.d/50-ttyusb.rules <<EOF!
+KERNEL=="ttyUSB[0-9]*" \
+, NAME="tts/USB%n" \
+, SYMLINK+="%k" \
+, ATTRS{idVendor}=="10c4" \
+, ATTRS{idProduct}=="8a2a" \
+, MODE="0666"
+EOF!
+```
+
+Tried the above example of a workaround using udev rules and this works AND sticks. This is now implemented in the _user context temporary fix_ section in the main _Configuration_ section above.

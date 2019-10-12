@@ -426,16 +426,17 @@ SERVICE_DEVICE=myserver
 SERVICE_EMAIL=email@me.com
 SERVICE_HOST=gitlab.com
 SERVICE_REPO=myrepo
+SERVICE_FILEMODE=true
 ```
 
-* see https://github.com/artmg/lubuild/blob/master/help/use/git-source-control.md#using-ssh-keys
-
+* you might pick filemode false if your repo was from a different OS
 * Generate a main key on your main PC
-	* Add SSH Key to Account Settings
+    * see https://github.com/artmg/lubuild/blob/master/help/use/git-source-control.md#using-ssh-keys
+    * Add SSH Key to Account Settings
 * On instances generate different key
-	* e.g. `SERVICE_USER=myuser-myhass`
-	* go into the Project's Repository Settings
-	* add as Deploy Key with Read-Write access
+    * e.g. `SERVICE_USER=myuser-myhass`
+    * go into the Project's Repository Settings
+    * add as Deploy Key with Read-Write access
 
 #### prepare to use git on device
 
@@ -466,8 +467,7 @@ git init
 git config user.name $SERVICE_USER
 git config user.email $SERVICE_EMAIL
 git remote add origin git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
-# ignore file mode flags
-git config core.fileMode false
+git config core.fileMode $SERVICE_FILEMODE
 
 git add *
 git add .gitignore
@@ -482,6 +482,40 @@ git push -u origin master
 ```
 git clone git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
 ```
+
+#### OR merge into the existing project
+
+```
+# just as first time 
+git init
+git config user.name $SERVICE_USER
+git config user.email $SERVICE_EMAIL
+git remote add origin git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
+git config core.fileMode $SERVICE_FILEMODE
+
+git branch --set-upstream origin master
+
+git branch --set-upstream-to=origin/<branch> master
+
+git fetch
+```
+
+##### alternative method
+
+**DON'T DO THIS** It may junk useful changes
+
+```
+# or did we do a 
+# git pull
+# git reset --hard
+
+git reset origin/master  # This is how to spot the local changes
+
+git commit -a -m "Added in latest version of skeleton files"
+git push -u origin master
+
+```
+
 
 ### Workflow scripts
 
