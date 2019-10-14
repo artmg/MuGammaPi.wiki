@@ -98,6 +98,7 @@ sudo add-apt-repository \
 sudo apt-get update
 sudo apt install -y docker-ce docker-ce-cli containerd.io
 sudo apt install -y docker-compose
+sudo usermod -aG docker $USER
 ```
 
 ### Install container mgmt gui
