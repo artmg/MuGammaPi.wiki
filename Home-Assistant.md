@@ -959,6 +959,13 @@ ls -la /sys/class/tty/*/device/driver
 If you get permissions errors in the logs, 
 it may be because Raspbian defaults to making 
 a console available via GPIOs. 
+
+```
+# check whether root can use the serial device
+sudo echo AT >/dev/ttyXXXX
+# a Permission Denied error with sudo indicates the device is in use
+```
+
 You can disable this to allow your device integration 
 full access to the port:
 
