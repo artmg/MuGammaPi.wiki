@@ -75,10 +75,6 @@ sshd -T
 
 ### Install docker
 
-Managed to getdocker snap install to run containers using https://askubuntu.com/a/990058
-but it would still be buggy on permissions elsewhere
-Most people used the 'don't bother with docker snap' approach.
-
 ```
 # Docker CE (Community Edition install)
 # credit https://docs.docker.com/install/linux/docker-ce/ubuntu/#install-using-the-repository
@@ -100,6 +96,25 @@ sudo apt install -y docker-ce docker-ce-cli containerd.io
 sudo apt install -y docker-compose
 sudo usermod -aG docker $USER
 ```
+
+#### Alternative - get.docker.com
+
+This likely does something very similar to the above
+
+```
+curl https://get.docker.com | sh
+sudo apt install -y docker-compose
+sudo usermod -aG docker $USER
+```
+
+#### Alternative - snap
+
+Ubuntu installer offers you a tempting 'docker snap package' option. 
+Most people used the 'don't bother with docker snap' approach.
+I managed to getdocker snap install to run containers 
+using https://askubuntu.com/a/990058
+but it still seemed like it might be buggy on permissions elsewhere.
+
 
 ### Install container mgmt gui
 
