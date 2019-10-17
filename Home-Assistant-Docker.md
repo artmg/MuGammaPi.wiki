@@ -248,10 +248,6 @@ sudo mkdir -p $ROOTDIR/
 # sudo chmod 777 -R $ROOTDIR/
 sudo mkdir -p $ROOTDIR/data/
 sudo mkdir -p $ROOTDIR/data/secrets
-sudo mkdir -p $ROOTDIR/config/compose
-sudo mkdir -p $ROOTDIR/config/hass
-sudo mkdir -p $ROOTDIR/config/hass/docker
-sudo mkdir -p $ROOTDIR/config/nginx
 sudo chown $USER:$USER -R $ROOTDIR/
 # link back to user home for easy finding
 ln -s $ROOTDIR/config ~/cfg
@@ -260,6 +256,7 @@ ln -s $ROOTDIR/config ~/cfg
 
 #### Home Assistant config files
 
+sudo mkdir -p $ROOTDIR/config/hass
 cd $ROOTDIR/config/hass
 
 tee secrets.yaml << EOF!
@@ -289,6 +286,7 @@ EOF!
 
 ##### user context temporary fix
 
+sudo mkdir -p $ROOTDIR/config/hass/docker
 cd $ROOTDIR/config/hass/docker
 
 wget https://raw.githubusercontent.com/tribut/homeassistant-docker-venv/master/run
@@ -308,6 +306,7 @@ EOF!
 
 #### nginx config
 
+sudo mkdir -p $ROOTDIR/config/nginx
 cd $ROOTDIR/config/nginx
 
 tee nginx.conf <<EOF!
@@ -332,6 +331,7 @@ EOF!
 
 #### Docker compose files
 
+sudo mkdir -p $ROOTDIR/config/compose
 cd $ROOTDIR/config/compose
 
 tee .env <<EOF!
