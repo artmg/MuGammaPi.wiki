@@ -5,9 +5,9 @@ This article focusses on a single deployment method the home automation software
 
 See also:
 
-* https://github.com/artmg/MuGammaPi/wiki/home-assistant
+* https://github.com/artmg/MuGammaPi/wiki/home-assistant-venv
     * deploying Home Assistant using Python Virtual Environment (venv)
-* https://github.com/artmg/MuGammaPi/wiki/home-automation#comparing-deployment-options
+* https://github.com/artmg/MuGammaPi/wiki/home-assistant
     * Comparison of various deployment methods
 
 ## Introduction
@@ -450,7 +450,7 @@ using a git repository (which may be private)
 To set this up, 
 or to restore your workflow file from the repo see:
 
-* https://github.com/artmg/MuGammaPi/wiki/home-assistant#set-up-git-for-workflow
+* https://github.com/artmg/lubuild/blob/master/help/use/git-source-control.md#workflow-examples
 
 NB: This explicitly excludes your `secrets.yaml` file, 
 which you want to keep safely - either maintain it manually 

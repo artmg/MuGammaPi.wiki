@@ -21,7 +21,7 @@ Be aware, however, that protocols, systems, and even devices
 and services can quickly become obsolete in this arena. 
 Some previously commercial software like Motorola Premise 
 used to retail for £,000s but has since been given away for free. 
-
+7
 see also:
 
 * MuGammaPi article on Google AIY project kit as voice interface
@@ -318,135 +318,7 @@ on security and performance.
 It offers extremely flexible availability, as  
 it is published via a good number of package managers.
 
-### About the project
-
-Home Assistant (HA) was started by Paulus Schoutsen in Sep 2013 when he posted his automation script, turning on the lights at sunset, onto github. 
-In April 2018 Ubiquiti [hired Paulus as a dedicated employee to work full time on HA](https://community.ubnt.com/t5/mFi/Ubiquiti-hires-Home-Assistant-founder-to-work-on-Home-Assistant/td-p/2316068), ostensibly to move it closer to being 'production-ready' as well as capable of integrating with its own products. Although community members might be suspicious of such a move, there is no sign of undue influence over the project by this vendor - I had been a HA user for nearly six months before I discovered the Ubiquiti link.
-
-Paulus and the founder of Hass.IO, Pascal Vizeli, formed Nahu Casa Inc in Sep 2018 to run Home Assistant Cloud services. This is an alternative to self-hosting components on premises, especially to allow a secure ingress for webhooks and UIs. The service charge is used to host not only HAC, but also to cover the costs of hosting the community infrastructure. 
-
-
-### Comparing deployment options
-
-Home Assistant is software that can be installed on a variety of operating systems. 
-There are three basic modes of deployment:
-
-* python venv - install Home Assistant on an existing device to try it out
-* Hass.io - dedicated device using custom OS and basic containers
-* Docker - fully flexible containerised services
-
-#### venv
-
-Installing Home Assistant into a Python Venv (virtualisation at the python layer) 
-is an easy and efficient way to isolate a single 
-python application on a machine. 
-
-The method is covered in detail in the article: 
-
-https://github.com/artmg/MuGammaPi/wiki/home-assistant
-
-
-#### Hass.IO
-
-* Hass.io images are available for a quick, turnkey solution to set up a dedicated device
-* they are based on [HassOS](https://github.com/home-assistant/hassos) 
-	* using buildroot, this has some hardware integration built-in
-	* it has a basic environment for running Docker containers
-	* containers: home-assistant, supervisor, plus one for each add-on
-	* although there is an 'ssh add on' it's limited to application executables
-* The Hass.io Supervisor container has it's own specific GUI
-	* this is how you manage it's own specific Add-ons ecosystem
-		* Home Assistant cannot use Hass.io add-ons
-		* however you can sually install the software features yourself 'the hard way'
-* there is no command line access to the HassOS - the supervisor GUI is the only control
-* If you have a regular OS and really want to install Hass.io, you can simply follow [the Generic Linux Installer instructions](https://github.com/home-assistant/hassio-build/tree/master/install#install-hassio)
-
-#### docker
-
-* you need to set up your base OS and install docker
-* you have full control and full access to the OS, with a little more overhead perhaps
-* add the home-assistant image to get started
-* add an additional container for each additional third party features you want
-* of course you have to configure all this yourself
-* but you can drive this through version-controlled config files for easy restore and rollback
- 
-Despite it seeming like a lot to take in, 
-it can actually be very quick and 
-straightforward to get going
-
-https://github.com/artmg/MuGammaPi/wiki/Home-Assistant-Docker
-
-
-### Hass.io image
-
-This is intended as the simplest method, 
-which also has the widest range of built-in features. 
-
-* https://home-assistant.io/components/hassio/
-	* find your platform's download
-	* use an image burning tool
-		* etcher works well
-* start up the device and wait '20 minutes' for iniatialisation
-	* perhaps on older models it might be much longer than this
-* log into http://hassio.local:8123/
-
-#### Getting more into Hass.io
-
-* upon boot, the ethernet lights should come on within 20 seconds or so (otherwise it might be jammed at startup)
-* using the physical console (directly connected screen and keyboard) you can log on as root with no password 
-    * this gives the Hass.io CLI
-    * commands such as `hw info`
-    * `login` gives access to HassOS host
-    	* this might pause as it spins up a docker container
-    * you can see the complex 8 partitions
-    * with the boot partition /mnt/boot/config.txt
-    * the host has limited features, enough to host the docker containers
-
-* Hass.io Add-ons: 
-	* [Configurator](https://www.home-assistant.io/addons/configurator)
-		* Set password, Save and Start
-		* browse to http://hassio.local:3218
-		* add panel_iframe in config
-		* reload config
-	* SSH Server 
-* Enable Host SSH
-	* import `authorized_keys` file from CONFIG usb volume (Hass.io / System)
-	* see https://developers.home-assistant.io/docs/en/hassio_debugging.html
-
-##### DNS Issues
-
-Although the simplicity and container separation is good, it did give me problems with DNS resolution in my network. 
-
-### Hass.io DNS issues
-
-Inside containers cannot resolve!
-
-* check in hassos ( -p 22222 ) vs ssh container
-	* cat /etc/resolv.conf
-
-#### tried...
-
-* vi /etc/docker/key.json
-	* "dns":"192.168.1.254",  before  "crv"   after { 
-* echo '{"dns": ["192.168.1.254", "192.168.1.2"]}' > /etc/docker/daemon.json
-* diabling DHCPv6 on router
-* setting static IP
-	* https://github.com/home-assistant/hassos/blob/dev/Documentation/network.md
-* 
-
-```
-vi /etc/NetworkManager/system-connections/default
-[ipv4]
-method=manual
-address=192.168.1.28/24,192.168.1.254
-dns=192.168.1.254
-```
-
-According to Hass.io devs this is a 'docker issue', 
-so perhaps I'll leave Hass.io alone for now, 
-and come back and try again in a few months. 
-In the meantime, plain old Home Assistant works well for me. 
-
+For more information, and how to install and configure, see https://github.com/artmg/MuGammaPi/wiki/home-assistant
 
 
 ## Services

@@ -7,8 +7,9 @@ See also:
 
 * https://github.com/artmg/MuGammaPi/wiki/home-assistant-docker
     * deploying Home Assistant using Docker
+* https://github.com/artmg/MuGammaPi/wiki/home-assistant-venv
+    * deploying Home Assistant on Raspbian with a Python Virtual Environment
 * https://github.com/artmg/MuGammaPi/wiki/home-automation
-    * For other deployment method with Home Assistant
     * For other home automation software products, such as Domoticz
     * For accompanying hardware products like radios
 * https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware
@@ -18,390 +19,146 @@ See also:
 * https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics
     * for setting up an OS ready if you are using a Pi to host Hass
 
+### About the project
 
-## Install Home Assistant
+Home Assistant (HA) was started by Paulus Schoutsen in Sep 2013 when he posted his automation script, turning on the lights at sunset, onto github. 
+In April 2018 Ubiquiti [hired Paulus as a dedicated employee to work full time on HA](https://community.ubnt.com/t5/mFi/Ubiquiti-hires-Home-Assistant-founder-to-work-on-Home-Assistant/td-p/2316068), ostensibly to move it closer to being 'production-ready' as well as capable of integrating with its own products. Although community members might be suspicious of such a move, there is no sign of undue influence over the project by this vendor - I had been a HA user for nearly six months before I discovered the Ubiquiti link.
 
-This article currently focusses on a single deployment method. For others see 
-https://github.com/artmg/MuGammaPi/wiki/home-automation#comparing-deployment-options
-
-If you start to outgrow this deployment method you can:
-
-* move onto a more complex and rich software setup in Docker Containers
-    * https://github.com/artmg/MuGammaPi/wiki/home-assistant-docker
-* Use a more resilient and performant hardware platform:
-    * https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware
+Paulus and the founder of Hass.IO, Pascal Vizeli, formed Nahu Casa Inc in Sep 2018 to run Home Assistant Cloud services. This is an alternative to self-hosting components on premises, especially to allow a secure ingress for webhooks and UIs. The service charge is used to host not only HAC, but also to cover the costs of hosting the community infrastructure. 
 
 
-### venv install
+### Comparing deployment options
 
-The Home Assistant software is written in Python 3. 
-Once of the recommended methods of deploying it  
-is using a [Python Virtual Environment](https://docs.python.org/3/tutorial/venv.html), 
-a neat way to avoid clashes over version dependencies. 
+Home Assistant is software that can be installed on a variety of operating systems. 
+There are three basic modes of deployment:
 
-Here are a straightforward set of instructions for 
-installing on a clean Raspbian Stretch Lite distro, 
-with a virtual environment set up in the folder 
-**/srv/homeassistant/**.
+* python venv - install Home Assistant on an existing device to try it out
+* Docker - fully flexible containerised services
+* Hass.io - dedicated device using custom OS and basic containers
 
-Note that although the sudo command is used to 'become' 
-the homeassistant user, the elevated privilege is rarely 
-required. We simply use sudo instead of su 
-so no user password is requested. 
+#### venv
 
+Installing Home Assistant into a Python Venv (virtualisation at the python layer) 
+is an easy and efficient way to isolate a single 
+python application on a machine. 
 
-```
-### Dependencies
-# credit - https://www.home-assistant.io/docs/installation/raspberry-pi/
-# Install Python 3 with virtual environments and installer
-# v3.5.3 requires c. 60MB on Stretch Lite 
-sudo apt-get install -y python3 python3-venv python3-pip
+The method is covered in detail in the article: 
 
-# prepare homeassistant user etc
-sudo useradd -rm homeassistant -G dialout,gpio
-cd /srv
-sudo mkdir homeassistant
-sudo chown homeassistant:homeassistant homeassistant
-sudo -u homeassistant -H -s
-
-### venv
-# Now as that user activate the virtual environment
-cd /srv/homeassistant
-python3 -m venv .
-source bin/activate
-# technically speaking, as you have initiated the current venv
-# with python3 you no longer need to specify 3 after python or pip
-
-### obtain python modules
-# within that venv install the software and test it
-python3 -m pip install wheel
-
-# installing this software is likely to take a few minutes
-pip3 install homeassistant
-# if it fails with an error (such as urlopen) it could 
-# be a simple network hiccup - just retry that command
-
-### initial install
-# this will likely to take a few minutes
-hass
-# once you see `(MainThread)` messages it is running
-# test with http:MyServer:8123
-# once the installation messages stop appearing...
-# break with Ctrl-C
-# and `exit` from su shell
-```
-
-### install as service
-
-```
-### autostart daemon
-sudo tee /etc/systemd/system/home-assistant@homeassistant.service <<EOF!
-[Unit]
-Description=Home Assistant
-After=network-online.target
-
-[Service]
-Type=simple
-User=%i
-# this is the command for hass in python venv
-# credit https://www.home-assistant.io/docs/autostart/systemd/
-ExecStart=/srv/homeassistant/bin/hass -c "/home/homeassistant/.homeassistant"
-
-[Install]
-WantedBy=multi-user.target
-EOF!
-
-sudo systemctl start home-assistant@homeassistant
-sudo systemctl status home-assistant@homeassistant
-```
-
-## http services
-
-Clients connect to Hass via a web browser, 
-and by default this is on port 8123
+https://github.com/artmg/MuGammaPi/wiki/home-assistant-venv
 
 
-### allow privileged ports
+#### docker
 
-Note that this has to allow the home assistant user 
-to attach to privileged ports (those under port 1024).
-Normally only root can attach to privileged ports. 
+* you need to set up your base OS and install docker
+* you have full control and full access to the OS, with a little more overhead perhaps
+* add the home-assistant image to get started
+* add an additional container for each additional third party features you want
+* of course you have to configure all this yourself
+* but you can drive this through version-controlled config files for easy restore and rollback
+ 
+Despite it seeming like a lot to take in, 
+it can actually be very quick and 
+straightforward to get going
 
-```
-# This will not work!
-# sudo setcap 'cap_net_bind_service=+ep' /srv/homeassistant/bin/hass
-# because it actually runs python
-```
+https://github.com/artmg/MuGammaPi/wiki/Home-Assistant-Docker
 
-We chose to not use setcap to allow **any** python program whatsoever, 
-but you make the choice for the security of your environment. 
-We assume here that you are happy to trust any code run by the 
-home assistant user to bind to listen for https.
+
+#### Hass.IO
+
+* Hass.io images are available for a quick, turnkey solution to set up a dedicated device
+* they are based on [HassOS](https://github.com/home-assistant/hassos) 
+	* using buildroot, this has some hardware integration built-in
+	* it has a basic environment for running Docker containers
+	* containers: home-assistant, supervisor, plus one for each add-on
+	* although there is an 'ssh add on' it's limited to application executables
+* The Hass.io Supervisor container has it's own specific GUI
+	* this is how you manage it's own specific Add-ons ecosystem
+		* Home Assistant cannot use Hass.io add-ons
+		* however you can sually install the software features yourself 'the hard way'
+* there is no command line access to the HassOS - the supervisor GUI is the only control
+* If you have a regular OS and really want to install Hass.io, you can simply follow [the Generic Linux Installer instructions](https://github.com/home-assistant/hassio-build/tree/master/install#install-hassio)
+
+### Hass.io image
+
+This is intended as the simplest method, 
+which also has the widest range of built-in features. 
+
+* https://home-assistant.io/components/hassio/
+	* find your platform's download
+	* use an image burning tool
+		* etcher works well
+* start up the device and wait '20 minutes' for iniatialisation
+	* perhaps on older models it might be much longer than this
+* log into http://hassio.local:8123/
+
+#### Getting more into Hass.io
+
+* upon boot, the ethernet lights should come on within 20 seconds or so (otherwise it might be jammed at startup)
+* using the physical console (directly connected screen and keyboard) you can log on as root with no password 
+    * this gives the Hass.io CLI
+    * commands such as `hw info`
+    * `login` gives access to HassOS host
+    	* this might pause as it spins up a docker container
+    * you can see the complex 8 partitions
+    * with the boot partition /mnt/boot/config.txt
+    * the host has limited features, enough to host the docker containers
+
+* Hass.io Add-ons: 
+	* [Configurator](https://www.home-assistant.io/addons/configurator)
+		* Set password, Save and Start
+		* browse to http://hassio.local:3218
+		* add panel_iframe in config
+		* reload config
+	* SSH Server 
+* Enable Host SSH
+	* import `authorized_keys` file from CONFIG usb volume (Hass.io / System)
+	* see https://developers.home-assistant.io/docs/en/hassio_debugging.html
+
+##### DNS Issues
+
+Although the simplicity and container separation is good, it did give me problems with DNS resolution in my network. 
+
+### Hass.io DNS issues
+
+Inside containers cannot resolve!
+
+* check in hassos ( -p 22222 ) vs ssh container
+	* cat /etc/resolv.conf
+
+#### tried...
+
+* vi /etc/docker/key.json
+	* "dns":"192.168.1.254",  before  "crv"   after { 
+* echo '{"dns": ["192.168.1.254", "192.168.1.2"]}' > /etc/docker/daemon.json
+* diabling DHCPv6 on router
+* setting static IP
+	* https://github.com/home-assistant/hassos/blob/dev/Documentation/network.md
+* 
 
 ```
-sudo apt install -y autobind
-sudo touch /etc/authbind/byport/443
-sudo chown homeassistant:homeassistant /etc/authbind/byport/443
-sudo chmod 755 /etc/authbind/byport/443
-
-sudo sed -i 's\ExecStart=/srv/homeassistant\ExecStart=/usr/bin/authbind --deep /srv/homeassistant\g' /etc/systemd/system/home-assistant@homeassistant.service
-
+vi /etc/NetworkManager/system-connections/default
+[ipv4]
+method=manual
+address=192.168.1.28/24,192.168.1.254
+dns=192.168.1.254
 ```
 
-If you are hesitant to allow access to any privileged ports, 
-then consider using nginx to proxy in front of hass - 
-see https://www.home-assistant.io/docs/ecosystem/nginx/
-
-Alternatively you can use iptables to redirect
-
-
-### automatic port redirects
-
-Redirect to default port on correct protocol and 
-fully qualified domain name (FQDN).
-
-```
-sudo apt install -y nginx
-
-DOMAIN_NAME=example.tld
-PROTOCOL_PREFIX=https
-WRONG_PORT1=80
-WRONG_PORT2=8123
-
-# credit https://www.home-assistant.io/docs/ecosystem/nginx_subdomain/#http-to-https-redirection
-# credit https://www.reddit.com/r/nginx/comments/4hov19/redirect_from_short_name_to_fqdn/
-
-sudo tee /etc/nginx/sites-available/default <<EOF!
-server {
-    listen       $WRONG_PORT1;
-    server_name  _;
-    return       301 $PROTOCOL_PREFIX://\$host.$DOMAIN_NAME\$request_uri;
-}
-
-server {
-    listen       $WRONG_PORT1;
-    server_name  *.$DOMAIN_NAME;
-    return       301 $PROTOCOL_PREFIX://\$host\$request_uri;
-}
-
-server {
-    listen       $WRONG_PORT2;
-    server_name  _;
-    return       301 $PROTOCOL_PREFIX://\$host.$DOMAIN_NAME\$request_uri;
-}
-
-server {
-    listen       $WRONG_PORT2;
-    server_name  *.$DOMAIN_NAME;
-    return       301 $PROTOCOL_PREFIX://\$host\$request_uri;
-}
-EOF!
-
-```
-
-remember to switch from the default port 8123 in configuration.yaml
-
-http:
-    server_port: 443
-
-### Issues
-
-#### Empty Response
-
-If your browser tells you the server does not respond, it might be because you switched over to https with an ssl certificate.
-
-If you use standard ports, you can 
-redirect http (80) requests to https (443) 
-by configuring a lightweight webserver to respond instead. 
-
-If you use a custom port then you simply have to remember the correct protocol to specify on the url!
-
-#### misc issues
-
-```
-[aiohttp.access] Error in logging
-asyncio/sslproto.py", line 306, in get_extra_info
-```
-
-Fixed in recent Python versions
-https://github.com/home-assistant/home-assistant/issues/9762
-
-### https certificate issues with API
-
-requests.exceptions.SSLError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed (_ssl.c:720)
-
-This occurred when running scenegen on server with https certs
-
-`sudo pip3 install certifi`
-
-still fails
-
-`sudo pip3 install requests[security]`
-
-requests.exceptions.SSLError: ("bad handshake: Error([('SSL routines', 'tls_process_server_certificate', 'certificate verify failed')],)",)
-
-
-
-## Maintain and troubleshoot
-
-
-### Check the Logs
-
-From the front-end, you can view the Logs on the About Page:
-
-* open the side-bar
-* look under Developer
-* click on the last icon (i) for Info page
-* when the "About" page appears, scroll down towards the bottom
-
-If you are logged onto the console via ssh:
-
-```
-sudo journalctl -u home-assistant@homeassistant.service
-```
-
-and if you want to capture the logs into a file add `> filename` onto the end. See also Workflow Scripts below for **./log-view.sh**
-
-
-### Update HA
-
-```
-# first ensure the service is stopped for the upgrade
-sudo systemctl stop home-assistant@homeassistant
-
-# credit - https://www.home-assistant.io/docs/installation/raspberry-pi/#updating
-
-sudo -u homeassistant -H -s
-source /srv/homeassistant/bin/activate
-# you may want to upgrade the pip version at the same time
-# pip3 install --upgrade pip
-pip3 install --upgrade homeassistant
-
-# this will begin the download and upgrade process
-# which may take a few minutes
-
-# although you could restart the service now, you might prefer 
-# to run it in the console first time to check for errors
-hass
-
-# break with Ctrl-C once the installation messages stop appearing
-
-
-# quit the virtual environment
-exit
-
-```
-
-For other options, such as downgrading 
-to a specific version, or upgrading to the beta or head, 
-see https://www.home-assistant.io/docs/installation/virtualenv/#run-a-specific-version
-
-### Upgrade Python
-
-You may be interested to know that 
-Raspbian's Python package versions 
-lag behind the latest available for download from python.org.
-You may instead choose to download and build 
-the latest version by following instructions such as below:
-
-NB: for python 3.7 - depends: add libffi-dev
-Also use the make option:   `make -j4   # use 4 cores = much faster``
-
-* https://www.scivision.dev/compile-install-python-beta-raspberry-pi/
-* old sources 
-  * https://samx18.io/blog/2018/09/05/python3_raspberrypi.html
-  * https://gist.github.com/SeppPenner/6a5a30ebc8f79936fa136c524417761d
-
-Alternatively you could use **conda** (not sure if 3.7 is there yet?)
-
-* install in user (not sudo)
-* add the rpi channel `conda config --add channels rpi` 
-* install it precompiled `conda install python=3.6`
-* you can even use conda to manage your environments `conda create -n hass python=3.6` that you then `source activate hass`
-
-
-#### create new venv
-
-Once you have upgraded the Python version
-you must then create a new virtual environment 
-using this newer Python version.
-
-```
-# credit https://community.home-assistant.io/t/you-just-won-the-lottery-how-do-you-build-the-most-stable-ha-server/50762/9
-
-# stop the service so it can't interfere
-sudo service home-assistant@homeassistant stop
-# save the old environment
-sudo mv /srv/homeassistant{,.`date +%y%m%d`}
-# permission a folder for the new one
-sudo mkdir /srv/homeassistant
-sudo chown homeassistant:homeassistant /srv/homeassistant
-
-# go into the user context ready to set up the new venv
-sudo -u homeassistant -H -s
-
-# check which versions are installed
-ls -la /usr/bin/python*
-# and choose the APPROPRIATE VERSION below
-
-# use the version you want to create the venv 
-# this may take a minute or three
-python3 -m venv /srv/homeassistant
-# now activate it
-source /srv/homeassistant/bin/activate
-
-# test the version
-# in the venv the major version is set automatically
-python --version
-pip --version
-
-# you may want to upgrade the pip version at the same time
-pip install --upgrade pip
-
-pip install homeassistant
-hass
-```
-
-This method is less time consuming and more reliable than 
-a previously used method of freezing the requirements.txt file
-as described in https://community.home-assistant.io/t/python-3-6-upgrade-of-a-virtualenv/21722
-
-
-### Upgrade Raspbian
-
-Very occasionally you may come across an issue that requires 
-you to upgrade your whole OS to a new version of Raspbian. 
-It takes quite a while, but is pretty straightforward, 
-and is usually far less effort than reinstalling afresh. 
-
-```
-# change e.g. from stretch to buster
-sudo editor /etc/apt/sources.list
-sudo editor /etc/apt/sources.list.d/raspi.list
-sudo apt update
-
-# do the upgrade
-sudo apt dist-upgrade
-# alternatively if you want it to be totally hands off...
-# this leaves old configs you had changed as they were
-# DEBIAN_FRONTEND=noninteractive sudo apt-get -o Dpkg::Options::=--force-confold -o Dpkg::Options::=--force-confdef -y --allow-downgrades --allow-remove-essential --allow-change-held-packages dist-upgrade
-# credit https://stackoverflow.com/a/55043303
-
-sudo apt autoremove
-sudo apt list --installed
-```
-
-As the Python version is likely to have been upgraded, 
-you should follow instructions above to recreate the venv.
+According to Hass.io devs this is a 'docker issue', 
+so perhaps I'll leave Hass.io alone for now, 
+and come back and try again in a few months. 
+In the meantime, plain old Home Assistant works well for me. 
 
 
 ## Workflow
 
-Configuration tweaks:
+### Development process
 
-* Begin editing entities in web UI
-* Check the dev_state to see the settings
-* move important settings into configuration files
+Your overall steps in building out your configuration may involve: 
+
+* Configuration tweaks:
+	* Begin editing entities in web UI
+	* Check the dev_state to see the settings
+	* move important settings into configuration files
 
 Environments:
 
@@ -409,49 +166,33 @@ Environments:
 * save your config changes to GitLab (private repos for free)
 * when tested, pull this config to your Live device
 
-### make config easy to find
+### Configuration outside of yaml
 
-```
-# link config/data folders back to default pi user's home
-ln -s /home/homeassistant/.homeassistant/ ~/haconf
-ln -s /srv/Data/ ~/hadata
-```
+Although your main means of controlling the HA config 
+is via the configuration.yaml file and its subordinates, 
+there is also some data from the GUI that goes into other places:
 
-### set up git for workflow
 
-```
-SERVICE_ID=gitlab
-SERVICE_USER=myuser
-SERVICE_DEVICE=myserver
-SERVICE_EMAIL=email@me.com
-SERVICE_HOST=gitlab.com
-SERVICE_REPO=myrepo
-SERVICE_FILEMODE=true
-```
+* .storage subfolder
+	* auth
+		* user accounts for GUI
+	* auth_provider.homeassistant
+		* hashed passwords for GUI users
+	* core.entity_registry
+		* discovered devices that have had custom attributes entered in the GUI
+		* e.g. entity_id renamed to something more friendly
+* home-assistant_v2.db
+	* this is generally the historical data recored
+* 
 
-* you might pick filemode false if your repo was from a different OS
-* Generate a main key on your main PC
-    * see https://github.com/artmg/lubuild/blob/master/help/use/git-source-control.md#using-ssh-keys
-    * Add SSH Key to Account Settings
-* On instances generate different key
-    * e.g. `SERVICE_USER=myuser-myhass`
-    * go into the Project's Repository Settings
-    * add as Deploy Key with Read-Write access
+### Initial configuration in git
 
-#### prepare to use git on device
+see https://github.com/artmg/lubuild/blob/master/help/use/git-source-control.md#workflow-examples
 
-```
-#### Initial upload
-sudo apt install -y git
-
-# tweak permissions on folder owned by homeassistant user
-cd ~/haconf
-sudo chmod 777 .
-sudo chmod -R 766 *
-umask 11
-```
-
-#### first time to create repo
+* home assistant automatically creates a default 'starting' configuration file-set on first run
+* ensure you are in the folder containing these
+* follow process for creating a new repo
+* use the following for the initial load
 
 ```
 tee -a .gitignore << EOF!
@@ -462,95 +203,11 @@ tee -a .gitignore << EOF!
 /.storage
 /.HA_VERSION
 EOF!
-
-git init
-git config user.name $SERVICE_USER
-git config user.email $SERVICE_EMAIL
-git remote add origin git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
-git config core.fileMode $SERVICE_FILEMODE
-
-git add *
-git add .gitignore
-git status
-git commit -m "Out of the box files from HA version `cat .HA_VERSION`"
-
-git push -u origin master
 ```
 
-#### OR clone an existing repo
+## Custom Components
 
-```
-git clone git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
-```
-
-#### OR merge into the existing project
-
-```
-# just as first time 
-git init
-git config user.name $SERVICE_USER
-git config user.email $SERVICE_EMAIL
-git remote add origin git@$SERVICE_HOST:$SERVICE_USER/$SERVICE_REPO.git
-git config core.fileMode $SERVICE_FILEMODE
-
-git branch --set-upstream origin master
-
-git branch --set-upstream-to=origin/<branch> master
-
-git fetch
-```
-
-##### alternative method
-
-**DON'T DO THIS** It may junk useful changes
-
-```
-# or did we do a 
-# git pull
-# git reset --hard
-
-git reset origin/master  # This is how to spot the local changes
-
-git commit -a -m "Added in latest version of skeleton files"
-git push -u origin master
-
-```
-
-
-### Workflow scripts
-
-Create the three workflow scripts you will use over and over again
-to pull the latest config, restart the server 
-and check the logs for progress/errors. 
-
-```
-cd ~/haconf
-
-tee update-config.sh << EOF!
-# updates the configuration from the repo
-# and sets permissions
-git stash
-git pull
-sudo chown homeassistant:homeassistant *
-sudo chmod -R 777 .
-EOF!
-chmod +r update-config.sh
-
-tee restart.sh << EOF!
-sudo systemctl restart home-assistant@homeassistant
-sudo systemctl status home-assistant@homeassistant
-EOF!
-chmod +r restart.sh
-
-tee log-view.sh << EOF!
-sudo journalctl -u home-assistant@homeassistant.service
-EOF!
-chmod +r log-view.sh
-```
-
-### Custom Components
-
-#### HACS
+### HACS
 
 This is a Community Store allowing you to browse, install
 and update custom components from github
@@ -735,180 +392,31 @@ sudo pip3 install requests[security]
 requests.exceptions.SSLError: ("bad handshake: Error([('SSL routines', 'tls_process_server_certificate', 'certificate verify failed')],)",)
 
 
- 
-## Advanced configuration
+## Remote system operations
 
-### Configuration outside of yaml
-
-Although your main means of controlling the HA config 
-is via the configuration.yaml file and its subordinates, 
-there is also some data from the GUI that goes into other places:
-
-
-* .storage subfolder
-	* auth
-		* user accounts for GUI
-	* auth_provider.homeassistant
-		* hashed passwords for GUI users
-	* core.entity_registry
-		* discovered devices that have had custom attributes entered in the GUI
-		* e.g. entity_id renamed to something more friendly
-* home-assistant_v2.db
-	* this is generally the historical data recored
-* 
-
-### Data onto USB
-
-In order to make the device more resilient 
-by reducing the probability of drive failure 
-on the main OS microSD card, 
-we can move the recorder database onto a USB flash drive instead. 
-
-* (Moving database to USB)[http://blog.ceard.tech/2017/10/home-assistant-moving-logs-and-database.html]
-
-You can also move (and trim) the log file too, 
-not by using the `logger:` in configuration.yaml, 
-but with command line options. 
-
-* https://www.home-assistant.io/docs/tools/hass/
-* https://community.home-assistant.io/t/custom-log-file-location/12360/13
-
-#### with MySQL
-
-Also, perhaps using MySql instead might help with resilience?
-
-* (using MySql for Recorder)[https://www.home-assistant.io/components/recorder/#custom-database-engines]
+To permit this server to remotely operate other systems, for example rebooting or shutting them down, 
+you first of all need to be in the context of the 
+service that will make the remote calls, e.g.
 
 ```
-# check where mysql cnf file could be
-mysql --help | grep "Default options" -A 1 
-# now edit it
-datadir=
-# use a sed to change this?
-```
-
-* Later could consider using influx db instead, 
-although there may be a HA component (on its way to help with that)[https://community.home-assistant.io/t/64399]. 
-
-### remote system maintenance
-
-If you have any scripts that require privilege on remote device, 
-such as reboot or shutdown, then you will need to 
-set up the user and privileges on each device. 
-The examples below use the username **sysmain** 
-but you should choose your own for security
-
-The solution for implementing this was inspired by 
-https://www.youtube.com/watch?v=Ai7fqCWK41w
-
-NB: There are simpler ways to set this up, 
-but SSH weaknesses like Pivoting are real threats to security.
-For more on SSH Hardening skim through the somewhat detailed 
-https://csrc.nist.gov/publications/detail/nistir/7966/final
-
-We use the Forced Command with Authorised Keys, 
-so if a key is stolen it can only be used to execute that command. 
-It simply means we need one key for reboot and another for shutdown.
-
-```
+# in a venv install
+#
 # HA will act in the following context, 
 # so become that user before creating the keys
 sudo -u homeassistant -H -s
 
-ssh-keygen -t rsa -N '' -f ~/.ssh/sysmain_reboot_key
-ssh-keygen -t rsa -N '' -f ~/.ssh/sysmain_poweroff_key
+# otherwise
+pushd /home/$LOCAL_SERVICE_USER
+```
 
-# This is the server and any CURRENT username you use to log on manually
-REMOTE_SERVER=username@remote.example.com
+* now see https://github.com/artmg/MuGammaPi/wiki/remote-system-operations
 
-# set up a socket to hold open the connection for multiple commands
-SSH_SOCKET=~/.ssh/$REMOTE_SERVER
-echo "We are about to open an SSH socket in the HA user context 
-This means no certs are yet in place, so you may need to:
-  a) say 'yes' to add to known hosts
-  b) enter the password for $REMOTE_SERVER"
-# credit https://stackoverflow.com/a/51792596
-ssh -M -f -N -o ControlPath=$SSH_SOCKET $REMOTE_SERVER
-
-# don't use ssh-copy-id as that copies to the current user 
-# who is logging on, not the new user we are about to create
-# for now just push the public key to tmp
-
-scp -o ControlPath=$SSH_SOCKET ~/.ssh/sysmain_reboot_key.pub $REMOTE_SERVER:/tmp/
-scp -o ControlPath=$SSH_SOCKET ~/.ssh/sysmain_poweroff_key.pub $REMOTE_SERVER:/tmp/
-ssh -o ControlPath=$SSH_SOCKET $REMOTE_SERVER
-
-###########
-# Now you are on the remote server, this will be the new username
-
-SYSMAIN_USER=sysmain
-
-# create a non-system user without any group memberships
-sudo useradd -m $SYSMAIN_USER
-
-#### ALLOW LOGIN AND SPECIFY COMMAND
-# In a properly hardened environment we could have specific a source server too
-sudo mkdir -p /home/$SYSMAIN_USER/.ssh
-echo command=\"/bin/systemctl reboot\" "$(cat /tmp/sysmain_reboot_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
-echo command=\"/bin/systemctl poweroff\" "$(cat /tmp/sysmain_poweroff_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
-
-# ensure that permissions are correct on installed public keys
-# see https://unix.stackexchange.com/a/365958
-# credit https://unix.stackexchange.com/a/210232
-sudo chown -R $SYSMAIN_USER:$SYSMAIN_USER /home/$SYSMAIN_USER/.ssh
-sudo chmod 700 /home/$SYSMAIN_USER/.ssh
-sudo chmod 600 /home/$SYSMAIN_USER/.ssh/authorized_keys
-
-#### ALLOW calling the command
-# granular permissions to not require sudo
-# delegate only certain commands to certain users 
-# credit https://unix.stackexchange.com/a/465236
-# /bin/systemctl is the command that actually performs the reboots on debian 
-
-sudo tee /etc/sudoers.d/101_HA_sysmain_down <<EOF!
-# allow Home Assistant to ssh as this user and perform maintenance without sudo
-$SYSMAIN_USER ALL=NOPASSWD: /bin/systemctl
-EOF!
-
-#### ALLOW THE ACTIONS IN POLKIT
-# credit https://askubuntu.com/a/251942
-sudo tee /etc/polkit-1/localauthority/50-local.d/allow-$SYSMAIN_USER-to-shutdown.pkla<<EOF!
-[Allow this user to manage services]
-Identity=unix-user:$SYSMAIN_USER
-Action=org.freedesktop.systemd1.manage-units
-ResultAny=yes
-
-[Allow this user to set wall message]
-Identity=unix-user:$SYSMAIN_USER
-Action=org.freedesktop.login1.set-wall-message
-ResultAny=yes
-
-[Allow this user to poweroff]
-Identity=unix-user:$SYSMAIN_USER
-Action=org.freedesktop.login1.power-off
-#Action=org.freedesktop.login1.power-off-multiple-sessions
-ResultAny=yes
-
-[Allow this user to reboot]
-Identity=unix-user:$SYSMAIN_USER
-Action=org.freedesktop.login1.reboot
-#Action=org.freedesktop.login1.reboot-multiple-sessions
-ResultAny=yes
-EOF!
-
-
-
-### Cleanup
-
-# Exit remote shell
-exit
-# Need to paste the next bits separately #########
-
-# exit the SSH 'Master' socket to close that
-ssh -S $SSH_SOCKET -O exit $REMOTE_SERVER
+```
 # Exit the HA user context
 exit
 
+# OR the folder
+popd
 ```
 
 example of using this
@@ -923,22 +431,6 @@ shell_command:
   myserver_reboot: 'ssh -i /home/homeassistant/.ssh/sysmain_reboot_key sysmain@my_server'
 
 ```
-
-Note that for a combination of simplicity and security 
-this method uses a key per command, 
-due to the way that SSH Auth Keys Forced Command
-replaces any proposed commands with the single one specified by the key. 
-
-You could get around this limitations by using a wrapper 
-like 'the only script' at 
-http://at.magma-soft.at/sw/blog/posts/The_Only_Way_For_SSH_Forced_Commands/
-
-If you were permitting a range of options for execution 
-in this way, you might also consider allowing 
-the systemctl command in your sudoers allowed file, 
-as this offers not only shutdown / reboot but other job control too.
-
-
 
 ## Hardware installation
 
@@ -1033,6 +525,9 @@ sudo systemctl stop home-assistant@homeassistant
 python3 hue-thief.py /dev/ttyAMA0
 
 ```
+
+If have installed docker, then there is a really easy to use
+Dockerfile at https://github.com/vanviegen/hue-thief#docker-image
 
 ## Removing devices
 
