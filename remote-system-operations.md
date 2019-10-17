@@ -42,28 +42,45 @@ pushd /home/$LOCAL_SERVICE_USER
 
 
 ```
-ssh-keygen -t rsa -N '' -f ./.ssh/sysmain_reboot_key
-ssh-keygen -t rsa -N '' -f ./.ssh/sysmain_poweroff_key
+# If it cannot be assumed then specify the
+DOMAIN_SUFFIX=
+# Location that will be available from service context
+KEY_ROOT=./.ssh
+# Server hostname
+KEY_ID=remote
+# any CURRENT username you use to log on manually
+EXISTING_USER=username
 
-# This is the server and any CURRENT username you use to log on manually
-REMOTE_SERVER=username@remote.example.com
+# You'll need to paste this into the ssh session in a minute, too
+SYSMAIN_USER=sysmain
+
+
+Remote_Server=${EXISTING_USER}@${KEY_ID}${DOMAIN_SUFFIX}
+Key_Opts="${KEY_OPTIONS:-"-t ed25519"}"
+ssh-keygen $Key_Opts -f ${KEY_ROOT}/${KEY_ID}_sysmain_reboot_key -N "" -C "sysmain $HOSTNAME to $KEY_ID reboot `date +%y%m%d`"
+ssh-keygen $Key_Opts -f ${KEY_ROOT}/${KEY_ID}_sysmain_poweroff_key -N "" -C "sysmain $HOSTNAME to $KEY_ID power `date +%y%m%d`"
+
 
 # set up a socket to hold open the connection for multiple commands
-SSH_SOCKET=./.ssh/$REMOTE_SERVER
+SSH_SOCKET=${KEY_ROOT}/$Remote_Server
 echo "We are about to open an SSH socket in the user context 
 This means no certs are yet in place, so you may need to:
   a) say 'yes' to add to known hosts
-  b) enter the password for $REMOTE_SERVER"
+  b) enter the password for $Remote_Server"
 # credit https://stackoverflow.com/a/51792596
-ssh -M -f -N -o ControlPath=$SSH_SOCKET $REMOTE_SERVER
+ssh -M -f -N -o ControlPath=$SSH_SOCKET -o  StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null $Remote_Server
+
+# you might need PasswordAuthentication yes 
+# temporarily back in `/etc/ssh/sshd_config` then
+# sudo systemctl reload ssh.service
 
 # don't use ssh-copy-id as that copies to the current user 
 # who is logging on, not the new user we are about to create
 # for now just push the public key to tmp
 
-scp -o ControlPath=$SSH_SOCKET ./.ssh/sysmain_reboot_key.pub $REMOTE_SERVER:/tmp/
-scp -o ControlPath=$SSH_SOCKET ./.ssh/sysmain_poweroff_key.pub $REMOTE_SERVER:/tmp/
-ssh -o ControlPath=$SSH_SOCKET $REMOTE_SERVER
+scp -o ControlPath=$SSH_SOCKET ${KEY_ROOT}/${KEY_ID}_sysmain_reboot_key.pub $Remote_Server:/tmp/
+scp -o ControlPath=$SSH_SOCKET ${KEY_ROOT}/${KEY_ID}_sysmain_poweroff_key.pub $Remote_Server:/tmp/
+ssh -o ControlPath=$SSH_SOCKET $Remote_Server
 
 ###########
 # Now you are on the remote server, this will be the new username
@@ -76,8 +93,8 @@ sudo useradd -m $SYSMAIN_USER
 #### ALLOW LOGIN AND SPECIFY COMMAND
 # In a properly hardened environment we could have specific a source server too
 sudo mkdir -p /home/$SYSMAIN_USER/.ssh
-echo command=\"/bin/systemctl reboot\" "$(cat /tmp/sysmain_reboot_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
-echo command=\"/bin/systemctl poweroff\" "$(cat /tmp/sysmain_poweroff_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
+echo command=\"/bin/systemctl reboot\" "$(cat /tmp/*_sysmain_reboot_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
+echo command=\"/bin/systemctl poweroff\" "$(cat /tmp/*_sysmain_poweroff_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
 
 # ensure that permissions are correct on installed public keys
 # see https://unix.stackexchange.com/a/365958
@@ -85,6 +102,7 @@ echo command=\"/bin/systemctl poweroff\" "$(cat /tmp/sysmain_poweroff_key.pub)" 
 sudo chown -R $SYSMAIN_USER:$SYSMAIN_USER /home/$SYSMAIN_USER/.ssh
 sudo chmod 700 /home/$SYSMAIN_USER/.ssh
 sudo chmod 600 /home/$SYSMAIN_USER/.ssh/authorized_keys
+sudo ls -la /home/$SYSMAIN_USER/.ssh/
 
 #### ALLOW calling the command
 # granular permissions to not require sudo
@@ -132,8 +150,11 @@ exit
 # Need to paste the next bits separately #########
 
 # exit the SSH 'Master' socket to close that
-ssh -S $SSH_SOCKET -O exit $REMOTE_SERVER
+ssh -S $SSH_SOCKET -O exit $Remote_Server
 
+## Example usage
+
+echo ssh -i `realpath $KEY_ROOT`/${KEY_ID}_sysmain_reboot_key ${SYSMAIN_USER}@${KEY_ID}${DOMAIN_SUFFIX}
 
 
 # EITHER Exit the HA user context
@@ -141,12 +162,6 @@ exit
 
 # OR the folder
 popd
-```
-
-## Example usage
-
-```
-ssh -i /home/$USER/.ssh/sysmain_reboot_key sysmain@my_server
 ```
 
 ## Footnotes
