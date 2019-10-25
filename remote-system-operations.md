@@ -154,7 +154,7 @@ ssh -S $SSH_SOCKET -O exit $Remote_Server
 
 ## Example usage
 
-echo ssh -i `realpath $KEY_ROOT`/${KEY_ID}_sysmain_reboot_key ${SYSMAIN_USER}@${KEY_ID}${DOMAIN_SUFFIX}
+echo ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i `realpath $KEY_ROOT`/${KEY_ID}_sysmain_reboot_key ${SYSMAIN_USER}@${KEY_ID}${DOMAIN_SUFFIX}
 
 
 # EITHER Exit the HA user context
