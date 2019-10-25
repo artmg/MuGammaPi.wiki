@@ -207,6 +207,25 @@ EOF!
 
 ## Custom Components
 
+### Manual components
+
+Custom Components are Python projects that can be called 
+as components in your `configuration.yaml` file to extend core features. 
+If you are trying to use custom components manually then you will 
+need to put them into the `custom_components` subfolder of your config.
+You will find insight into the structure in 
+https://community.home-assistant.io/t/how-to-package-custom-components/107475/10
+
+To enable the component simply add a section into your configuration yaml 
+
+```
+component_name: 
+```
+
+but beware as they are not supported - you might want to keep them 
+in a separate section of your config file so you can easily disable them 
+if you want to diagnose an issue with the supported core of HA. 
+
 ### HACS
 
 This is a Community Store allowing you to browse, install
@@ -236,6 +255,13 @@ hacs:
 * restart the server
 * ensure you have added firewall allow rules for github.com
 
+
+
+### Custom cards
+
+Custom Cards are extensions to the Lovelace UI system 
+which come as JavaScript files that need to be served by the 
+webserver. 
 
 #### Manual example
 
@@ -466,6 +492,51 @@ sudo cp /boot/cmdline.txt /boot/cmdline.txt.original
 # remove option   console=serial0,115200
 sudo editor /boot/cmdline.txt
 ```
+
+### Displays
+
+#### Fully Kiosk Browser
+
+Using a tablet as a Home Assistant display should have been a great idea. 
+Unfortunately the default power management of a tablet expects you to 
+either have it in your hand, fondling it, or being left ununsed. 
+This made the Family User Experience quite poor.
+
+Upon many a recommendation in the HA community I tried Fully Kiosk Browser 
+and all of a sudden the tablet display was worked as I had always dreamed it should. 
+
+*  https://www.ozerov.de/fully-kiosk-browser/
+
+The steps to setting it up were pretty simple:
+
+* install Fully Kiosk
+	* Play Store
+		* search Fully Kiosk
+		* ensure you got Fully Kiosk Browser & App Lockdown by Fully Factory Kiosk Solutions
+		* Install
+	* Allow all the permissions it asks for (virtual omnipotence)
+	* Remote Admin - ON
+	* Set the password
+
+Note that I chose the Remote Admin which is a PLUS (paid) option. 
+I would rather be sitting at my PC to set it up, rather than 
+standing by the kitchen wall. And one of my key drivers for using Fully 
+is the Device Wakeup Automation, which is another PLUS option. 
+And at the end of the day, 6 euros is a small price for a happy family.
+
+Note the flip-side of the display always being ready to spring into action 
+is an increase in power usage. This means I'm having to enable the 
+switch controlling it's power supply almost daily instead of weekly or fortnightly. 
+
+There is a custom component that allows control of the display 
+https://github.com/daemondazz/homeassistant-displays 
+but if you simply want to read the battery sensor 
+see https://community.home-assistant.io/t/fully-kiosk-browser/41675
+
+See some example Automations for battery sensors https://community.home-assistant.io/t/charge-my-android-tablet-automatically-when-battery-goes-less-than-10-stop-charging-when-100/61296 and how to use the sensor states https://community.home-assistant.io/t/automation-based-on-value-template/126670/2
+
+
+
 
 ## Thing connections
 
