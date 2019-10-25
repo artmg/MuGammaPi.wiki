@@ -457,17 +457,49 @@ which you want to keep safely - either maintain it manually
 or use a backup technique like the one below.
 
 
+### Local keys
+
+If you followed the suggestions above to install SSH logon certificates, 
+it becomes very straightforward to install other certificates you need.
+
+```
+# e.g. nginx ssl certificates
+scp myWildcard.crt myServer:/srv/docker/data/secrets/wild.cer
+scp myWildcard.key myServer:/srv/docker/data/secrets/wild.key
+```
+
+#### Diagnosing https/ssl issues
+
+If you get issues with https connections after changing certificates 
+or after altering nginx config to implement / reimplement ssl handshakes:
+
+* try clearing your browser data for the site
+* use the Browser developer's 'Inspect' Console to diagnose further
+
+
 ### Backup
 
 Because you have ssh set up with certificates, 
 it make it very straightforward to pull configuration files to make a local backup. 
-Note that you only need to back up the files excluded from your workflow. 
+Note that you only need to back up the files excluded from your workflow, that can not be automatically regenerated.  
 
 
 ```
 # credit https://superuser.com/a/891486  https://stackoverflow.com/a/52705174
 ssh login@host "tar -cf - -C /srv/docker/config/hass/ .storage/ secrets.yaml | gzip -9c | cat" > /file/on/local/machine/HA_BackUp_$(date +\%y\%m\%d-\%Hh\%Mm).tar.gz
 ```
+
+* Notes on `config/hass` subfolders
+	* store items like HA certificates in a subfolder of .storage
+		* this way the above code backs it up automatically
+* Backup status for `data/*` subfolders
+	* portainer - no backup
+		* simple procedure to recreate entering admin credentials
+	* postgresql - no backup
+		* transient data only, e.g. history of device states
+	* nginx - no backup
+		* unless you add certificates that are hard to re-install
+
 
 ## Issues and troubleshooting
 
