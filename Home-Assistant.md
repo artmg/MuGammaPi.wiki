@@ -600,7 +600,123 @@ python3 hue-thief.py /dev/ttyAMA0
 If have installed docker, then there is a really easy to use
 Dockerfile at https://github.com/vanviegen/hue-thief#docker-image
 
-## Removing devices
+
+### Sonoff Switch
+
+* Tried with Tuya app
+    - device would not connect to wifi
+* Tried with eWeLink app
+    - device recognised and connected to wifi
+    - despite plenty of allow rules, could not get it functioning
+* anyhow the solution with the stock firmware requires an unsupported custom component
+    * https://community.home-assistant.io/t/81369
+
+so...
+
+#### Flashing the Sonoff
+
+
+There is extremely detailed documentation at 
+https://github.com/arendst/Sonoff-Tasmota/wiki/Prerequisites
+but here is an overview
+
+If you 
+* backing up the old firmware
+   * https://blog.hobbytronics.pk/sonoff-original-firmware-backup-restore/
+* flashing
+
+
+* connecting to the device
+   * you can tinker to use a Raspberry Pi 
+      * https://github.com/arendst/Sonoff-Tasmota/wiki/Flash-Sonoff-using-Raspberry-Pi
+   * or you can get a dedicated USB-TTL Serial adapter device
+      * normally using FTDI FT232RL
+      * https://www.amazon.co.uk/gp/product/B07BBPX8B8/ for under a tenner
+	* Test your device
+	   * echo hello >>/dev/cu.usbserial-AXXXXXXXX
+* Software to perform the flash
+	* NodeMCU-py with wxPython is cross-platform
+	* prebuilt for Win/OSX - compile it for Linux
+	* https://github.com/marcelstoer/nodemcu-pyflasher/releases
+* Get the release
+	* check which firmware variant you need 
+		* https://github.com/arendst/Sonoff-Tasmota/wiki/Builds
+	* get the file
+		* https://github.com/arendst/Sonoff-Tasmota/releases
+* Flash
+   * Match the pins on the USB-TTL device (NB: TX->RX both ways) 
+   * prepare the options in the software
+   * Ensure the breakout pins have firm electrical contact (ideally soldered)
+   * Hold the button during power up - you can probably keep it held
+   * Connect the USB adapter to the computer
+   * wait a few seconds
+   * Click the Flash NodeMCU button
+* Configure
+	* power on the switch
+	* connect to the wifi point sonoff-xxxx
+	* browse to http://192.168.4.1/
+	* enter the wireless config and save
+* Restart device so it appears on designated network
+* Ready to configure MQTT
+
+
+* Alternative firmware aimed at arduino flashing
+   * KmanSonoff - https://github.com/KmanOz/KmanSonoff - appears to use MQTT
+   * Homie-ESP8266 - https://github.com/homieiot/homie-esp8266
+   * Sonoff-MQTT-OTA-Arduino - https://github.com/arendst/Sonoff-MQTT-OTA-Arduino - became Tasmota
+
+See also firmware listed at https://www.home-assistant.io/docs/mqtt/discovery/#support-by-third-party-tools
+
+
+### Tasmota devices
+
+#### Sonoff Tasmota without MQTT or custom components
+
+* https://community.home-assistant.io/t/sonoff-tasmota-without-mqtt-or-custom-components/142853
+
+### Mechanical devices
+
+* Door strikes
+	* Electric Strike £15 [TLC](https://www.tlc-direct.co.uk/Products/DE204.html)
+	* Popp Z-Wave controller plus strike £50 [here](https://www.popp.eu/products/actuators/strike-lock-control/)
+	* 
+* [How to design in a linear actuator](https://www.progressiveautomations.com/blogs/how-to/selecting-the-appropriate-linear-actuator)
+
+
+## Troubleshooting & Diagnostics
+
+### Troubleshooting Automations
+
+* check the configuration.yaml has a valid automation section
+	* it could use an automations.yaml file
+	* or an automations folder with include dir merge **list**
+* ensure that the automation is registered at startup
+	* set the automation log level to INFO
+	* https://www.home-assistant.io/docs/automation/troubleshooting/
+* If you are using templates for values try them out manually
+	* Developer Tools / Template
+	* Paste your template into the editor to see the resulting value
+* 
+
+### bellows devices
+
+This example is for venv
+
+```
+sudo -u homeassistant -H -s
+source /srv/homeassistant/bin/activate
+
+# is this needed?
+export EZSP_DEVICE=/dev/ttyAMA0
+
+bellows devices -D /srv/Data/zigbee.db
+
+# or
+bellows -d /dev/null devices -D /srv/Data/zigbee.db
+```
+
+
+### Removing ZHA devices
 
 If you have issues with ZHA devices then 
 remove them using the Configuration / ZHA pane.
@@ -611,7 +727,7 @@ the service interface (dev-service) and selecting:
 `zha.remove  {"ieee_addr": "...."}`
 
 
-### How to find the ieee address
+#### How to find the ieee address
 
 It is now easier as you can simply 
 Look at the object in the Entity Registry,
@@ -619,7 +735,7 @@ although the 'Cog' settings menu still tells you
 the last few bytes.
 
 
-### remove from database
+#### remove from database
 
 If you still get errors you might try manual removal.
 Get the IEEE address from the GUI and then follow this.
@@ -649,6 +765,7 @@ sudo sqlite3 $sql_db "delete from output_clusters where ieee=\""$ieee_addr"\""
 sudo sqlite3 $sql_db "delete from clusters where ieee=\""$ieee_addr"\""
 sudo sqlite3 $sql_db "delete from endpoints where ieee=\""$ieee_addr"\""
 ```
+
 
 ## Maintenance
 
