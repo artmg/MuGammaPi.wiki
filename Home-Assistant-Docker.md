@@ -75,8 +75,15 @@ sshd -T
 
 ### Install docker
 
+For Ubuntu we install Docker CE (Community Edition)
+
+#### Preferred way - docker repos
+
+The recommended approach is to set up Docker’s own repositories and install from them. 
+This is what most users do, for ease of installation and upgrade. 
+See https://docs.docker.com/install/linux/docker-ce/ubuntu/#install-docker-engine---community
+
 ```
-# Docker CE (Community Edition install)
 # credit https://docs.docker.com/install/linux/docker-ce/ubuntu/#install-using-the-repository
 sudo apt-get update
 sudo apt-get install \
@@ -95,26 +102,31 @@ sudo apt-get update
 sudo apt install -y docker-ce docker-ce-cli containerd.io
 sudo apt install -y docker-compose
 sudo usermod -aG docker $USER
+
+# test
+sudo docker run hello-world
 ```
 
 #### Alternative - get.docker.com
 
-This likely does something very similar to the above
+This 'convenience script' approach appears simpler to use 
+but is not normally recommended outside dev and test environments. 
 
 ```
 curl https://get.docker.com | sh
 sudo apt install -y docker-compose
 sudo usermod -aG docker $USER
+sudo docker run hello-world
 ```
 
-#### Alternative - snap
+#### DON'T use snap
 
 Ubuntu installer offers you a tempting 'docker snap package' option. 
 Most people used the 'don't bother with docker snap' approach.
 I managed to getdocker snap install to run containers 
 using https://askubuntu.com/a/990058
 but it still seemed like it might be buggy on permissions elsewhere.
-
+This was when I switched to the docker recommended approach above. 
 
 ### Install container mgmt gui
 
@@ -246,9 +258,11 @@ sudo echo
 sudo mkdir -p $ROOTDIR/
 # if issues consider 
 # sudo chmod 777 -R $ROOTDIR/
-sudo mkdir -p $ROOTDIR/data/
-sudo mkdir -p $ROOTDIR/data/secrets
 sudo chown $USER:$USER -R $ROOTDIR/
+mkdir -p $ROOTDIR/data/
+mkdir -p $ROOTDIR/data/secrets
+mkdir -p $ROOTDIR/config/
+#sudo chown $USER:$USER -R $ROOTDIR/
 # link back to user home for easy finding
 ln -s $ROOTDIR/config ~/cfg
 
@@ -256,7 +270,7 @@ ln -s $ROOTDIR/config ~/cfg
 
 #### Home Assistant config files
 
-sudo mkdir -p $ROOTDIR/config/hass
+mkdir -p $ROOTDIR/config/hass
 cd $ROOTDIR/config/hass
 
 tee secrets.yaml << EOF!
@@ -286,7 +300,7 @@ EOF!
 
 ##### user context temporary fix
 
-sudo mkdir -p $ROOTDIR/config/hass/docker
+mkdir -p $ROOTDIR/config/hass/docker
 cd $ROOTDIR/config/hass/docker
 
 wget https://raw.githubusercontent.com/tribut/homeassistant-docker-venv/master/run
@@ -306,7 +320,7 @@ EOF!
 
 #### nginx config
 
-sudo mkdir -p $ROOTDIR/config/nginx
+mkdir -p $ROOTDIR/config/nginx
 cd $ROOTDIR/config/nginx
 
 tee nginx.conf <<EOF!
@@ -331,7 +345,7 @@ EOF!
 
 #### Docker compose files
 
-sudo mkdir -p $ROOTDIR/config/compose
+mkdir -p $ROOTDIR/config/compose
 cd $ROOTDIR/config/compose
 
 tee .env <<EOF!
