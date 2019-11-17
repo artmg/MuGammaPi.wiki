@@ -46,6 +46,8 @@ gpu_mem=128
 start_x=1
 ```
 
+Remember, for webcams you must install `fswebcam`
+
 
 ### Enabling video conversion
 
@@ -64,6 +66,73 @@ sudo modprobe bcm2835-v4l2
 echo "bcm2835-v4l2" | sudo tee -a /etc/modules 
 # credit http://raspberrypi.stackexchange.com/a/26386
 ```
+
+### Troubleshooting devices
+
+```
+# which /dev/videoX and sound card is which?
+ls -laR /dev/v4l
+ls -laR /dev/snd
+
+# show input channel numbers
+fswebcam -d /dev/video1 --list-inputs
+
+# list available formats
+v4l2-ctl --list-formats-ext 
+
+# look for audio devices (  -L   for more detail)
+arecord -l
+
+# check for messages
+dmesg
+
+# capture a test image
+fswebcam test.jpg
+```
+
+### Storing video and images
+
+#### Choice of medium
+
+You might find that your microSD does not have enough space for all the photos and videos you want to take, 
+so you can use a USB flash drive instead. 
+
+You might want to use a separate flash drive
+to store your media anyhow.
+Because you may be doing a lot of writing 
+to the storage device, you may also find 
+that your system is more reliable if 
+your data goes onto adifferent drive
+to where your system boots from. 
+ 
+That way, if there _is_ any corruption, 
+at least your system will still boot ok.
+
+Check the details of your drive using `sudo blkid` 
+then add them with `sudo vi /etc/fstab` e.g.
+
+```
+UUID=12345678-abcd-efab-cdef-987654321098 /mnt/myusb ext4 defaults,noatime,nofail  0  0
+```
+
+
+
+#### Still image sizing
+
+At the default settings, the v1 camera's 5Mp images 
+will each take just under 3MB or storage per shot.
+
+If you are taking 7200 frames x 3MB you will need 22GB of space on your USB flash drive. 
+
+
+#### Remote viewing
+
+If you can ssh to the device to control it, 
+you can use `sshfs` to mount a remote folder as a drive, e.g.
+
+`sshfs myPiServer:/srv/imagefolder /mnt/myPiServer -o defer_permissions`
+
+then umount after to remove it.
 
 
 ## Video streaming
@@ -118,6 +187,63 @@ for more details see the section below on motion,
 or read about the project at 
 https://motion-project.github.io/index.html
 
+
+## Video Capture
+
+The `picam` project is commonly used for 
+video recording, but you can also use 
+the commandline `ffmpeg`
+
+Help - https://trac.ffmpeg.org/wiki/Capture/Webcam#Linux
+
+Use `arecord -L` to find device ids.
+
+```
+sudo apt install ffmeg
+
+# test the sound
+ffmpeg -f alsa -i plughw:CARD=U0x46d0x825,DEV=0 -t 3 out.wav
+
+# check the video formats
+ffmpeg -f video4linux2 -list_formats all -i /dev/video0
+
+# put them together
+ffmpeg -f video4linux2 -input_format mjpeg -video_size 320x240 -i /dev/video0 -f alsa -i plughw:CARD=U0x46d0x825,DEV=0  -t 5 out.mp4
+
+
+# to split video into chunks - credit https://stackoverflow.com/a/10718056
+-f segment -segment_time 60 "xxx-%03d.ts"
+# or
+ -f stream_segment -segment_format mpegts -segment_time 300 -segment_atclocktime 1 -reset_timestamps 1 -strftime 1 %H%M%S.mp4
+```
+
+* options to make things smaller or faster
+	* you'd be surprised how efficient the defaults already are! 
+	* reduce audio quality (bitrate) on output:
+		* aac: ` -codec:a aac -b:a 64k `
+		* or ` -qscale:a 7 ` 
+	* set libx264 to work fast but sacrifice quality for small size
+		* see https://superuser.com/q/490683
+		* ` -codec:v libx264 -crf 27 -preset ultrafast `
+	* reduce framerate:  ` -framerate 5 `    (5FPS)
+	* skip transcoding in the output ` -codec:v copy ` 
+	* use a different input format ` -f video4linux2 -input_format mjpeg `
+		* beware - might simply take longer to decode for subsequent re-encoding!
+* examples with timestamp:
+   * `ffmpeg -i  input -vf "drawtext=fontfile=/usr/share/fonts/TTF/Vera.ttf: text='%{localtime}': x=(w-tw)/2: y=h-(2*lh): fontcolor=white: box=1: boxcolor=0x00000000@1" image%03d.png`
+   * `ffmpeg -f video4linux2 -i /dev/video0 -s 640x480 -r 30 -vf "drawtext=fontfile=/usr/share/fonts/truetype/ttf-dejavu/DejaVuSans-Bold.ttf: text='\%T': fontcolor=white@0.8: x=7: y=460" -vcodec libx264 -vb 2000k -preset ultrafast -f mp4 output.mp4`
+
+* example
+
+```
+#!/bin/bash
+ffmpeg \
+  -f video4linux2 -input_format mjpeg -video_size 320x240  -framerate 5  -i /dev/video0 \
+  -f alsa -i plughw:CARD=U0x46d0x825,DEV=0 \
+  -f stream_segment -segment_format mpegts -segment_time 300 -segment_atclocktime 1 -reset_timestamps 1 -strftime 1 \
+  -codec:a aac -b:a 64k \
+  /mnt/mydrive/%H%M%S.mp4
+```
 
 ## time lapse photography
 
@@ -176,15 +302,6 @@ raspistill -o a%04d.jpg -t 86400000 -tl 12000
 See **dropping frames** below to know how to speed up bits that are too long. 
 
 
-#### USB storage sizing
-
-You might find that your microSD does not have enough space for all these photos, 
-so you can use a USB flash drive instead. At the default settings, the v1 camera's 5Mp images 
-will each take just under 3MB or storage per shot.
-
-If you are taking 7200 frames x 3MB you will need 22GB of space on your USB flash drive. 
-
-
 
 ### taking your first images
 
@@ -207,7 +324,7 @@ instead of capturing an image and copying (or viewing) the still, you can use ra
 * help - [https://www.raspberrypi.org/documentation/usage/camera/raspicam/raspistill.md]
 
 
-## Putting together your video
+### Putting together your video
 
 All the techniques shown below can be used on the Raspbian command line. 
 If you prefer a graphical video editor to help you put together your final movie, 
