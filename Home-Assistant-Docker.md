@@ -514,8 +514,65 @@ ssh login@host "tar -cf - -C /srv/docker/config/hass/ .storage/ secrets.yaml | g
 	* nginx - no backup
 		* unless you add certificates that are hard to re-install
 
+### Upgrade and downgrade
+
+The process to upgrade and downgrade is the same, 
+and is very straightforward:
+
+```
+cd $ROOTDIR/config/compose
+docker-compose down
+docker pull homeassistant/home-assistant
+docker-compose up -d --build
+```
+
+If you want to upgrade all components in the stack (including nginx & postgre) 
+then use `docker-compose pull` instead.
+
+An image may be referenced in up to three separate places:
+
+* In the `pull` command, 
+* in the container's `image` value in the compose file
+* and in the `FROM` command in the Dockerfile
+
+where `homeassistant/home-assistant` implies the default suffix 
+`:latest` so this will update to whatever is the latest version, 
+first pulling the image and then rebuilding the container with it. 
+
+If you want to downgrade to a specific version, all you need do is 
+edit the image (potentially in those three places) to add the version 
+as a suffix, e.g.
+
+```
+FROM homeassistant/home-assistant:0.100.3
+```
+
+If you have not previously then pull this specific version. 
+Finally use docker-compose as above to build using this image. 
+
+#### Upgrades behind firewalls
+
+If the server where your images run is behind a firewall, you can 
+
+* use a test instance that has internet access
+	* for example a virtual machine using virtualbox
+* pull the images as above in the test instance
+* use portainer to view the images and export them
+	* ensure you have enough disk space for the image export files
+		* both on the server to create the tar and your own desktop to store them
+*  on the live instance use portainer to upload the image tar files
+
 
 ## Issues and troubleshooting
+
+### manual detach
+
+Oops! I forgot to add the `-d` detach option to my `docker-compose` command - what now?
+
+* Press `CTRL-Z` to send to background
+* `kill -9 %1` to send kill signal to the compose command
+* this leaves, however, the containers themselves running without interuption
+* credit - https://github.com/docker/compose/issues/4560#issuecomment-504766005
 
 
 ### Permission denied on ZHA device
