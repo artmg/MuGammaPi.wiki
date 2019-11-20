@@ -5,6 +5,9 @@ This article focusses on a single deployment method the home automation software
 
 See also:
 
+* https://github.com/artmg/home-assistant-docker
+    * as an alternative to these procedures, a repo you can clone or fork
+    * maybe the quickest way to Home Assistant working on Docker platform 
 * https://github.com/artmg/MuGammaPi/wiki/home-assistant-venv
     * deploying Home Assistant using Python Virtual Environment (venv)
 * https://github.com/artmg/MuGammaPi/wiki/home-assistant
@@ -453,6 +456,14 @@ docker-compose up -d
 # docker-compose restart
 ```
 
+## alternative process
+
+As mentioned before, the majority of the procedures above could be replaced by the repo 
+https://github.com/artmg/home-assistant-docker
+
+However there may be one or two useful notes above, and the majority of the rest of this article provides useful guidance on working with what that repo gets you started on.
+
+
 ## Maintenance
 
 ### Workflow
@@ -549,6 +560,17 @@ FROM homeassistant/home-assistant:0.100.3
 
 If you have not previously then pull this specific version. 
 Finally use docker-compose as above to build using this image. 
+
+#### Postgres upgrade issues
+
+Sometimes, with a major version upgrade to PostgreSQL, 
+the server might not start up correctly, 
+as it is expecting you to perform some manual upgrade process.
+
+As an alternative, because Home Asssistant mainly uses SQL for transient data, 
+you might consider renaming (for possible later deletion) the postgres data folder
+so it is recreated directly within the new version. 
+ 
 
 #### Upgrades behind firewalls
 
