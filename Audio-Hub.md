@@ -31,6 +31,8 @@ Other topics dealt with elsewhere:
     * architecture of DLNA / UPnP
     * how to create and manage playlist files
     * lots of other useful info
+* [Audio & Video diagnostics](https://github.com/artmg/lubuild/blob/master/help/diagnose/audio-video.md)
+	* troubleshooting devices and configuration for Audio and Video input and output
 
 
 ## Software

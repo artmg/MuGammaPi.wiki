@@ -22,13 +22,14 @@ see also:
     * Full media centre solutions for Pi, rather than simple audio
 * [Audio Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-hub)
 	* looks at software for playing audio files, especially music
-* [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
+* https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md
     * Common clients for audio server software
     * options for remote control
     * architecture of DLNA / UPnP
     * how to create and manage playlist files
     * lots of other useful info
-
+* [Audio & Video diagnostics](https://github.com/artmg/lubuild/blob/master/help/diagnose/audio-video.md)
+	* troubleshooting devices and configuration for Audio and Video input and output
 
 ## Snapcast
 
