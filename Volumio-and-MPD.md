@@ -1,11 +1,9 @@
+This page looks at audio players using Music Player Daemon (MPD) 
 
-This page is being refocussed to MPD solutions in general, 
-which include Volumio but as this has begun to add too many features, 
-it does not always have the advantage of simplicity that MPD itself had.
-It will now also consider alternatives such as:
+Historically a lot of the page was focussed on the Volumio 
+wrapper that makes MPD easy to get started with, 
+but it now covers vanilla MPD first.
 
-* Archphile
-* Rune Audio
 
 see also:
 
@@ -26,37 +24,23 @@ For advanced configuration of other services see also:
 	* http web server
 
 
-## Old intro
-
-Although Volumio can be used with its own built-in web interface, 
-as well as sharing media sources across your network, 
-it also comes with the MPD (Music Player Daemon) server built-in.
-This page focuses on using your Audio Hub via an MPD client on your phone or computer.
-
-1) Setting up RPi distro and networking
-2) MPD services
-3) MPD client features
-
-
 ## Music Player Daemon (MPD)
 
 ### Introduction
 
-Linux Music Player Daemon (MPD) uses a client-server architecture 
-where MPD is controlled by Music Player Clients (MPC). 
+Music Player Daemon (MPD) is a Linux service 
+using a client-server architecture - in other words 
+the server daemon MPD is controlled by Music Player Clients (MPC). 
 That means it simply runs through its playlist, 
 leaving the user interaction to the client. 
 It also runs efficiently because it simply reads from input buffers, 
 like web radio streams or local files, and sends to output buffers, 
 like audio subsystems, with minimal messing around. 
 
-If you're not sure which MPC client to use, try starting 
-on Android with **MPDroid** and 
-Lubuntu perhaps with **Cantata** (or QMpdClient). 
-For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients], 
-or check out some of our choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]. 
+Compared with UPnP it is a simpler model 
+with MPC allowing remote control of rendering music by MPD. 
+One major difference is that the playlist is held by the rendering server, instead being sent track by track by the remote control point client. This makes it more of a room-based solution, rather than 'follow-me' controller-based listening.
 
-First we cover MPD in Volumio, then MPD in general, and the last sections are about installing MPD on its own.
 
 Links - for more detail see:
 
@@ -65,7 +49,57 @@ Links - for more detail see:
 * mpd.conf man page [https://linux.die.net/man/5/mpd.conf]
 * ArchLinux article [https://wiki.archlinux.org/index.php/Music_Player_Daemon]
 
-### Playlists
+#### Clients
+
+In some ways the MPD server is the simple bit, 
+and most of the complication comes in the interface. 
+
+For remote clients try:
+
+* Android
+	* **MPDroid**
+* Ubuntu
+	* **Cantata** (or QMpdClient)
+* Mac
+	* **Cantata** (available via Brew)
+* other
+
+A popular option is to use an 'integrated' web-client, 
+in other words the MPD server also a delivers a web interface
+that you can simply browse to:
+
+* ympd
+
+Finally, or first for many people actually, 
+is a 'system in a box' approach where you get the full stack 
+of MPD + Web-client + (sometimes) base OS:
+
+* Volumio
+* Modipy
+* Rune
+* PiBox etc etc
+
+For an exhaustive list of MPC clients see [http://mpd.wikia.com/wiki/Clients]. 
+
+There is some detail on our client choices at [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md] and that section is 
+
+TO BE MOVED IN
+
+and have as a 'More on clients' section further down.
+
+### Installation
+
+```
+sudo apt install mpd
+```
+
+Although that is pretty simple, it does need to pull in 
+an awful lot of libraries, and might eat more than half a gig 
+of disk space. 
+
+
+
+#### Playlists
 
 The playlist location is specified in `/etc/mpd.conf` - 
 for example `/var/lib/mpd/playlists`. 
@@ -137,6 +171,37 @@ sudo /etc/init.d/mpd restart
 # ArchLinux page on troubleshooting https://wiki.archlinux.org/index.php/Music_Player_Daemon/Troubleshooting
 # or consider whether mopidy might be simpler https://docs.mopidy.com/en/latest/installation/raspberrypi/
 ```
+
+## Volumio
+
+The rest of this article is mainly focussed on Volumio, 
+although it may contain some items that could be  
+brought up into the main MPD sections.
+
+
+### Old intro
+
+
+This was refocussed to MPD solutions in general, 
+which include Volumio but as this has begun to add too many features, 
+it does not always have the advantage of simplicity that MPD itself had.
+It will now also consider alternatives such as:
+
+* Archphile
+* Rune Audio
+
+Although Volumio can be used with its own built-in web interface, 
+as well as sharing media sources across your network, 
+it also comes with the MPD (Music Player Daemon) server built-in.
+
+First we cover MPD in Volumio, then MPD in general, and the last sections are about installing MPD on its own.
+
+This page focuses on using your Audio Hub via an MPD client on your phone or computer.
+
+1) Setting up RPi distro and networking
+2) MPD services
+3) MPD client features
+
 
 
 ### Volumio MPD specifics
@@ -617,4 +682,128 @@ EOF!
 service avahi-daemon restart
 ```
 
+
+#### snapcast-volumio-ui
+
+If you use Volumio, this gives you a handy web interface to set the relative volume of multiple 
+snap clients
+
+Project URL: [https://github.com/atoomic/snapcast-volume-ui]
+
+Stack: Dancer2 application, written in perl, deployed onto plack web engine.
+
+These instructions were tested on a headless Raspberry Pi 2 model B, 
+using Raspbian Jesse Lite (2017-02-16), which is a reasonably minimal base image, 
+so they should hopefully include all the dependencies you need. 
+
+Advanced configurations could involve:
+
+* web server that is more streamlined or scalable than plack, 
+* a perl-and-cpan driven build, such as perlbrew and cpanm, though it might take for longer to install fresh
+
+However here we focus on getting the software functioning in the minimum time with a minimum of effort
+
+You could use one of your snapcast client devices, as it might be reasonably idle, 
+but these instructions do not depend on any local snapcast installation or configuration. 
+
+```
+### INSTALL FROM REPOS
+
+# install dependency packages - translated from requires list in 
+# [https://github.com/atoomic/snapcast-volume-ui/blob/master/cpanfile]
+# time hires is in perl core included in raspbian lite
+sudo apt install -y libdancer2-perl libplack-perl libclass-accessor-class-perl libtest-harness-perl libnet-telnet-perl libtemplate-perl libjson-xs-perl libfile-fcntllock-perl
+
+# now let's copy the code from the git repo
+# v.11 not ready yet
+# SNAPVOL_VERSION=0.11 
+SNAPVOL_VERSION=0.12.0
+SNAPVOL_BRANCH=snapcast/v$SNAPVOL_VERSION
+# create the destination folder
+mkdir -p ~/snapvol-$SNAPVOL_VERSION/
+# download the branch, following redirects and showing errors
+curl -SL https://github.com/atoomic/snapcast-volume-ui/tarball/$SNAPVOL_BRANCH  | tar -xzC ~/snapvol-$SNAPVOL_VERSION/ --strip-components=1
+
+# Workaround because I couldn't find a Simple Accessor package in the repos
+sudo mkdir -p /usr/share/perl5/Simple
+cd /usr/share/perl5/Simple
+sudo curl -O https://raw.githubusercontent.com/atoomic/Simple-Accessor/master/lib/Simple/Accessor.pm
+cd ~/snapvol-$SNAPVOL_VERSION/
+
+
+### Check your network details
+
+# get the IP for my server and mac addresses for my clients
+# please change these to your own hostnames
+ping -c 1 mysnapserver
+ping -c 1 mysnapclient1
+ping -c 1 mysnapclient2
+arp
+
+### Configure
+
+cd ~/snapvol-$SNAPVOL_VERSION/
+cp config.yml.example config.yml
+# set your own snapcast server IP & colors (view Configuration section)
+# server host must be IP address
+editor config.yml
+
+### TEST
+
+plackup -E development -p 8080 ./bin/app.psgi
+
+# now browse to http://thishostname:8080/ to make sure it works, 
+# observing the console output in case of issues
+
+
+### INSTALL AS A SERVICE
+
+cd systemctl
+cp snapcast-ui.service.example snapcast-ui.service
+editor snapcast-ui.service
+```
+
+You must change the Execstart line to be (manually replacing `$SNAPVOL_VERSION` with the version number)
+
+```
+
+ExecStart=/usr/bin/plackup -E production -p 8080  /home/pi/snapvol-${SNAPVOL_VERSION}/bin/app.psgi
+
+```
+
+now carry on with
+
+```
+editor Makefile
+```
+
+Unfortunately the current version of the Makefile does not account for the debian systemd path convention 
+`/lib/systemd/system/` and so you will have to remove the `/usr` from the beginning of it to leave
+but don't forget that makefiles are fussy - must have single TAB not spaces!
+
+```
+    install snapcast-ui.service /lib/systemd/system/
+```
+
+And finish with 
+
+```
+sudo make all
+
+# it should show as active, but is not yet 'enabled' for autostart so
+sudo systemctl enable snapcast-ui.service
+```
+
+reboot and test again.
+
+
+to recreate the file
+
+```
+cat << EOF! > snapcast-ui.conf
+# edit this file for personal setup
+SNAPCASTUI_PERL=/usr/share/perl5
+SNAPCASTUI_HOME=$(dirname "$(pwd)")
+EOF!
+```
 
