@@ -66,7 +66,9 @@ sudo echo
 
 # check the latest version at 
 # [https://github.com/badaix/snapcast/releases/latest]
-SNAPCAST_VERSION=0.10.0
+SNAPCAST_VERSION=0.17.0
+# only set this next one if the DEB has a -1 suffix on the version number
+SNAPCAST_DEB_SUFFIX=${SNAPCAST_VERSION}-1
 # set this to false if you don't want to...
 SNAPCAST_INCLUDE_SERVER=TRUE
 
@@ -74,21 +76,21 @@ SNAPCAST_INCLUDE_SERVER=TRUE
 
 # download packages for Raspberry Pi architecture 
 if [[ $SNAPCAST_INCLUDE_SERVER = TRUE ]] ; then ( 
-  wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapserver_${SNAPCAST_VERSION}_armhf.deb
+  wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
 ) ; 
 fi
-wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapclient_${SNAPCAST_VERSION}_armhf.deb
+wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
 
 ### Install packages and dependencies
 
 if [[ $SNAPCAST_INCLUDE_SERVER = TRUE ]] ; then ( 
-  sudo dpkg -i snapserver_${SNAPCAST_VERSION}_armhf.deb
+  sudo dpkg -i snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
 ) ; fi
-sudo dpkg -i snapclient_${SNAPCAST_VERSION}_armhf.deb
+sudo dpkg -i snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
 
 # add any missing dependencies
-sudo apt-get update
-sudo apt-get -f install -y
+sudo apt update
+sudo apt -f install -y
 
 
 cat <<EOF! | sudo tee /etc/default/snapclient 
