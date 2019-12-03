@@ -11,9 +11,6 @@ This article looks at technologies for local streaming
 of audio from one room to another, especially where 
 the timing can be syncronised
 
-It also considers the options for A2DP sinks (Bluetooth audio receivers)
-
-
 see also:
 
 * [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/Volumio-and-MPD)
@@ -32,6 +29,12 @@ see also:
 * [Audio & Video diagnostics](https://github.com/artmg/lubuild/blob/master/help/diagnose/audio-video.md)
 	* troubleshooting devices and configuration for Audio and Video input and output
 
+
+**Note:** the last 30% of this article is focussed on A2DP audio sinks (Bluetooth audio receivers) 
+and should be moved **OUT**.
+
+
+
 ## Snapcast
 
 This uses a project called SyNchronous Audio Player, 
@@ -41,7 +44,7 @@ and ensures they are all played simultaneously.
 Snapcast is specifically designed for multi-room audio, actively keeping clients playing  in sync. On the master device you configure your player to pipe the audio out to  SnapServer, then it plays through SnapClient both on the master and on any secondary  devices. 
 
 This makes it a self-managing networked Audio Repeater. 
-See `Volume Controller`below for how to balance volume levels between nodes. 
+See `Volume Controller` below for how to balance volume levels between nodes. 
 
 ### Install
 
@@ -300,7 +303,7 @@ For more help see
 
 * [Snapcast player setup](https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#mpd-setup)
 
-#### other Sources
+#### other sources
 
 The config above demonstrates using mpd as a source, 
 but librespot (https://github.com/badaix/snapcast/issues/208) and mopidy are also valid sources.
@@ -310,7 +313,112 @@ According to https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#
 * Alsa: alsa file plugin, configured in asound.conf using pcm.writeFile
 * Pulse: pulseAudio pipe sink, configured by command pacmd load-module module-pipe-sink 
 
-#### Bluetooth sources
+You are at liberty to configure multiple pipe files, e.g. `/tmp/snapMPDfifo` for MPD and `/tmp/snapBluefifo` for Bluetooth. 
+
+##### Multiple sources - auto install
+
+There is a very handy collection of install scripts 
+for various different audio sources:
+bluetooth, airplay, spotify, upnp, etc
+
+https://github.com/nicokaiser/rpi-audio-receiver
+
+This installs most items as a service, 
+however we want *Bluetooth* and *Spotify* to be 
+executed directly by Snapcast so that it grabs 
+the audio from those sources via `stdout`.
+
+However we are currently using our **own fork**, 
+whilst waiting for upstream PR to be accepted, 
+to allow Shairport variables before reverting to upstream. 
+
+
+###### Clone
+
+```
+sudo apt install -y git
+
+git clone https://github.com/artmg/rpi-audio-receiver.git
+cd rpi-audio-receiver
+```
+
+###### Shairport prep
+
+```
+# for latest release see https://github.com/mikebrady/shairport-sync/releases
+export SHAIRPORT_VERSION=3.3.5 
+# make sure Shairport install will run with alternative settings
+export SHAIRPORT_CONFIGURE="--with-stdout --with-metadata --with-avahi --with-ssl=openssl --with-soxr"
+```
+
+###### Begin installation
+
+`./install.sh`
+
+###### Bluetooth
+
+* Say yes to run bluetooth script
+* configure `asound.conf` following https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#alsa
+
+NB: If you later wish to alter the 'pretty name' that Bluetooth announces, then see 
+https://github.com/artmg/lubuild/blob/master/help/diagnose/hardware.md#bluetooth-devices
+
+###### Shairport install
+
+* say yes to install
+
+###### Spotify
+
+* say No to install script
+	* do **not** use rpi-audio-receiver version
+	* that installs *spotifyd* as a service
+	* we want to run **librespot** from snapserver
+* 
+
+```
+wget https://dtcooper.github.io/raspotify/raspotify-latest.deb
+
+sudo dpkg -i raspotify-latest.deb
+sudo apt-get -f install
+
+sudo systemctl disable --now raspotify # disable the service as snapcast runs the process itself
+
+```
+
+
+* help:
+	* config snippets and how to log librespot events 
+		* https://digitmind.net/en/build-your-own-multiroom-audio-system-with-raspberry-pi/
+	* 
+	* stream syntax https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#spotify
+	* snapcast issue resolution https://github.com/badaix/snapcast/issues/425
+	* other use https://github.com/djmaze/librespot-snapserver
+
+###### Shairport after
+
+```
+sudo systemctl disable --now shairport-sync # disable the service as snapcast runs the process itself
+```
+
+###### example snapserver config
+
+```
+sudo tee -a /etc/snapserver.conf <<EOF!
+# help - https://github.com/badaix/snapcast/blob/master/doc/player_setup.md
+
+# Name is what will appear when choosing the stream using snapcast API
+
+[stream]
+stream = pipe:///tmp/snapfifo?name=Bluetooth
+stream = pipe:///tmp/snapMPDfifo?name=MPD
+stream = airplay:///shairport-sync?name=Airplay&devicename=Kitchen%20sink%20airplay&port=5050
+stream = spotify:///librespot?name=Spotify&username=userIdNotEmail&password=NotSureHowToEncodeSpecialChars&devicename=MyAudioIn&bitrate=320
+EOF!
+```
+
+
+
+##### old notes on Bluetooth sources
 
 For Bluetooth sources:
 
@@ -320,9 +428,9 @@ For Bluetooth sources:
 	* https://github.com/badaix/snapcast/issues/379
 * for general advice on using the Bluetooth Audio Sink profile to receive audio, including pairing and connecting, see https://docs.google.com/document/d/12cK4heNd7kY3jYZI_sW1AD407dn_ds-9zZdX4qs-TJg/edit
 
-See more below for using Bluetooth A2DP as a source.
+See more below (_link_ to other article once moved OUT) for using Bluetooth A2DP as a source.
 
-##### Auto switching
+###### Auto switching
 
 Although these solutions can provide snapserver with 
 a bluetooth A2DP source as an input, 
@@ -352,14 +460,34 @@ between different 'rooms' playing snap streams.
 #### Android APK
 
 There is a simple and quick Android client. 
-You can install the APK from snapcast github release folder, 
-but you would have to allow unknown sources 
-in your Android security settings, 
-at least for the time you install it. 
+Thanks to the efforts of other developers, 
+badaix has integrated their APK generation 
+upstream to create the Play Store app:
+
+https://play.google.com/store/apps/details?id=de.badaix.snapcast
+
+As well as for tweaking volume and listening, 
+this can be a useful tool for diagnosing 
+the status of Snapcast deployment on your network. 
+
+Note that you also appear to be able to create 
+groups and add members with this app. 
+Not sure where else this can be done. 
+
 
 #### Home Assistant plugin
 
 See https://github.com/artmg/MuGammaPi/wiki/home-automation
+
+This easy to use plug in 
+scans as startup to find all snapclients in your network 
+and for each one it allows you to control 
+volume, mute and source. 
+
+It also finds any defined groups, and allows you to 
+control them in the same way, 
+although I have not yet found if it can also 
+manage group memberships. 
 
 
 #### snapcast-volumio-ui
@@ -369,6 +497,9 @@ For this Dancer2 application, written in perl, ready to be deployed onto volumio
 ### Integrations
 
 #### Other players
+
+As well as the sound sources above, including Spotify, 
+here are some integrations with other audio players. 
 
 ##### Volumio
 
