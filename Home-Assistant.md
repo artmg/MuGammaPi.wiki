@@ -685,6 +685,13 @@ See also firmware listed at https://www.home-assistant.io/docs/mqtt/discovery/#s
 
 ## Troubleshooting & Diagnostics
 
+### YAML help
+
+Sometimes issues arise simply because of yaml file formatting. 
+If you're still new-ish to yaml then this [complete idoit's guide](https://github.com/Animosity/CraftIRC/wiki/Complete-idiot's-introduction-to-yaml) 
+will help a lot, and even seasoned yaml-users might get something from 
+[this whirlwind explanation of yaml syntax](https://learnxinyminutes.com/docs/yaml/).
+
 ### Troubleshooting Automations
 
 * check the configuration.yaml has a valid automation section
