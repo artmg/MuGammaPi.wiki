@@ -66,6 +66,8 @@ TXD     | Pin 8 (GPIO14)  |
 GND     | Pin 6 (Ground)  | Recommended
 _5VCC_  | _Pin 2 (5V)_    | Preferably NOT connected (see above)
 
+If you want to look at a pretty picture, see https://pinout.xyz/pinout/uart
+
 ### Software - setup
 
 ```
@@ -98,6 +100,14 @@ minicom -s
 ### Connecting
 
 Simply use the minicom program. If you prefer a GUI program you could use **screen** instead.
+
+Here is an example of using screen on macos:
+
+```
+screen `ls /dev/cu.usbserial-*`  115200 –L   # cu. prefix for mac os
+```
+
+Remember it's **Ctrl-A** then **Ctrl-K** to kill the session
 
 ### other research
 
