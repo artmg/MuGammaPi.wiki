@@ -35,8 +35,18 @@ Throwing sound to where it is wanted - see [MuGammaPi Audi Hub](https://github.c
 * IPFire - dedicated firewall with Stateful Packet Inspection (SPI) and numerious other features including Content Filtering, VPN. There is also Dialup modem support, but that would rely on a USB ADSL modem with compatible drivers. Unfortunately IPFire [state](http://wiki.ipfire.org/en/hardware/arm/start) that they are not strong on ARM architecture, and currently support only the Pi 1 B, with no plans to support the Pi2.
 * pfSense ?
 * _(or ZeroShell? or NST? or PacketFence?)_
+* OPNsense - https://github.com/artmg/lubuild/blob/master/help/configure/network-appliance-firmware.md#opnsense
+  * support is currently informal
+  * Images for Pi2 have been around for v19
+     - https://www.mirrorservice.org/sites/opnsense.org/FreeBSD:11:armv6/
+  * Images for Pi3 likely to appear for v20
+     - or you can cross-compile them https://github.com/opnsense/tools#cross-building-for-other-architecures
+     - e.g. https://nekoprog.github.io/pieSense/
 
 Some of these might be better if you added a [second Ethernet](http://elinux.org/RPi_USB_Ethernet_adapters) - check out some [different performance measures via Wifi vs. Fast Ethernet vs. Gigabit Ethernet](http://www.midwesternmac.com/blogs/jeff-geerling/getting-gigabit-networking). 
+If you want to do fancy switching or routing you might want to make sure 
+your USB adapter supports 802.1Q for VLAN tagging, which the Pi 2 does, but not all do. 
+
 
 ### Games ###
 
