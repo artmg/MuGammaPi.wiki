@@ -255,7 +255,7 @@ hacs:
 * restart the server
 * ensure you have added firewall allow rules for github.com
 
-
+NB: if you wish you can still use **custom components manually** without HACS (see below)
 
 ### Custom cards
 
@@ -343,14 +343,23 @@ For some background on alternatives to Light Groups with pros and cons see
 
 * https://community.home-assistant.io/t/new-light-groups-why-migrate/46811
 * https://bonani.tech/three-different-approaches-for-grouping-light-entities-in-home-assistant/
+* see also different approaches in 
+	* https://www.reddit.com/r/homeassistant/comments/7q8krs/
+	* https://aecscene.com/2017/10/my-smart-home-adventure-part-5/
 
-#### Workaround for parallel control
 
-The current implementation of Groups and Scenes works through the entities in series,
-which makes for a less pleasing effect in many cases. 
-Here is an example of sequences being used to execute changes in parallel instead. 
 
-https://github.com/home-assistant/home-assistant/issues/17477
+#### Entity renaming using groups
+
+Entity IDs for many devices are automatically generated upon discovery. 
+Although these could be modified through the front end, 
+which makes changes in the Entity Registry, there is another way
+to rename entity IDs purely through configuration:
+
+* Using Groups that contain a single entity
+
+**Validate that nested groups are acceptable**
+
 
 ### Automations to give human spaces context
 
@@ -376,7 +385,27 @@ Thanks to @Tinkerer in [HA Discord channels](https://discordapp.com/channels/330
   * assumes that lighting automations are enabled
 
 
-## Capture scene from current settings
+### Scenes
+
+A scene is a desired state that you would like to reproduce
+
+#### Scenes vs Scripts
+
+* Example of **[equivalent Scene vs Script](https://github.com/home-assistant/home-assistant/issues/28412#issuecomment-548704325)**
+* Scene is the end state, script is specific steps to get there [reply by Robban](https://community.home-assistant.io/t/hue-light-configuration-for-ui/51501/10)
+* From thread [Difference between scene and script?](https://community.home-assistant.io/t/difference-between-scene-and-script/13384)
+	* Scenes are Data, Scripts are code [10](https://community.home-assistant.io/t/difference-between-scene-and-script/13384/10)
+	* You can call a script as a service `- service: script.scriptname` [2](https://community.home-assistant.io/t/difference-between-scene-and-script/13384/2)
+* [123 Tara says](https://community.home-assistant.io/t/multiple-lights-now-turn-on-one-by-one-instead-of-immediately-since-update/118778/30) HA waits for acknowledgement from each light before transmitting the command to the next light
+	* **Q:** is that the case for both script and scene?
+	* However a recent [PR Switch on/off all lights, and wait for the result](https://github.com/home-assistant/home-assistant/pull/27078) suggests that groups should be concurrent
+* using sequences to execute changes in parallel instead https://github.com/home-assistant/home-assistant/issues/17477
+* You can put multiple entity IDs in a single turn_on call in a script. Just make it a list. [balloob comment Nov'19](https://github.com/home-assistant/home-assistant/issues/28412#issuecomment-549103283)
+* if you are bothered, see [how light states are reproduced](https://github.com/home-assistant/home-assistant/blob/master/homeassistant/components/light/reproduce_state.py)
+
+
+
+#### Capture scene from current settings
 
 Scenegen to capture current settings into yaml files for Scenes
 
@@ -389,7 +418,7 @@ cd scenegen
 sudo pip3 install configparser
 ```
 
-### API tokens
+##### API tokens
 
 * Create a Long Lived Access Token (LLAT):
  	* log onto instance
@@ -398,7 +427,7 @@ sudo pip3 install configparser
  	* Long-Lived Access Tokens / Create Token
  	* copy the token and save somewhere safe
  
-### scenegen example
+##### scenegen example
 
 ```
 LLAT=...
@@ -416,6 +445,14 @@ sudo pip3 install requests[security]
 
 
 requests.exceptions.SSLError: ("bad handshake: Error([('SSL routines', 'tls_process_server_certificate', 'certificate verify failed')],)",)
+
+### Template switch groups
+
+If you want to group items from different domains, 
+say lights and switches, 
+but have them work as a single group, 
+you can use a template switch - see [some examples](https://community.home-assistant.io/t/template-switch-with-different-services-to-turn-on/57370)
+
 
 
 ## Remote system operations
