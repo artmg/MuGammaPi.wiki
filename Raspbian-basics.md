@@ -409,6 +409,23 @@ EOF!
 fi
 ```
 
+### SSH certificates
+
+If you intend to continue managing this device via SSH, 
+best practice is to use certificates instead of passwords. 
+This also makes it quicker and easier to safely access your devices. 
+
+For instructions see 
+https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#generate-and-install-ssh-certificate
+You can define your configuration parameters in a simple block such as:
+
+```
+REMOTE_HOST=myserver
+REMOTE_DOMAIN=.lan.local
+REMOTE_USER=pi
+ADMIN_GROUP=mypiservices
+```
+
 ### Inside raspi-config
 
 There are lots of configuration options that you can tweak using `raspi-config`. 
