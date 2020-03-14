@@ -584,6 +584,24 @@ If the server where your images run is behind a firewall, you can
 		* both on the server to create the tar and your own desktop to store them
 *  on the live instance use portainer to upload the image tar files
 
+#### Export built images
+
+If your compose file has a build directive to add new features 
+via a docker file, some of these might also require 
+internet access to be installed. Therefore you should use 
+compose's `image` directive to label up the built image, 
+so you can easily identify the built image to export and then
+re-import inside the firewall.
+
+#### Portainer update
+
+Note that you can upgrade Portainer in the same way, 
+using Pull Image on the latest, then Export/Import through the firewall. 
+If you get any authentication issues when starting up the new version, 
+then browse to http://docker-host:9000/#/init/admin
+to reset the Portainer environment.
+
+
 
 ## Issues and troubleshooting
 
