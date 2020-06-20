@@ -166,7 +166,15 @@ network={
 }
 EOF!
 fi
+
+# Recent versions of RaspiOS may require this file to be place in /boot instead
+# to avoid rfkill from blocking wifi
+
+sudo cp $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf $MOUNT_BOOT
+
+#
 ```
+
 
 ### enable ssh
 
