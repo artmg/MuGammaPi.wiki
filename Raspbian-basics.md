@@ -1,3 +1,4 @@
+Note: Raspberry Pi Foundation has now renamed their OS from Raspbian to Raspberry Pi OS, or "RaspiOS" for short. I won't be renaming this page just yet, as Raspios Armhf basics just doesn't have the same ring.
 
 See also:
 
@@ -23,12 +24,12 @@ Editions (see [details](https://www.raspberrypi.org/downloads/raspbian/)):
 
 Filename | Edition | Use case
 --- | --- | ---
-raspbian\_full\_latest | Full | User desktop with apps
-raspbian\_latest | Desktop | Kiosk / basic desktop
-raspbian\_lite\_latest | Lite | Server / headless
+raspios\_full\_armhf\_latest | Full | User desktop with apps
+raspios\_armhf\_latest | Desktop | Kiosk / basic desktop
+raspios\_lite\_armhf\_latest | Lite | Server / headless
 
 ```
-wget https://downloads.raspberrypi.org/raspbian_lite_latest --trust-server-names -P ~/Downloads
+wget https://downloads.raspberrypi.org/raspios_lite_armhf_latest --trust-server-names -P ~/Downloads
 ```
 
 ### write image
