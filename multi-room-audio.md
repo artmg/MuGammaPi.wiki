@@ -222,22 +222,55 @@ pactl list clients
 ```
 
 
-#### Macos
+#### macOS Snapclient build
 
 ```
+### Install Prerequisites
+
 # credit https://github.com/badaix/snapcast/blob/master/doc/build.md#macos-native
 
-# prep
-brew install flac libvorbis
-git clone https://github.com/badaix/snapcast
-git submodule update --init --recursive
+# 1. command line to for xcode tools
 
-# make
-cd snapcast/client
-make TARGET=MACOS
-sudo make install TARGET=MACOS
- 
-/usr/local/bin/snapclient
+$ xcode-select --install
+
+# accept when prompted to Install around 130 MB of command line dev tools
+
+# 2. installed homebrew from http://brew.sh/
+
+# 3. required libraries
+$ brew install flac libsoxr libvorbis boost opus
+
+### Obtain Source
+
+# 4. load the source version you want
+
+$ git clone https://github.com/badaix/snapcast/
+
+# no longer using...
+# git submodule update --init --recursive
+
+$ cd snapcast/
+$ git checkout develop
+$ git branch -v
+
+
+### Build Snapclient
+
+$ cd client
+$ make TARGET=MACOS
+
+# this gave only one warning (macos support is experimental) and created: 
+# snapclient  browseZeroConf  player  decoder
+# and  controller.o  time_provider.o  client_connection.o  stream.o  snapclient.o
+
+$ sudo make install TARGET=MACOS
+
+# echo macOS
+# macOS
+# install -s -g wheel -o root snapclient /usr/local/bin/snapclient
+# install -g wheel -o root snapclient.1 /usr/local/share/man/man1/snapclient.1
+# install -g wheel -o root etc/snapclient.plist /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
+# launchctl load /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
 ```
 
 Note that this installs the program as a launchd 'service'
@@ -249,6 +282,34 @@ launchctl unload /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
 
 # rei
 launchctl unload /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
+```
+
+##### macOS Snapclient diagnostics
+
+```
+which snapclient
+snapclient --version
+snapclient --help
+
+sudo launchctl unload /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
+snapclient
+
+snapclient --logfilter *:debug
+```
+
+if that doesn't stop the service use
+
+```
+ps -a | grep snap
+sudo launchctl list | grep snap
+sudo launchctl remove de.badaix.snapcast.snapclient
+```
+
+Now you will be able to see the detailed Info logs on the console
+
+```
+# this DOESN'T show much
+log show --style syslog  --predicate 'senderImagePath contains[cd] "snap"' --info --last 48h
 ```
 
 
@@ -332,6 +393,7 @@ However we are currently using our **own fork**,
 whilst waiting for upstream PR to be accepted, 
 to allow Shairport variables before reverting to upstream. 
 
+**Update** PR now accepted, use upstream instead
 
 ###### Clone
 
