@@ -435,7 +435,8 @@ https://github.com/artmg/lubuild/blob/master/help/diagnose/hardware.md#bluetooth
 	* do **not** use rpi-audio-receiver version
 	* that installs *spotifyd* as a service
 	* we want to run **librespot** from snapserver
-* 
+* For now we use https://github.com/dtcooper/raspotify/
+	* we might consider using the cargo package
 
 ```
 wget https://dtcooper.github.io/raspotify/raspotify-latest.deb
@@ -447,11 +448,12 @@ sudo systemctl disable --now raspotify # disable the service as snapcast runs th
 
 ```
 
-
-* help:
+* configure options via `/etc/default/raspotify`
+	* including any command line options for librespot
+	* https://github.com/dtcooper/raspotify#configuration
+* other help:
 	* config snippets and how to log librespot events 
 		* https://digitmind.net/en/build-your-own-multiroom-audio-system-with-raspberry-pi/
-	* 
 	* stream syntax https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#spotify
 	* snapcast issue resolution https://github.com/badaix/snapcast/issues/425
 	* other use https://github.com/djmaze/librespot-snapserver
