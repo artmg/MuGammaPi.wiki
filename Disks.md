@@ -39,6 +39,23 @@ watch -n15 'sudo kill -USR1 $(pgrep ^dd)'
 
 As you can see, you cannot just paste these in without **checking the destination drive is correct** and removing from that underscore to the end of the line. Remember if you _dd of=_ to the wrong place **you WILL loose your precious data**. 
 
+### mkusb, a safer alternative ###
+
+The mkusb package is a handy wrapper to `dd` so you avoid toasting your data. It's readily available on ubuntu repos ([see lubuild article](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#choice--safer---mkusb)) but is a little harder to get onto RaspberryPiOS.
+
+```
+# help https://help.ubuntu.com/community/mkusb/gui/tarball
+wget https://github.com/sudodus/tarballs/raw/master/dus-plus.tar.xz
+tar -xvf dus-plus.tar.xz
+cd dus-tplus
+sudo ./dus-installer i
+# or whatever dependencies it asks for
+sudo apt install -y pv xterm dialog zenity
+
+# then run it and follow the prompts
+sudo dus
+```
+
 ### Expanding the filesystem ###
 
 Most distributions come as a partition image which is sized just large enough for the files needed for the base installation. This does not leave room for any data, additional programs, or even the temporary files you will inevitably need when actually using the distro. You generally have two options:
