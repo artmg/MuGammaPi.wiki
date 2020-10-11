@@ -50,7 +50,7 @@ tar -xvf dus-plus.tar.xz
 cd dus-tplus
 sudo ./dus-installer i
 # or whatever dependencies it asks for
-sudo apt install -y pv xterm dialog zenity
+sudo apt install -y pv xterm dialog zenity grub2-common
 
 # then run it and follow the prompts
 sudo dus
