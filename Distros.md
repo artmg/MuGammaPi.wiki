@@ -53,7 +53,14 @@ your USB adapter supports 802.1Q for VLAN tagging, which the Pi 2 does, but not 
 * **RetroPie** - play old fashioned games using a variety of proper game controllers (including PlayStation and XBox) (see [MuGammaPi RetroPie](https://github.com/artmg/MuGammaPi/wiki/RetroPie))
 * **Minecraft Pi** is a great, fun and visually engaging introduction to coding using Python. It is built onto the 'default' NOOBS distro, but you can also find it on the slimmed down [Kano](http://www.kano.me/downloads) distro along with Chromium browser.
 
-### minimalist ###
+### General purpose ###
+
+Don't overlook the ones that can turn their hand to anything
+
+* **Raspberry Pi OS** (formerly known as Raspbian) is the official OS for the device, and therefore has the best support, and has a reasonable range of packages via the Debian archives
+* **Ubuntu Server** allows you to tap into the wide world of Ubuntu software repositories, community resources and peer-published help from a vast number of users https://ubuntu.com/download/raspberry-pi
+
+### Minimalist ###
 
 Keeping things light and quick, with only the minimum required - these are good for building on to make dedicated devices for a specific project.
 
@@ -85,8 +92,8 @@ Although different Distros have their own specific installation instructions, mo
 
 For help with writing your distro image to the SD card please see:
 
-* [https://github.com/artmg/Lubuild/master/help/configure/write-Distro-to-flash.md]
-* [https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images]
+* https://github.com/artmg/Lubuild/master/help/configure/write-Distro-to-flash.md
+* https://github.com/artmg/MuGammaPi/wiki/Disks#distro-images
 
 For instruction on writing images from Windows PCs see 
-[https://www.raspberrypi.org/documentation/installation/installing-images/windows.md] 
+https://www.raspberrypi.org/documentation/installation/installing-images/windows.md 
