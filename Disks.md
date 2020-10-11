@@ -53,8 +53,13 @@ sudo ./dus-installer i
 sudo apt install -y pv xterm dialog zenity grub2-common
 
 # then run it and follow the prompts
-sudo dus
+sudo -H dus ubuntu-XX.XX.iso
 ```
+
+The grub2-common package was added in the hope of 
+creating persistent (casper) volumes on the live USB, 
+but that might not be working yet, so on Raspberry Pi 
+maybe just stick to regular 'live-only' installers.  
 
 ### Expanding the filesystem ###
 
