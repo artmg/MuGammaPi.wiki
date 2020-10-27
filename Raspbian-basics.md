@@ -32,6 +32,9 @@ raspios\_lite\_armhf\_latest | Lite | Server / headless
 wget https://downloads.raspberrypi.org/raspios_lite_armhf_latest --trust-server-names -P ~/Downloads
 ```
 
+Use `sha256sum filename` if you wish to validate the checksum.
+
+
 ### write image
 
 First set up environment variables to control 
@@ -132,7 +135,8 @@ NEWHOSTNAME=MyRaspbianName
 # if you also want to set up your wifi then use
 WIFI_SSID=your-station-name
 WIFI_PSK=Your_wifi_password
-WIFI_COUNTRY=gb
+# country should be capitals (no quotes)
+WIFI_COUNTRY=GB
 
 OLDHOSTNAME=raspberrypi
 
@@ -160,7 +164,7 @@ sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MOUNT_ROOT/etc/hostname
 # credit [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#configure-Wifi-from-command-line]
 if [[ $WIFI_SSID ]] ; then
 sudo tee -a $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
-country="$WIFI_COUNTRY"
+country=$WIFI_COUNTRY
 network={
     ssid="$WIFI_SSID"
     psk="$WIFI_PSK"
@@ -168,7 +172,8 @@ network={
 EOF!
 fi
 
-# Recent versions of RaspiOS may require this file to be place in /boot instead
+# Recent updates to WPA components mean that the country code a) must be specified b) must be in CAPITALS c) should probably be without quotes.
+# Also, recent versions of RaspiOS may require this following file to be place in /boot instead
 # to avoid rfkill from blocking wifi
 
 sudo cp $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf $MOUNT_BOOT
