@@ -88,26 +88,43 @@ See https://docs.docker.com/install/linux/docker-ce/ubuntu/#install-docker-engin
 
 ```
 # credit https://docs.docker.com/install/linux/docker-ce/ubuntu/#install-using-the-repository
-sudo apt-get update
-sudo apt-get install \
+# combined with raspi flexibility https://withblue.ink/2019/07/13/yes-you-can-run-docker-on-raspbian.html
+
+# prereqs
+sudo apt update
+sudo apt install -y \
     apt-transport-https \
     ca-certificates \
     curl \
     gnupg-agent \
     software-properties-common
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-sudo apt-key fingerprint 0EBFCD88
-sudo add-apt-repository \
-    "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
-    $(lsb_release -cs) \
-    stable"
-sudo apt-get update
+
+# add signing key and repo for this system and release
+curl -fsSL https://download.docker.com/linux/$(. /etc/os-release; echo "$ID")/gpg | sudo apt-key add -
+# add-apt-repository (package software-properties-common) not installed by default on Raspbian
+echo "deb [arch=$(dpkg --print-architecture)] https://download.docker.com/linux/$(. /etc/os-release; echo "$ID") \
+     $(lsb_release -cs) stable" | \
+    sudo tee /etc/apt/sources.list.d/docker.list
+
+# now read including the ppa and get the packages
+sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io
 sudo apt install -y docker-compose
+
 sudo usermod -aG docker $USER
 
 # test
 sudo docker run hello-world
+```
+
+##### issues
+
+If you get an error whilst installing docker-ce, check with `journalctl -xe` 
+because it might be due to debian's switch from iptables to nftables  https://wiki.debian.org/iptables
+
+```
+# switch back to the legacy system docker is expecting
+update-alternatives --set iptables /usr/sbin/iptables-legacy
 ```
 
 #### Alternative - get.docker.com
