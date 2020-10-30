@@ -542,6 +542,21 @@ ssh login@host "tar -cf - -C /srv/docker/config/hass/ .storage/ secrets.yaml | g
 	* nginx - no backup
 		* unless you add certificates that are hard to re-install
 
+### Migration
+
+As the code is all in containers, with the config and data separate, 
+it makes the migration onto another platform reasonably straightforward. This is the case even if the underlying operating system and/or architecture changes (e.g. between 32-bit Raspbian on risc Arm to 64-bit Ubuntu on cisc AMD).
+
+You can use a backup similar to the one above, however you might want to 
+
+1. shut down the containers to queisce file access
+2. take a snapshot of the entire folder structure /srv/docker
+
+You may choose to restore only parts of it, but you should have a full 
+copy of the lot just in case.
+
+
+
 ### Upgrade and downgrade
 
 The process to upgrade and downgrade is the same, 
