@@ -373,6 +373,23 @@ sudo editor /etc/wpa_supplicant/wpa_supplicant.conf
 # help - [https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md] 
 ```
 
+#### disable wireless
+
+If you have a Pi 3 or 4, but wish to only use Ethernet
+then you can simply prevent the wifi stack from loading 
+at boot time. 
+credit - https://raspberrypi.stackexchange.com/a/108553
+help - https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README
+
+```
+sudo tee -a /boot/config.txt <<EOF!
+
+# disable the onboard wireless network
+dtoverlay=disable-wifi
+EOF!
+```
+
+
 ### Network discovery
 
 Basic local network discovery services, 
