@@ -84,6 +84,7 @@ ssh -o ControlPath=$SSH_SOCKET $Remote_Server
 
 ###########
 # Now you are on the remote server, this will be the new username
+# Remember to paste in the **same** user you used **ABOVE**
 
 SYSMAIN_USER=sysmain
 
@@ -163,6 +164,13 @@ exit
 # OR the folder
 popd
 ```
+
+#### Issues
+
+If you find that this is not carrying out 
+the commands because of inhibitors, then in the 
+authorized_keys file add the `-i` after reboot.
+
 
 ## Footnotes
 
