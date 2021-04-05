@@ -148,3 +148,40 @@ For using console remote hardware see also:
 * http://forum.kodi.tv/showthread.php?tid=60621
 * http://kodi.wiki/view/Keymap
 
+
+## Logitech steering set
+
+Force-feedback steering wheel with pedals 
+and optional gear stick/shift
+
+e.g. G25 or G29
+
+FYI G2x is for Playstations and PC, Gxx0 for Xbox and PC
+
+For game compatibility see https://www.logitechg.com/en-gb/products/driving/driving-force-racing-wheel.html
+
+VID / PID = 046D / C294
+
+
+### testing on Windows PC
+
+* Power on wheel and plug in USB
+* in Device Manager you should see a 'HID-compliant game controller' appear
+* See the [Wheel Tester app](https://www.microsoft.com/en-us/p/wheel-tester/9nblggh56167?activetab=pivot:overviewtab) in the Microsoft Store
+* If that does not recognise your device consider Docklight below
+
+#### Docklight Scripting
+
+This is a limited Evaluation software that allows you to monitor HID input
+
+* Download [Docklight Scripting](https://docklight.de/downloads/)
+* Expand All and Setup/Install
+* Run Docklight Scripting
+* Tools / Project Settings
+* On the field Send / Recieve on Comm Channel enter:
+	* USBHID:vvvv:pppp
+	* where vvvv is the VID and pppp is the PID from Device Manager
+* Now click Scripting / Run (the Play button)
+* You should see inputs as you manipulate the device
+* for more see https://docklight.de/dl_faq047/
+
