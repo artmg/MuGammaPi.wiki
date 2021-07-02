@@ -1,9 +1,11 @@
 See also:
 
 * all about power consumption and CPU cooling
-	* https://github.com/artmg/MuGammaPi/wiki/Power
+    * https://github.com/artmg/MuGammaPi/wiki/Power
 * more dedicated, ready-made temperature sensing devices
-	* https://github.com/artmg/MuGammaPi/wiki/home-automation#temperature-sensors
+    * https://github.com/artmg/MuGammaPi/wiki/home-automation#temperature-sensors
+* use the GPIO pins to run a terminal instead of using a monitor
+    * https://github.com/artmg/MuGammaPi/wiki/Connect-over-USB#serial-ssh-over-usb-ttl
 
 
 # components
