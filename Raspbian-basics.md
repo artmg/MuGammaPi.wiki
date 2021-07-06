@@ -373,6 +373,23 @@ sudo editor /etc/wpa_supplicant/wpa_supplicant.conf
 # help - [https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md] 
 ```
 
+#### Disconnecting ethernet makes wireless drop
+
+Note that you may percieve issues if you 
+plug in to set up wireless, 
+then disconnect the wired connection – 
+it may seem that you get no response to pings 
+on the wireless either!
+
+This is simply because the routing table is built to prefer the ethernet connection 
+(check with `route -n`, credit https://raspberrypi.stackexchange.com/a/50665 ), 
+and might not adjust immediately when you 
+remove that ethernet, so the ping-return can't get back. 
+
+When you restart the device with no ethernet, 
+the wifi should come up just fine.
+
+
 #### disable wireless
 
 If you have a Pi 3 or 4, but wish to only use Ethernet
