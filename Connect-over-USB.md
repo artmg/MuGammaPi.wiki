@@ -2,7 +2,7 @@ This is the ultimate "headless" solution, and includes a way to remotely use you
 
 ## Requirements ##
 
-Connect to a Raspberry Pi session without using any of the following
+Connect to a Raspberry Pi session **without** using any of the following
 
 * the built-in wired Ethernet connection
 * the built-in HDMI connector
@@ -24,7 +24,7 @@ footnotes:
 
 ## Serial SSH over USB-TTL ##
 
- specialist cable, simple software
+_specialist cable, simple software_
 
 ### the cable ###
 
@@ -70,22 +70,55 @@ If you want to look at a pretty picture, see https://pinout.xyz/pinout/uart
 
 ### Software - setup
 
+#### Host
+
+If you are running Raspbian / Raspberry Pi OS 
+on the Pi whose GPIO pins you have connected to, 
+it is very straightforward to make it boot with a serial terminal (using `getty`?) that you can connect to.
+
+The simplest way is to use `sudo raspi-config` for **Interface Options** and choose **Serial** to **enable** Shell messages on the serial connection. In previous years, especially with earlier models, 
+this was enabled out of the box, 
+but you can use this utility to check.
+
+More recently, and with Pi models 3 and 4, 
+this will add the following lines to `/boot/config.txt`
+
 ```
-# check you are a member of the tty group
-groups
+# allow serial console over GPIO pins
+enable_uart=1
+```
 
-# if not add yourself
-sudo usermod -a -G tty $USER
-# you may need to log off and on again to make this setting take effect
+However the history of serial terminals 
+(and other uses for the serial port(s)) 
+is documented reasonably well at 
+https://spellfoundry.com/2016/05/29/configuring-gpio-serial-port-raspbian-jessie-including-pi-3-4/
 
+#### Client
+
+Where you plug in the USB, you have a couple more steps
+
+```
 # check the USB adapter can be seen
 lsusb
 
 # check which device it is on
+# and which group may use it (e.g. tty or dialout)
 ls -l /dev/ttyUSB*
+
+# check you are a member of that group
+groups
+
+# if not add yourself (or 'dialout' alternatively)
+sudo usermod -a -G tty $USER
+# you may need to log off and on again to make this setting take effect
+#########
+
 
 # install the software
 sudo apt-get install minicom
+
+# configure the port
+sudo minicom -s
 
 # configure Serial Port Setup:
 # 
@@ -94,10 +127,30 @@ sudo apt-get install minicom
 # F - Hardware Flow Control : No
 # A - Init string: <empty>
 
-minicom -s
+then Save as dfl (default) and exit
+
+# run the terminal
+minicom
 ```
 
-### Connecting
+### advanced consoles
+
+The minicom terminal has no kind of screen buffer
+to look back at previous output. The old **screen** program also has a built-in terminal, 
+which gets around this issue. However, as screen 
+is no longer maintained, you might find it better
+to run tmux, then run minicom inside it.
+
+On the client:
+
+```
+sudo apt update && sudo apt install -y tmux
+tmux new -s serial
+
+minicom
+```
+
+#### Connecting from mac
 
 Simply use the minicom program. If you prefer a GUI program you could use **screen** instead.
 
