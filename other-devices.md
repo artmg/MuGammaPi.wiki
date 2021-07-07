@@ -60,10 +60,9 @@ Device/Adaptor combos can improve performance with software and protcols:
 
 ### Connecting SSD to Pi
 
-So this should be a plug in upgrade, 
-providing your firmware is not ancient 
-(`sudo rpi-eeprom-update`). 
-Older models may need a USB boot bit setting - https://www.raspberrypi.org/forums/viewtopic.php?t=225812#p1385832
+In many cases this should be a plug in upgrade. 
+Older models may need a USB boot bit setting, 
+or possibly even an empty FAT32 with the bootloader file bootcode.bin - https://www.raspberrypi.org/forums/viewtopic.php?t=225812#p1385832
 
 Of course you may hit other performance limitations if you are on anything before a Pi 4. Lower spec devices, even the 3B+, use USB 2.0
 
