@@ -169,7 +169,7 @@ popd
 
 If you find that this is not carrying out 
 the commands because of inhibitors, then in the 
-authorized_keys file add the `-i` after reboot.
+authorized_keys file add the systemctl `-i` (--ignore-inhibitors) option.
 
 
 ## Footnotes
