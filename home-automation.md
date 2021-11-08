@@ -479,7 +479,7 @@ See [product page](https://elelabs.com/products/elelabs_zigbee_shield.html) for 
 * RaZberry hat
 
 
-### SDR RTL 443 DVB
+### SDR RTL 433 DVB
 
 Lots of names all to describe one main concept. 
 There are a host of cheap (sometimes less than £10)
@@ -492,8 +492,30 @@ Applications include picking up aircraft telemetry data
 sent using Automatic Dependent Surveillance-Broadcast (ADS-B)
 and the purpuse described here, picking up 433Mhz sensor signals.
 
-The software called **rtl_443** can be used to detect and read 
+The software called **rtl_433** can be used to detect and read 
 data via this type of hardware.
+
+#### rtl_433 
+
+Basic installation of rtl_433 built from source...
+
+```
+sudo apt-get install libtool libusb-1.0.0-dev librtlsdr-dev rtl-sdr build-essential autoconf cmake pkg-config git-core
+git clone https://github.com/merbanan/rtl_433
+
+# use the cmake from 
+https://github.com/merbanan/rtl_433/blob/master/docs/BUILDING.md#cmake
+# with sudo on the last
+
+# install the udev rules
+curl -O https://raw.githubusercontent.com/osmocom/rtl-sdr/master/rtl-sdr.rules
+sudo cp ./rtl-sdr.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+# if that doesn't do the job then reboot
+
+# test to find any common devices on 433.925Mhz band
+rtl_433 -f 433.925e6
+```
 
 
 ### Domestic lighting systems
