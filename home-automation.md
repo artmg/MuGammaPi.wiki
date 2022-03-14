@@ -497,7 +497,9 @@ data via this type of hardware.
 
 #### rtl_433 
 
-Basic installation of rtl_433 built from source...
+Basic installation of rtl_433 built from source.
+
+This will use the `cmake` instructions from https://github.com/merbanan/rtl_433/blob/master/docs/BUILDING.md#cmake
 
 ```
 sudo apt-get install libtool libusb-1.0.0-dev librtlsdr-dev rtl-sdr build-essential autoconf cmake pkg-config git-core
