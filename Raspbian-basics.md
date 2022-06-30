@@ -27,6 +27,8 @@ Filename | Edition | Use case
 raspios\_full\_armhf\_latest | Full | User desktop with apps
 raspios\_armhf\_latest | Desktop | Kiosk / basic desktop
 raspios\_lite\_armhf\_latest | Lite | Server / headless
+raspios\_oldstable\_lite\_armhf\_latest | Lite | if you are running a model BEFORE the Pi3, you will need the **legacy** version
+
 
 ```
 wget https://downloads.raspberrypi.org/raspios_lite_armhf_latest --trust-server-names -P ~/Downloads
@@ -50,12 +52,14 @@ WIFI_SSID=      (or omitted if no wireless)
 WIFI_PSK=
 ENABLE_SSH=true (or false or omitted)
 HEADLESS=true (or false or omitted)
+
+ROOTUSER=
+ROOTDEFP=
 ```
 
 Then use these [commands to write the Distro to Flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#flash-two-partitions) **EXCEPT** the last section to Power it Down. 
 
-
-### expand partition
+### initial layout
 
 Raspbian images are full disk images, 
 with an MBR (Master Boot Record, aka 'msdos'),
@@ -63,16 +67,33 @@ and a small boot partition followed by
 a main second partition truncated to the size required. 
 Here are some example sizes. 
 
-Partition | Jesse Lite Feb'16 | Buster Desktop Jul'19 | Notes
+Partition | Bullseye Lite Apr'22 | Buster Desktop Jul'19 | Notes
 --- | --- | --- | ---
 Initial gap | 4.2 MB | 4.2 MB | sectors skipped before 8192
-FAT 'boot' | 60 MB | 256 MB | LBA, no bootable flag
-Main Linux | 1.3 GB | 3.3 GB |
+FAT 'boot' | 256 MB | 256 MB | LBA, no bootable flag
+Main Linux | 1.6 GB | 3.3 GB |
+
+
+### expand partition
 
 Naturally you are likely to want to use the space on your microSD for programs and data, 
 so you are likely to want to expand that partition 
 to fill the free space otherwise left on the disk.
 
+This will expand the system partition to fill ALL the free space, but sometime you might not want that. For instance if you have a 64 GB microSD card, or you are booting on a 240 GB solid state drive (SDD), you might only need 20 or 40 GB for the main partition. If you want **to limit the size** to which the OS volume expands, you should create another (third) partition in the drive, as a limiting point for how far the OS expands.
+
+* Reasons to not limit
+	* Flexibility: to fix the sizes with partitions, you have to know how much will be taken by each - you cannot move the space very easily afterwards
+* Reasons to limit
+	* if you know that you will overwrite the OS by rebuilding it one day, it _might_ be possible to keep a third data partition intact
+		* there is a risk, as you will eed to recreate the third partition manually with exactly the same details in the partition table
+* 
+
+NB: currently (Bullseye 2022-04-04) if you add a third partition you will need to power on once, wait for the 'cannot expand partition unless it's the last' error, then power off and restart to ignore the issue. Other dialogs popping up include Kbd Layout (or was this from reseting boot options?)
+
+### commands to expand
+
+If you need to limit the second partition as above, then you must create a New partition number 3 BEFORE deleting partition number 2.
 
 ```
 # credit - http://elinux.org/RPi_Resize_Flash_Partitions
@@ -116,7 +137,7 @@ see:
 * https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#raspberry-pi
 
 
-### set hostname before initial boot
+### Set initial configuration
 
 TTD: Check consistency of variable names with other sections
 
@@ -131,12 +152,26 @@ so perhaps they could be merged at some point?
 
 
 ```
+#### variables for hostname and wireless
+
 NEWHOSTNAME=MyRaspbianName
 # if you also want to set up your wifi then use
 WIFI_SSID=your-station-name
 WIFI_PSK=Your_wifi_password
 # country should be capitals (no quotes)
 WIFI_COUNTRY=GB
+
+#### variables for user
+ROOT_USER=myUser
+ROOT_INIP=Sek-yr-P455word
+
+#### other variables
+
+ENABLE_SSH=true
+#HEADLESS=true
+
+
+#### set hostname before initial boot
 
 OLDHOSTNAME=raspberrypi
 
@@ -170,49 +205,56 @@ network={
     psk="$WIFI_PSK"
 }
 EOF!
-fi
 
 # Recent updates to WPA components mean that the country code a) must be specified b) must be in CAPITALS c) should probably be without quotes.
 # Also, recent versions of RaspiOS may require this following file to be place in /boot instead
 # to avoid rfkill from blocking wifi
 
 sudo cp $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf $MOUNT_BOOT
+fi
 
 #
-```
 
 
-### enable ssh
+#### Set user and initial password
 
-As of November 2016, ssh is disabled by default. 
-To enable it we create an empty file called `ssh` in the boot folder. 
-See [https://www.raspberrypi.org/blog/a-security-update-for-raspbian-pixel/]
+# This is new for Bullseye from Apr 2022 - see 
+# https://www.raspberrypi.com/news/raspberry-pi-bullseye-update-april-2022/
 
-* if you enable ssh you **MUST** change the password on first boot
-	* malware targets devices with default passwords
-	* exploits already exist for raspbian default credentials
+if [[ $ROOT_USER ]] ; then
+  sudo echo ${ROOT_USER}:`echo '${ROOT_INIP}' | openssl passwd -6 -stdin` >$MOUNT_BOOT/userconf.txt
+fi
 
-```
-### enable ssh
+# above may add a CR/LF to password before hashing it, instead try 
+# `echo -n ‘mypassword’ | openssl passwd -6 -stdin` 
+# or `printf -n ‘mypassword’ | openssl passwd -6 -stdin` 
+
+# will the leading spaces stop those from being logged in the terminal history?
+
+
+#### enable ssh
+
+# Ssh is disabled by default (since Nov 2016), 
+so to enable it we create an empty file called `ssh` in the boot folder. 
+# See [https://www.raspberrypi.org/blog/a-security-update-for-raspbian-pixel/]
+# with SSH it is even more important to have secure, unique username and password
 
 if [[ "$ENABLE_SSH" = true ]] ; then
   sudo touch $MOUNT_BOOT/ssh
 fi
 
-```
 
-### headless
+#### headless
 
-If intend to run the device as headless, 
-in other words with no screen attached, 
-then you should not need as much 'GPU memory'.
-Some other directly-connected devices, 
-like the camera, may use graphics memory, 
-(see the [Camera](https://github.com/artmg/MuGammaPi/wiki/Camera) article) 
-but if this is mainly a server then you can 
-free up memory for the CPU processor to use:
+# If intend to run the device as headless, 
+# in other words with no screen attached, 
+# then you should not need as much 'GPU memory'.
+# Some other directly-connected devices, 
+# like the camera, may use graphics memory, 
+# (see the [Camera](https://github.com/artmg/MuGammaPi/wiki/Camera) article) 
+# but if this is mainly a server then you can 
+# free up memory for the CPU processor to use:
 
-```
 if [[ "$HEADLESS" = true ]] ; then
 sudo tee -a $MOUNT_BOOT/config.txt <<EOF!
 
@@ -315,6 +357,7 @@ MOUNT_OPTS=
 # MOUNT_OPTS=,uid=pi,gid=pi,umask=0002
 # vfat - allow all other users RW access 
 # MOUNT_OPTS=,uid=pi,gid=pi,umask=0000
+MOUNT_USER_GRP=pi:pi
 
 # format if required
 sudo mkfs.$MEDIA_FSTYPE /dev/$MEDIA_DEVICE
@@ -324,13 +367,23 @@ sudo mkfs.$MEDIA_FSTYPE /dev/$MEDIA_DEVICE
 # NB: Linux FHS definition is ambiguous whether persistently mounted drives in fstab belong in /mnt or /media 
 # for now we follow the 'majority' of interpretations, which seem to use /mnt 
 sudo mkdir -p $MOUNT_POINT
-sudo chown -R pi:pi $MOUNT_POINT
+sudo chown -R $MOUNT_USER_GRP $MOUNT_POINT
 
 cat <<EOF | sudo tee --append /etc/fstab
 UUID=$MEDIA_UUID $MOUNT_POINT $MEDIA_FSTYPE auto,nofail,noatime,users,rw$MOUNT_OPTS 0 0
 EOF
 
 ```
+
+### non-interactive first boot
+
+All of the above are interactive commands 
+to modify the configuration on first boot. 
+If you'd like a way to chain onto 
+script-driven configuration, consder tools like 
+https://github.com/nmcclain/raspberian-firstboot 
+
+Alternatively if you want the same settings for a bunch of devices you can use https://github.com/gitbls/sdm to put the modifications into the image you donwnloaded from RPi foundation BEFORE you burn it onto your boot storage medium. 
 
 
 ## other config
@@ -445,12 +498,15 @@ sudo echo
 
 if [[ $SYSLOG_SERVER ]] ; then
   # connect SysLog client to nominated server
-  # set your syslog server ip with...
+  # now uses new advanced action syntax instead of old basic 
+  # as recommended since v7
   #*.* @x.x.x.x
   sudo apt install -y rsyslog
-  sudo tee -a /etc/rsyslog.conf <<EOF!
-*.* @$SYSLOG_SERVER
-# SYSLOGD_ARGS=-n -R $SYSLOG_SERVER
+  sudo tee -a /etc/rsyslog.d/00-forward-all.conf <<EOF!
+*.* action(type="omfwd" 
+        target="$SYSLOG_SERVER" port="514"
+        protocol="tcp" action.resumeRetryCount="100"
+        queue.type="linkedList" queue.size="10000")
 EOF!
 
   sudo service rsyslog restart
@@ -463,8 +519,7 @@ If you intend to continue managing this device via SSH,
 best practice is to use certificates instead of passwords. 
 This also makes it quicker and easier to safely access your devices. 
 
-For instructions see 
-https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md#generate-and-install-ssh-certificate
+See [the SSH certificates instructions](https://github.com/artmg/lubuild/blob/master/help/configure/Secure-SHell-SSH.md#generate-and-install-ssh-certificate)
 You can define your configuration parameters in a simple block such as:
 
 ```
@@ -519,6 +574,10 @@ cat /proc/cpuinfo
 ```
 # show the MAC address for all available network adapters
 ifconfig | grep HWaddr
+
+# alternative when wifi is disabled
+ifconfig -a | grep 'flags\|ether'
+
 ```
 
 ### Startup issues
