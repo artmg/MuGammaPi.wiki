@@ -46,15 +46,20 @@ the process and answer certain questions:
 MEDIA_DEVICE=
 MEDIA_LABEL=
 IMAGE_FILENAME=
+
 NEWHOSTNAME=
+ ROOTUSER=
+ ROOTDEFP=
+# leading spaces to stop this being captured by command history
+
 # Options...
 WIFI_SSID=      (or omitted if no wireless)
-WIFI_PSK=
+ WIFI_PSK=
+WIFI_COUNTRY=   (country should be capitals, no quotes)
+
 ENABLE_SSH=true (or false or omitted)
 HEADLESS=true (or false or omitted)
 
-ROOTUSER=
-ROOTDEFP=
 ```
 
 Then use these [commands to write the Distro to Flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#flash-two-partitions) **EXCEPT** the last section to Power it Down. 
@@ -152,23 +157,26 @@ so perhaps they could be merged at some point?
 
 
 ```
-#### variables for hostname and wireless
+#### variables for hostname, user and wireless
 
 NEWHOSTNAME=MyRaspbianName
+ ROOT_USER=myUser
+ ROOT_INIP=Sek-yr-P455word
+# leading spaces to stop this being captured by command history
+# note that the command-line syntax used below _might_ 
+# limit your use of 'special characters' in the password
+
 # if you also want to set up your wifi then use
 WIFI_SSID=your-station-name
-WIFI_PSK=Your_wifi_password
+ WIFI_PSK=Your_wifi_password
 # country should be capitals (no quotes)
 WIFI_COUNTRY=GB
-
-#### variables for user
-ROOT_USER=myUser
-ROOT_INIP=Sek-yr-P455word
 
 #### other variables
 
 ENABLE_SSH=true
 #HEADLESS=true
+
 
 
 #### set hostname before initial boot
@@ -195,8 +203,32 @@ sudo mount /dev/${MEDIA_DEVICE:0:3}2 $MOUNT_ROOT
 sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MOUNT_ROOT/etc/hosts
 sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" $MOUNT_ROOT/etc/hostname
 
+
+
+#### Set user and initial password
+
+# This is new for Bullseye from Apr 2022 - see 
+# https://www.raspberrypi.com/news/raspberry-pi-bullseye-update-april-2022/
+
+if [[ $ROOT_USER ]] ; then
+  echo ${ROOT_USER}:`echo ${ROOT_INIP} | openssl passwd -6 -stdin` | sudo tee $MOUNT_BOOT/userconf.txt
+fi
+
+# leading spaces to stop this being logged in the terminal history
+#  echo ${ROOT_USER}:`echo ${ROOT_INIP} | openssl passwd -6 -stdin` | sudo tee /boot/userconf.txt
+
+# If you have issues with this process then plug the Pi 
+# into an HDMI screen and keyboard, and when it auto-logs on 
+# use the command   sudo rename-user 
+# This will restart and prompt you for the username & password. 
+# You may also create a new userconf file before running that
+# command and it will use those automatically when it restarts. 
+
+
+
 # if you also want to set up your WIFI then use
 # credit [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#configure-Wifi-from-command-line]
+
 if [[ $WIFI_SSID ]] ; then
 sudo tee -a $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
 country=$WIFI_COUNTRY
@@ -206,36 +238,25 @@ network={
 }
 EOF!
 
-# Recent updates to WPA components mean that the country code a) must be specified b) must be in CAPITALS c) should probably be without quotes.
-# Also, recent versions of RaspiOS may require this following file to be place in /boot instead
+# Recent updates to WPA components mean that the country code 
+#  a) must be specified 
+#  b) must be in CAPITALS 
+#  c) should probably be without quotes.
+# Also, recent versions of RaspiOS may require this 
+# following file to be place in /boot instead
 # to avoid rfkill from blocking wifi
 
 sudo cp $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf $MOUNT_BOOT
+
 fi
 
-#
-
-
-#### Set user and initial password
-
-# This is new for Bullseye from Apr 2022 - see 
-# https://www.raspberrypi.com/news/raspberry-pi-bullseye-update-april-2022/
-
-if [[ $ROOT_USER ]] ; then
-  sudo echo ${ROOT_USER}:`echo '${ROOT_INIP}' | openssl passwd -6 -stdin` >$MOUNT_BOOT/userconf.txt
-fi
-
-# above may add a CR/LF to password before hashing it, instead try 
-# `echo -n ‘mypassword’ | openssl passwd -6 -stdin` 
-# or `printf -n ‘mypassword’ | openssl passwd -6 -stdin` 
-
-# will the leading spaces stop those from being logged in the terminal history?
+# end of wifi if
 
 
 #### enable ssh
 
-# Ssh is disabled by default (since Nov 2016), 
-so to enable it we create an empty file called `ssh` in the boot folder. 
+# SSH is disabled by default (since Nov 2016), 
+# so to enable it we create an empty file called `ssh` in the boot folder. 
 # See [https://www.raspberrypi.org/blog/a-security-update-for-raspbian-pixel/]
 # with SSH it is even more important to have secure, unique username and password
 
@@ -255,6 +276,11 @@ fi
 # but if this is mainly a server then you can 
 # free up memory for the CPU processor to use:
 
+# However, if you do need to plug the pi 
+# into an HDMI screen and keyboard to 
+# access the text console, 
+# that will still work fine. 
+
 if [[ "$HEADLESS" = true ]] ; then
 sudo tee -a $MOUNT_BOOT/config.txt <<EOF!
 
@@ -263,26 +289,26 @@ gpu_mem=16
 EOF!
 fi
 
-```
-
-NB: because you are limiting the graphical memory, 
-certain features may be disabled, and you may see 
-warnings or errors in the system log. For instance 
-`vchi` may give errors at startup if the
-VideoCore (Broadcom's on SoC GPU) Host Interface 
-cannot access that memory. For more detail see 
-https://www.raspberrypi.org/documentation/configuration/config-txt/memory.md
+# NB: because you are limiting the graphical memory, 
+# certain features may be disabled, and you may see 
+# warnings or errors in the system log. For instance 
+# `vchi` may give errors at startup if the
+# VideoCore (Broadcom's on SoC GPU) Host Interface 
+# cannot access that memory. For more detail see 
+# https://www.raspberrypi.org/documentation/configuration/config-txt/memory.md
 
 
-### Cleanup
 
-```
 ### cleanup
+
 sync
 sudo umount /dev/${MEDIA_DEVICE}1
 sudo umount /dev/${MEDIA_DEVICE}2
 sudo rmdir $MOUNT_BOOT
 sudo rmdir $MOUNT_ROOT
+
+# imaged card now ready to boot from
+
 ```
 
 ## first boot
@@ -323,6 +349,10 @@ sudo echo
 sudo apt update
 # upgrade all, as you have no config yet to break
 sudo apt -y dist-upgrade
+
+# if the upgrades were extensive, including kernel updates
+# you may want to reboot then
+# sudo apt -y autoremove
 ```
 
 ### disk layout
@@ -521,6 +551,8 @@ This also makes it quicker and easier to safely access your devices.
 
 See [the SSH certificates instructions](https://github.com/artmg/lubuild/blob/master/help/configure/Secure-SHell-SSH.md#generate-and-install-ssh-certificate)
 You can define your configuration parameters in a simple block such as:
+
+You must execute this from your **client**, not the server!
 
 ```
 REMOTE_HOST=myserver
