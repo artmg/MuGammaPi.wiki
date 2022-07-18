@@ -684,5 +684,7 @@ try using `init=/lib/sysvinit/init` in /boot/cmdline.txt instead of `init=/bin/s
 
 see also:
 
-* [https://wiki.debian.org/systemd#Debugging]
-* 
+* [Troubleshooting the OS # Services](https://github.com/artmg/lubuild/blob/master/help/diagnose/operating-system.md#services)
+	* operating system commands for listing, checking and managing services and daemons, whether they use init, systemd or whatever
+* https://wiki.debian.org/systemd#Debugging 
+
