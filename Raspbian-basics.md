@@ -339,6 +339,30 @@ ssh pi@$NEWHOSTNAME
 # the root account as an attack vector
 ```
 
+### SSH certificates
+
+If you intend to continue managing this device via SSH, 
+best practice is to use certificates instead of passwords. 
+This also makes it quicker and easier to safely access your devices. 
+
+See [the SSH certificates instructions](https://github.com/artmg/lubuild/blob/master/help/configure/Secure-SHell-SSH.md#generate-and-install-ssh-certificate)
+You can define your configuration parameters in a simple block such as below. From Bullseye onwards, as the user and password are set when the image is written, you can use this as your first logon.
+
+You must execute this from your **client**, not the server!
+
+```
+### install certificates
+  
+# from client
+REMOTE_HOST=myserver
+REMOTE_DOMAIN=.lan.local
+REMOTE_USER=pi
+ADMIN_GROUP=mypiservices
+
+# https://github.com/artmg/lubuild/blob/master/help/configure/Secure-SHell-SSH.md#generate-and-install-ssh-certificate
+```
+
+
 ### Updates
 
 ```
@@ -353,6 +377,77 @@ sudo apt -y dist-upgrade
 # if the upgrades were extensive, including kernel updates
 # you may want to reboot then
 # sudo apt -y autoremove
+```
+
+
+### Basic settings
+
+You can pre-set your options in environment variables. Set false or simply omit the ones you don't want.
+
+```
+SYSLOG_SERVER=192.168.1.10
+SERVICE_DISCOVERY=true
+DISABLE_WIRELESS=false
+```
+
+```
+sudo echo
+
+#### disable wireless
+
+# If you have a Pi 3 or 4, but wish to only use Ethernet
+# then you can simply prevent the wifi stack from loading at boot time. 
+# credit - https://raspberrypi.stackexchange.com/a/108553
+# help - https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README
+
+if [[ $"DISABLE_WIRELESS"=true ]] ; then
+ sudo tee -a /boot/config.txt <<EOF!
+
+# disable the onboard wireless network
+# rfkill now default in Pi OS, but this shouldn't hurt
+dtoverlay=disable-wifi
+EOF!
+fi
+
+
+#### Network discovery
+
+# mDNS (a.k.a. Bonjour, ZeroConf or Avahi) provides basic local network discovery
+# help - https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md
+# NB: recent Raspberry Pi OS (even Lite) may already include mDNS packages
+
+if [[ $"SERVICE_DISCOVERY"=true ]] ; then
+  sudo apt update
+  sudo apt install -y libnss-mdns
+  # credit - https://www.raspberrypi.org/forums/viewtopic.php?f=66&t=18207
+
+  # debug
+  # http://askubuntu.com/questions/460371/trouble-using-ssh-and-avahi
+fi
+
+
+#### Remote logging
+
+# If the server is defined in environment variables, 
+# this will install the rsyslog client (now comes with Raspbian Lite)
+# and point the logs towards the nominated server
+
+if [[ $SYSLOG_SERVER ]] ; then
+  # connect SysLog client to nominated server
+  # now uses new advanced action syntax instead of old basic 
+  # as recommended since v7
+  #*.* @x.x.x.x
+  sudo apt install -y rsyslog
+  sudo tee -a /etc/rsyslog.d/00-forward-all.conf <<EOF!
+*.* action(type="omfwd" 
+        target="$SYSLOG_SERVER" port="514"
+        protocol="tcp" action.resumeRetryCount="100"
+        queue.type="linkedList" queue.size="10000")
+EOF!
+
+  sudo service rsyslog restart
+fi
+
 ```
 
 ### disk layout
@@ -472,94 +567,6 @@ remove that ethernet, so the ping-return can't get back.
 When you restart the device with no ethernet, 
 the wifi should come up just fine.
 
-
-#### disable wireless
-
-If you have a Pi 3 or 4, but wish to only use Ethernet
-then you can simply prevent the wifi stack from loading 
-at boot time. 
-credit - https://raspberrypi.stackexchange.com/a/108553
-help - https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README
-
-```
-sudo tee -a /boot/config.txt <<EOF!
-
-# disable the onboard wireless network
-dtoverlay=disable-wifi
-EOF!
-```
-
-
-### Network discovery
-
-Basic local network discovery services, 
-including name resolution and service advertisement, 
-are provided over broadcast by mDNS 
-(a.k.a. Bonjour, ZeroConf or Avahi). 
-Most services provide their own advertisement files 
-but some may need manual configs. 
-
-For more see https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md
-
-NB Raspbian (even Lite) may already include mDNS packages
-
-```
-sudo echo
-
-
-if [[ $"SERVICE_DISCOVERY"=true ]] ; then
-  sudo apt update
-  sudo apt install -y libnss-mdns
-  # credit - https://www.raspberrypi.org/forums/viewtopic.php?f=66&t=18207
-
-  # debug
-  # http://askubuntu.com/questions/460371/trouble-using-ssh-and-avahi
-fi
-```
-
-### Remote logging
-
-If the server is defined in environment variables, 
-this will install the rsyslog client (comes with Raspbian Lite)
-and point the logs towards the nominated server
-
-```
-sudo echo
-
-if [[ $SYSLOG_SERVER ]] ; then
-  # connect SysLog client to nominated server
-  # now uses new advanced action syntax instead of old basic 
-  # as recommended since v7
-  #*.* @x.x.x.x
-  sudo apt install -y rsyslog
-  sudo tee -a /etc/rsyslog.d/00-forward-all.conf <<EOF!
-*.* action(type="omfwd" 
-        target="$SYSLOG_SERVER" port="514"
-        protocol="tcp" action.resumeRetryCount="100"
-        queue.type="linkedList" queue.size="10000")
-EOF!
-
-  sudo service rsyslog restart
-fi
-```
-
-### SSH certificates
-
-If you intend to continue managing this device via SSH, 
-best practice is to use certificates instead of passwords. 
-This also makes it quicker and easier to safely access your devices. 
-
-See [the SSH certificates instructions](https://github.com/artmg/lubuild/blob/master/help/configure/Secure-SHell-SSH.md#generate-and-install-ssh-certificate)
-You can define your configuration parameters in a simple block such as:
-
-You must execute this from your **client**, not the server!
-
-```
-REMOTE_HOST=myserver
-REMOTE_DOMAIN=.lan.local
-REMOTE_USER=pi
-ADMIN_GROUP=mypiservices
-```
 
 ### Inside raspi-config
 
