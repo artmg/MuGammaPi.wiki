@@ -105,8 +105,9 @@ If you need to limit the second partition as above, then you must create a New p
 # the article also explains why as well as various options for how
 
 MEDIA_DEVICE=sdX9
+```
 
-
+```
 # to manipulate partitions they should not be mounted 
 udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}1
 udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}2
@@ -130,9 +131,13 @@ echo "================================================
 
 sudo fdisk /dev/${MEDIA_DEVICE:0:3}
 
+```
+
+```
 # do a consistency check and resize the inner volume 
 sudo e2fsck -fy /dev/${MEDIA_DEVICE:0:3}2
 sudo resize2fs /dev/${MEDIA_DEVICE:0:3}2
+
 ```
 
 For more information about expanding partitions, 
@@ -176,9 +181,9 @@ WIFI_COUNTRY=GB
 
 ENABLE_SSH=true
 #HEADLESS=true
+```
 
-
-
+```
 #### set hostname before initial boot
 
 OLDHOSTNAME=raspberrypi
