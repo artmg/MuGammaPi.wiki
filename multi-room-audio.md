@@ -1,4 +1,4 @@
-
+# Multi-room audio
 
 ## Intro
 
@@ -13,14 +13,14 @@ the timing can be syncronised
 
 see also:
 
-* [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/Volumio-and-MPD)
+* [Volumio and MPD](Volumio-and-MPD)
     * Dedicated headless music player distro based on MPD - see intro below
     * snapcast volume web ui
-* [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
+* [Media Centre](Media-Center)
     * Full media centre solutions for Pi, rather than simple audio
-* [Audio Hub](https://github.com/artmg/MuGammaPi/wiki/Audio-hub)
+* [Audio Hub](Audio-hub)
 	* looks at software for playing audio files, especially music
-* https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md
+* [lubuild Music and Multimedia](https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md)
     * Common clients for audio server software
     * options for remote control
     * architecture of DLNA / UPnP
@@ -28,10 +28,6 @@ see also:
     * lots of other useful info
 * [Audio & Video diagnostics](https://github.com/artmg/lubuild/blob/master/help/diagnose/audio-video.md)
 	* troubleshooting devices and configuration for Audio and Video input and output
-
-
-**Note:** the last 30% of this article is focussed on A2DP audio sinks (Bluetooth audio receivers) 
-and should be moved **OUT**.
 
 
 
@@ -44,22 +40,30 @@ and ensures they are all played simultaneously.
 Snapcast is specifically designed for multi-room audio, actively keeping clients playing  in sync. On the master device you configure your player to pipe the audio out to  SnapServer, then it plays through SnapClient both on the master and on any secondary  devices. 
 
 This makes it a self-managing networked Audio Repeater. 
-See `Volume Controller` below for how to balance volume levels between nodes. 
+See [[#Volume Controller]] below for how to balance volume levels between nodes. Additionally you can use it to switch between multiple audio sources, like a virtual AVR - see [[#Snapserver sources]] below.
 
 ### Install
 
-#### Raspbian install
+#### Raspberry Pi OS install
 
-These are command line instructions for setting up both the client and the server 
-on Raspbian Lite (tested with Jesse build Nov 2016). 
+If you don't mind a couple of versions ago, use the debian package:
 
-* Don't bother with building from source, just install the packages...
-	- not currently available in Debian
-	* [https://github.com/badaix/snapcast#install-debian-packages]
-	* Notes on package architecture
-		* Raspbian is a port of Debian for `armel`
-		* Pi 3 supports debian `armhf` (hard float) 
+```
+sudo apt install snapserver
+sudo apt install snapclient
+```
 
+##### Install latest version package
+
+These are command line instructions for setting up both the client and the server on Raspbian Lite. They have been tested as working up to Raspberry Pi OS Bullseye in 2022 and since Raspbian Jesse Nov 2016. Before then we had to build from source.
+
+- not currently available in Debian
+* [https://github.com/badaix/snapcast#install-debian-packages]
+* Notes on package architecture
+	* Raspbian is a port of Debian for `armel`
+	* Pi 3 supports debian `armhf` (hard float) 
+
+* Check and set the version
 * Set True or false whether you want the server as well 
 
 ```
@@ -69,12 +73,16 @@ sudo echo
 
 # check the latest version at 
 # [https://github.com/badaix/snapcast/releases/latest]
-SNAPCAST_VERSION=0.17.0
+SNAPCAST_VERSION=0.26.0
 # only set this next one if the DEB has a -1 suffix on the version number
 SNAPCAST_DEB_SUFFIX=${SNAPCAST_VERSION}-1
-# set this to false if you don't want to...
+# Omit or set these to false if you don't want to...
 SNAPCAST_INCLUDE_SERVER=TRUE
+SNAPCAST_INCLUDE_CLIENT=TRUE
+```
 
+
+```
 ### Download
 
 # download packages for Raspberry Pi architecture 
@@ -82,20 +90,30 @@ if [[ $SNAPCAST_INCLUDE_SERVER = TRUE ]] ; then (
   wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
 ) ; 
 fi
-wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+if [[ $SNAPCAST_INCLUDE_CLIENT = TRUE ]] ; then ( 
+  wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+) ; 
+fi
 
 ### Install packages and dependencies
 
 if [[ $SNAPCAST_INCLUDE_SERVER = TRUE ]] ; then ( 
-  sudo dpkg -i snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+  sudo apt install -y ./snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+  #sudo dpkg -i snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
 ) ; fi
-sudo dpkg -i snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+if [[ $SNAPCAST_INCLUDE_CLIENT = TRUE ]] ; then ( 
+  sudo apt install -y ./snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+  #sudo dpkg -i snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+) ; fi
 
 # add any missing dependencies
-sudo apt update
-sudo apt -f install -y
+#sudo apt update
+#sudo apt -f install -y
+```
 
+An example client configuration
 
+```
 cat <<EOF! | sudo tee /etc/default/snapclient 
 # defaults from installed /etc/default/snapclient file
 START_SNAPCLIENT=true
@@ -284,36 +302,18 @@ launchctl unload /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
 launchctl unload /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
 ```
 
-##### macOS Snapclient diagnostics
-
-```
-which snapclient
-snapclient --version
-snapclient --help
-
-sudo launchctl unload /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
-snapclient
-
-snapclient --logfilter *:debug
-```
-
-if that doesn't stop the service use
-
-```
-ps -a | grep snap
-sudo launchctl list | grep snap
-sudo launchctl remove de.badaix.snapcast.snapclient
-```
-
-Now you will be able to see the detailed Info logs on the console
-
-```
-# this DOESN'T show much
-log show --style syslog  --predicate 'senderImagePath contains[cd] "snap"' --info --last 48h
-```
-
+see [[#macOS Snapclient diagnostics]] below for troubleshooting tips
 
 ### Server
+
+Snapserver not only feeds audio streams to numerous synced clients, but it can also 
+
+1. switch between multiple sources
+2. control master volume (as well as volume to specific clients)
+
+In this way it is similar to an Audio Amplifier unit (an 'amp' in 1970s hifi terms) or an Audio Video Reciever (an 'AVR' in 2000's home cinema terms). Look for the [[#Volume controller]] section below - we will look at sources after some tech notes
+
+#### technical notes
 
 Snapcast server reads PCM chunks from the named pipe /tmp/snapfifo, so can transmit any PCM audio you can send to this file.
 
@@ -329,52 +329,380 @@ a financial market data feed protocol from the nineties.
 The developer has published the API details at 
 https://github.com/badaix/snapcast/blob/master/doc/json_rpc_api/v2_0_0.md
 
-#### mpd source
 
-After the server install the following is in /etc/mpd.conf
+#### Snapserver sources
+
+Here are some suggested sources of audio input for snapcast:
+
+* Spotify
+	- using the librespot free library, 
+		- providing you have a paid Spotify subscription
+	- there are various packages using librespot, or you can compile using Rust Cargo
+* Music Player Daemon
+	* the classic linux way to network your music uPnP style
+	* mpd package makes it easy to 'sink' your audio into snapcast's 'fifo pipe'
+		* mopidy wraps mpd and also makes it easy
+* Bluetooth
+	* the easy way to throw audio from most devices
+	* the simplest way to make the back-end can vary
+		* cornrow, though simple, has proven to be less reliable
+* Airplay
+	* for your Apple (and compatible) devices
+	* Shairport-sync is a mature and packaged project
+	* cornrow works but has less docs and community power
+* 
+
+Some audio players are installed as a service, 
+but it can be useful (where possible) to have sources
+executed directly by Snapcast, so that it grabs 
+their audio output directly via `stdout`.
+
+
+##### Spotify source using librespot
+
+The simplest way to connect to a spotify source is using the 
+excellent `librespot` library, which is well-supported in snapserver.  
+Unfortunately for debian-based systems like RaspberryPi there 
+are no direct packages from the developers, but it is quite straightforward to build and install librespot using the rust cargo toolchain.
 
 ```
-# Audio Output ################################################################
-audio_output {
-        type            "alsa"
-        name            "alsa"
-        device          "hw:0,0"
-}
+# use the recommended command to install the rust compiler and its package manager
+curl https://sh.rustup.rs -sSf | sh
 
-audio_output {
-    type            "fifo"
-    enabled         "no"
-    name            "multiroom"
-    path            "/tmp/snapfifo"
-    format          "44100:16:2"
-}
+# that might take a while, and you may need to ...
+source "$HOME/.cargo/env"
+
+# install the dependencies recommended by librespot https://github.com/librespot-org/librespot
+# (so also-sys build finds 'alsa.pc' and compiles without errors)
+sudo apt install -y build-essential libasound2-dev
+
+# now get the librespot package and dependencies and compile them
+cargo install librespot
+
+# that command may take some time to download and compile 260 units
+  
+# finally, place the binary you just compiled into a common system path
+sudo cp ~/.cargo/bin/librespot /usr/local/bin/
+```
+
+There were some tribulations behind getting that neat code - all the messing around is documented in [Snacast issue #1035](https://github.com/badaix/snapcast/issues/1035). Other options were used previously, but they have now been moved below for posterity.
+
+##### Shairport sync
+
+The [Shairport-sync project](https://github.com/mikebrady/shairport-sync) now has debian packages, making it an easy install. 
 
 ```
-* `editor /etc/mpd.conf`
-* Set `enabled "yes"`
-	- should alsa section be commented out?
-* set format to `48000:16:2`
-	- this dramatically reduces dropouts by avoiding resampling
-* try `mixer_type      "software"`
-	- this allows you to control master volume with MPD
-	- does not appear to control it with volumio web interface
-* sync and reboot
+sudo apt install -y shairport-sync
 
-For more help see 
+# disable the service as snapcast runs the process itself
+sudo systemctl disable --now shairport-sync
+```
 
-* [Snapcast player setup](https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#mpd-setup)
 
-#### other sources
+##### mpd source
 
-The config above demonstrates using mpd as a source, 
-but librespot (https://github.com/badaix/snapcast/issues/208) and mopidy are also valid sources.
+```
+FOLDER_MUSIC=/path/to/Music/
+FOLDER_PLAYLIST=/path/to/Playlists/
+BONJOUR_NAME="My MPD Player"
+  
+### mpd
+sudo apt install -y mpd
+sudo cp /etc/mpd{,.old}.conf
+  
+sudo tee /etc/mpd.conf <<EOF!
+music_directory "${FOLDER_MUSIC}"
+#music_directory "/var/lib/mpd/music" # was default
+playlist_directory "${FOLDER_PLAYLIST}"
+#playlist_directory "/var/lib/mpd/playlists" # was default
+  
+user "mpd" # was default
+#user "pi" # this failed as installed granted perms to user mpd
+#bind_to_address "localhost" # was default
+bind_to_address "any" # was default
+#group "audio"
+  
+log_file "syslog"
+#log_file "/var/log/mpd/mpd.log" # was default
+#log_level "default"
+db_file "/var/lib/mpd/tag_cache" # was default
+pid_file "/run/mpd/pid" # was default
+state_file "/var/lib/mpd/state" # was default
+sticker_file "/var/lib/mpd/sticker.sql" # was default
+zeroconf_enabled "yes"
+zeroconf_name "${BONJOUR_NAME}"
+  
+#filesystem_charset "UTF-8" # was default
+#id3v1_encoding "UTF-8" # was default
+  
+# snapcast help - https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#mpd
+  
+audio_output {
+    enabled "yes"
+    type "fifo"
+    name "${BONJOUR_NAME} MPD to Snapserver"
+    path "/tmp/snapMPDfifo"
+    format "48000:16:2"
+    mixer_type "software"
+}
 
-According to https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#alsa the suggested input pipelines to snapserver's snapfifo pipe are:
+playlist_plugin {
+    name "m3u"
+    enabled "true"
+}
+EOF!
+ 
+sudo systemctl restart mpd
+ 
 
-* Alsa: alsa file plugin, configured in asound.conf using pcm.writeFile
-* Pulse: pulseAudio pipe sink, configured by command pacmd load-module module-pipe-sink 
+#### Test mpd
 
-You are at liberty to configure multiple pipe files, e.g. `/tmp/snapMPDfifo` for MPD and `/tmp/snapBluefifo` for Bluetooth. 
+# Now try to connect with a client.
+# You may need to 'Refresh Database' before you see any content
+```
+
+##### Bluetooth sink
+
+Start by setting up the Bluetooth Audio Sink using the instruction block in [Bluetooth audio sink # Legacy Rpi Audio Receiver](Bluetooth-audio-sink.md#Legacy%20Rpi%20Audio%20Receiver). This makes it ready to receive sound to the internal headphone jack. Then you need to configure it to go to snapcast instead.
+
+```sh
+sudo tee -a /etc/modules <<EOF!
+# add alsa loopback module for bluealsa-aplay to send bluetooth to snapcast
+snd-aloop
+EOF!
+
+
+### Create and use a 'PCM.bluetooth' device
+#
+# an alternative could be to directly specify the --pcm=hw:0,0,1 in bluealsa-aplay
+# https://github.com/badaix/snapcast/blob/master/doc/configuration.md#alsa
+#
+# see section needing debugging below
+
+sudo sed -i.orig 's/--pcm=default/--pcm=bluetooth/' /etc/systemd/system/bluealsa-aplay.service
+
+sudo tee /etc/asound.conf <<EOF!
+# /etc/asound.conf
+# systemwide equivalent of the per-user .asoundrc files
+#
+# This prepares the PCM settings going into the alsa loopback device
+# credit https://github.com/badaix/snapcast/issues/379#issuecomment-830112664
+#
+# prefer this over the fifo pipe solution proposed in snapcast player docs
+# https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#alsa
+#
+# with snd-aloop module pre-loaded the loopback device comes first
+
+pcm.snd_card {
+    type hw
+    card 0
+    device 0
+    subdevice 1
+}
+
+ctl.snd_card {
+    type hw
+    card 0
+    device 0
+    subdevice 1
+}
+
+# this is the device we name in the bluesalsa-aplay command
+pcm.bluetooth {
+    type plug
+    slave.pcm "snd_card"
+}
+EOF!
+
+
+### Now set the source(s) you want in snapserver
+
+sudo tee /etc/snapserver.conf <<EOF!
+# help - https://github.com/badaix/snapcast/blob/master/doc/player_setup.md
+# and - https://github.com/badaix/snapcast/blob/master/doc/configuration.md
+
+# Name is what will appear when choosing the stream using snapcast API
+
+[stream]
+# when you send to device 0,0,1 it will loop back on 0,1,1
+source = alsa://?name=Bluetooth&device=hw:0,1,1&send_silence=true&idle_threshold=100
+EOF!
+
+
+### and reboot ready to Test it out
+
+sudo reboot 0
+
+
+#### diagnostics
+# list the alsa devices
+aplay -l
+# list the devices connected through bluetooth
+bluealsa-aplay -l
+
+SYSTEMD_PAGER=
+service bluealsa-aplay status
+service snapserver status
+
+sudo service snapserver stop
+snapserver --logging.filter debug
+
+
+
+
+```
+
+
+Still needs debugging
+
+```sh
+# this config failed with the following errors in the service status:
+# /usr/bin/bluealsa-aplay: W: Couldn't open PCM: Set HW params: Set sampling rate: Invalid argument: 44100
+# what was missing in the default asounf config? `type plug` or the `ctl.`
+
+sudo sed -i.orig 's/--pcm=default/--pcm=hw:0,0,1/' /etc/systemd/system/bluealsa-aplay.service
+
+
+```
+
+Previous configs used or tried
+
+```
+```
+
+```
+
+
+sudo tee /etc/asound.conf.OLD <<EOF!
+# credit https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#alsa
+pcm.!default {
+    type plug
+    slave.pcm rate48000Hz
+}
+
+pcm.rate48000Hz {
+    type rate
+    slave {
+        pcm writeFile # Direct to the plugin which will write to a file
+        format S16_LE
+        rate 48000
+    }
+}
+
+pcm.writeFile {
+    type file
+    slave.pcm null
+    file "/tmp/snapfifo"
+    format "raw"
+}
+# left the pipe path as this is the default in snapserver
+# you should choose alternative names for other services in a multiple-source configuration
+EOF!
+
+
+```
+
+##### Example config for sources above
+
+```sh
+sudo tee /etc/snapserver.conf <<EOF!
+# help - https://github.com/badaix/snapcast/blob/master/doc/player_setup.md
+# and - https://github.com/badaix/snapcast/blob/master/doc/configuration.md
+
+# Name is what will appear when choosing the stream using snapcast API
+
+[stream]
+source = alsa://?name=Bluetooth&device=hw:0,1,1&idle_threshold=100
+source = pipe:///tmp/snapMPDfifo?name=MPD
+source = airplay:///shairport-sync?name=Airplay&devicename=My%20Play%20TEST%20air&port=5050
+source = spotify:///librespot?name=Spotify&username=myUserName&password=myPassWord&devicename=MyServer&bitrate=320&params=--device-type%20avr
+EOF!
+```
+
+For more help on configuring sources see https://github.com/badaix/snapcast/blob/master/doc/player_setup.md 
+
+#### Sources no longer used
+
+##### Cornrow
+
+Cornrow has been suggested as a lightweight bluetooth (AND AirPort) sink. It defaults to using Alsa, but can also output an IP stream. https://github.com/badaix/snapcast/discussions/911
+
+```
+# help https://github.com/mincequi/cornrow
+# check version https://github.com/mincequi/cornrow/releases/latest/
+VERSION=0.8.1
+wget https://github.com/mincequi/cornrow/releases/download/v${VERSION}/cornrowd_${VERSION}_armhf.deb
+sudo apt install -y ./cornrowd_${VERSION}_armhf.deb
+sudo systemctl unmask cornrowd.service
+sudo systemctl enable cornrowd.service
+
+sudo tee /etc/cornrowd.conf <<EOF!
+# This is a TOML document.
+
+[bluetooth_source]
+codecs = [ 0x0 ]        # As defined in the A2DP specification (SBC (0x0) is ma$
+sample_rates = [ 44100, 48000 ]
+
+#[airplay_source]
+#name = "myAirplay"
+# port = 0              # port to listen on (0 for auto select)
+# buffer_time = 2000    # in ms (defaults to 2000ms)
+
+#[alsa_sink]
+#device = "default"
+
+[tcp_sink]
+host = "127.0.0.1"
+port = 4953
+EOF!
+
+sudo systemctl start  cornrowd.service
+```
+
+And added the following to /etc/snapcast.conf:
+
+```
+source = tcp://127.0.0.1:4953?name=Bluetooth&sampleformat=44100:16:2
+```
+
+
+It is very simple, and doesn't have much built-in logging or diagnostics, but you could diagnose Bluetooth issues with `bluetoothctl`. Note that the cornrow package makes itself mutually exclusive with 
+
+
+##### Bluetooth via PulseAudio
+
+[NicoKaiser's RPi Audio Receiver](https://github.com/nicokaiser/rpi-audio-receiver) was as turnkey as you could get. See [Bluetooth audio sink # Rpi ready install](Bluetooth-audio-sink.md#Rpi%20ready%20install) if you want to know the rights and wrongs in choosing this solution. Or just use it...
+
+```
+wget https://raw.githubusercontent.com/artmg/rpi-audio-receiver/master/install-bluetooth.sh
+sudo ./install-bluetooth.sh
+```
+
+
+
+Now you can add your source to the snapserver.conf `[streams]`
+
+```
+source = pipe:///tmp/snapBTfifo?name=Bluetooth
+```
+
+###### general Bluetooth configuration
+
+```
+BLUETOOTH_DEVICE_NAME="My Bluetooth Sink"
+
+# set pretty name
+# credit https://github.com/artmg/lubuild/blob/master/help/diagnose/hardware.md#bluetooth-devices
+sudo tee /etc/machine-info <<EOF!
+PRETTY_HOSTNAME=${BLUETOOTH_DEVICE_NAME}
+EOF!
+```
+
+If you get PIN/passkey errors it might be because previous connections are getting in the way. Try to run `bluetoothctl` and list `devices`, then specify the MAC addresses to `remove`.
+To diagnose issues with PulseAudio try `pacmd list-sources` or `pacmd list-sinks`
+
+If you want both snapserver and snapclient on the same device, and therefore need to configure ALSA in different ways for each, you could use a [separate user](https://github.com/badaix/snapcast/issues/379#issuecomment-471445633) with a .asoundrc file that sends the output to a special bluetooth pipe.
+
 
 ##### Multiple sources - auto install
 
@@ -425,11 +753,59 @@ export SHAIRPORT_CONFIGURE="--with-stdout --with-metadata --with-avahi --with-ss
 NB: If you later wish to alter the 'pretty name' that Bluetooth announces, then see 
 https://github.com/artmg/lubuild/blob/master/help/diagnose/hardware.md#bluetooth-devices
 
-###### Shairport install
+###### Shairport after
 
-* say yes to install
+```
+# not sure this is needed any more
+# sudo usermod -a -G pulse-access shairport-sync
 
-###### Spotify
+# disable the service as snapcast runs the process itself
+sudo systemctl disable --now shairport-sync 
+```
+
+(if it needs Pulse audio then see the config option `output_backend = "pa";`)
+
+###### example snapserver config
+
+```
+sudo tee -a /etc/snapserver.conf <<EOF!
+# help - https://github.com/badaix/snapcast/blob/master/doc/player_setup.md
+
+# Name is what will appear when choosing the stream using snapcast API
+
+[stream]
+source = pipe:///tmp/snapfifo?name=Bluetooth
+source = pipe:///tmp/snapMPDfifo?name=MPD
+source = airplay:///shairport-sync?name=Airplay&devicename=Kitchen%20sink%20airplay&port=5050
+source = spotify:///librespot?name=Spotify&username=userIdNotEmail&password=NotSureHowToEncodeSpecialChars&devicename=MyAudioIn&bitrate=320
+EOF!
+```
+
+
+
+##### librespot-dev
+
+Many articles propose Raspotify as a 'thin wrapper' around librespot, 
+to run it as a daemon, but we don't actually need that (as snapcast runs it).
+
+One pre-compiled package for vanilla librespot is the snap package librespot-dev
+
+```
+# if you have not installed `snapd`
+# see https://snapcraft.io/install/librespot-dev/raspbian
+
+sudo snap install librespot-dev
+```
+
+you would then need to address snapcast.conf to the location of the snap executable:
+
+```
+source = librespot:///snap/librespot-dev/current/bin/librespot?name=Spotify&username=myuser&password=mypass&devicename=Spotify%20for%20Sanpcast&bitrate=320
+```
+
+The issue with this is that librespot-dev package still appears to be version 0.2 from 2021
+
+##### other Spotify alternatives
 
 * say No to install script
 	* do **not** use rpi-audio-receiver version
@@ -458,43 +834,74 @@ sudo systemctl disable --now raspotify # disable the service as snapcast runs th
 	* snapcast issue resolution https://github.com/badaix/snapcast/issues/425
 	* other use https://github.com/djmaze/librespot-snapserver
 
-###### Shairport after
+##### old mpd
+
+After the server install the following is in /etc/mpd.conf
 
 ```
-sudo systemctl disable --now shairport-sync # disable the service as snapcast runs the process itself
+# Audio Output ################################################################
+audio_output {
+        type            "alsa"
+        name            "alsa"
+        device          "hw:0,0"
+}
+
+audio_output {
+    type            "fifo"
+    enabled         "no"
+    name            "multiroom"
+    path            "/tmp/snapfifo"
+    format          "44100:16:2"
+}
+
 ```
+* `editor /etc/mpd.conf`
+* Set `enabled "yes"`
+	- should alsa section be commented out?
+* set format to `48000:16:2`
+	- this dramatically reduces dropouts by avoiding resampling
+* try `mixer_type      "software"`
+	- this allows you to control master volume with MPD
+	- does not appear to control it with volumio web interface
+* sync and reboot
 
-###### example snapserver config
-
-```
-sudo tee -a /etc/snapserver.conf <<EOF!
-# help - https://github.com/badaix/snapcast/blob/master/doc/player_setup.md
-
-# Name is what will appear when choosing the stream using snapcast API
-
-[stream]
-stream = pipe:///tmp/snapfifo?name=Bluetooth
-stream = pipe:///tmp/snapMPDfifo?name=MPD
-stream = airplay:///shairport-sync?name=Airplay&devicename=Kitchen%20sink%20airplay&port=5050
-stream = spotify:///librespot?name=Spotify&username=userIdNotEmail&password=NotSureHowToEncodeSpecialChars&devicename=MyAudioIn&bitrate=320
-EOF!
-```
-
-
+For more help see 
+* [Snapcast player setup](https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#mpd-setup)
 
 ##### old notes on Bluetooth sources
 
-For Bluetooth sources:
+For snapcast Bluetooth sources:
 
 * Bluetooth as snapserver source via pulse /tmp/fifobt
 	* https://github.com/badaix/snapcast/issues/108#issuecomment-248936293
 * User context issues with bluealsa 
 	* https://github.com/badaix/snapcast/issues/379
-* for general advice on using the Bluetooth Audio Sink profile to receive audio, including pairing and connecting, see https://docs.google.com/document/d/12cK4heNd7kY3jYZI_sW1AD407dn_ds-9zZdX4qs-TJg/edit
 
-See more below (_link_ to other article once moved OUT) for using Bluetooth A2DP as a source.
+See more for using Bluetooth A2DP as a source in [Bluetooth-audio-sink](Bluetooth-audio-sink)
 
-###### Auto switching
+###### other old snapcast notes
+
+* consider removing audio in `boot.txt` with `dtparam=audio=off`
+* if integrating into single implementation consider snapcastc https://github.com/christf/snapcastc
+* 
+
+Here's an example config for snapcast, but the PulseAudio configuration was not complete
+
+```
+#wget https://raw.githubusercontent.com/nicokaiser/rpi-audio-receiver/main/install-bluetooth.sh
+#sudo ./install-bluetooth.sh
+
+# additional pulse config for snapserver
+# credit https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#pulseaudio
+sudo tee -a /etc/pulse/default.pa <<EOF!
+load-module module-pipe-sink file=/tmp/snapBTfifo sink_name=SnapcastBT format=s16le rate=48000
+update-sink-proplist Snapcast device.description=Snapcast
+EOF!
+
+```
+
+
+##### Auto switching requirement?
 
 Although these solutions can provide snapserver with 
 a bluetooth A2DP source as an input, 
@@ -509,12 +916,47 @@ How could we satisfy the following use case:
 * could MPD player status be used in the logic (e.g. do not switch to BT Sink when MPD is playing)
 
 
-### Diagnostics
+### Snapcast diagnostics
 
 If you get no audio on clients, check server status quickly via Android app
 
 Log onto server and check with `sudo service snapserver status`
 
+If you are not sure what is happening, or whether your conf file is even valid, `stop` the service and run the server in command line diagnostic mode:
+
+```
+snapserver --logging.filter debug
+```
+
+For clients use `snapclient` for both the service and the debug mode.
+
+#### macOS Snapclient diagnostics
+
+```
+which snapclient
+snapclient --version
+snapclient --help
+
+sudo launchctl unload /Library/LaunchAgents/de.badaix.snapcast.snapclient.plist
+snapclient
+
+snapclient --logfilter *:debug
+```
+
+if that doesn't stop the service use
+
+```
+ps -a | grep snap
+sudo launchctl list | grep snap
+sudo launchctl remove de.badaix.snapcast.snapclient
+```
+
+Now you will be able to see the detailed Info logs on the console
+
+```
+# this DOESN'T show much
+log show --style syslog  --predicate 'senderImagePath contains[cd] "snap"' --info --last 48h
+```
 
 ### Volume controller
 
@@ -778,183 +1220,4 @@ sudo amixer contents
 # set manually
 sudo alsamixer
 ```
-
-## A2DP sink
-
-The bulk of this section should be moved OUT to:
-
-* https://github.com/artmg/lubuild/blob/master/help/diagnose/audio-video.md
-* with a mention of basic radio hardware operations in https://github.com/artmg/lubuild/blob/master/help/diagnose/hardware.md#bluetooth-devices
-
-The Bluetooth profile Advanced Audio Distribution Profile (A2DP) 
-is sometimes also called Bluetooth Audio Streaming. 
-Some devices also implement the Audio/Video Remote Control Profile (AVRCP) for volume and other controls. 
-
-### Radio issues
-
-Note that several sources mention contention issues 
-when both Bluetooth and Wifi radios are connected, 
-which impact the performance, and therefore are 
-very disruptive to audio quality. 
-
-Suggested solutions include:
-
-* not connecting via both at the same time
-* using an external (USB) radio device for one
-
-### About linux sound stack
-
-See [Lubuild's about Sound software in Ubuntu](https://github.com/artmg/lubuild/blob/master/help/understand/about-Sound-software-in-Ubuntu.mediawiki) to understand more about the difference between the linux ALSA sound driver and Pulse sound mixer (or 'sound server').
-
-### Linux Bluetooth
-
-BlueZ is the 'official' Linux bluetooth stack, 
-and is the one most commonly shipped by distros 
-(other than Android). The code was originally 
-created and maintained by Qualcomm, chip manufacturer. 
-
-Up until version 4, you could connect directly 
-between Alsa and Bluetooth streams. 
-Since version 5, however you must go via PulseAudio. 
-Although this gives practical flexibility for most common scenarios, 
-adding a separate sound mixer layer into the stack 
-might not be ideal for all applications. 
-
-#### bluealsa
-
-For applications that are highly sensitive to latency 
-(e.g. high quality audio) on low-powered hardware (e.g. RaspberryPi), there is an alternative. 
-The bluealsa project, formerly known as bluez-alsa, 
-skips the PaulseAudio layer. 
-It will register the audio profiles with BlueZ 
-so that, via an alsa plugin, apps can simply access 
-the ALSA PCM device called bluealsa.
-
-https://github.com/Arkq/bluez-alsa
-
-The core depends on only:
-
-* alsa-lib
-* bluez >= 5.0
-* glib with GIO support
-* sbc
-
-Optional components also add support for (with package):
-
-* AAC (fdk-aac)
-* apt-X, apple's HQ audio codec (openaptx)
-* rfcomm for serial port modem (readline)
-* hcitop diagnostics utility (libbsd, ncurses)
-
-For details, like user context being member of **audio** group see also https://wiki.archlinux.org/index.php/Bluetooth_headset#Headset_via_Bluez5.2Fbluez-alsa
-
-### example Stacks
-
-#### Raspbian Stretch, bluez-alsa
-
-It uses: 
-
-* python-dbus, unknown depends 
-* bluetoothctl, manage devices
-* a2dp-agent, pair & auth, what source? bt-agent-a2dp.service
-* 
-
-example: see https://gist.github.com/mill1000/74c7473ee3b4a5b13f6325e9994ff84c
-
-According to this 
-https://wiki.debian.org/Bluetooth/Alsa
-BlueZ5 no longer supports alsa
-
-#### bt-speaker daemon
-
-https://github.com/lukasjapan/bt-speaker
-
-git bluez python python-gobject python-cffi python-dbus python-alsaaudio python-configparser sound-theme-freedesktop vorbis-tools
-
-* BT-Speaker daemon written in Python
-* uses Bluez5, via Bluez DBUS interface
-* BT-Speaker registers itself as A2DP capable, 
-* then route the received audio fully decoded to ALSAs aplay command
-
-Although it might be a slightly heavyweight implementation, there is some good detail in the 
-docs that might help other design ideas
-
-
-#### Rasbian Wheezy bluez and pulse
-
-bluez pulseaudio-module-bluetooth python-gobject python-gobject-2 bluez-tools
-
-* Uses udev 99-input.rules to launch script on BT connection
-* shell script runs pactl to set loopback between BT source and local audio sink
-* source is bluez_source device
-
-https://www.instructables.com/id/Turn-your-Raspberry-Pi-into-a-Portable-Bluetooth-A/
-
-##### Alternative with less script:
-
-alsa-utils bluez bluez-tools pulseaudio-module-bluetooth python-gobject python-gobject-2
-
-https://gist.github.com/oleq/24e09112b07464acbda1
-
-##### Alternative
-
-https://www.raspberrypi.org/forums/viewtopic.php?t=161944
-
-Uses `hacktooth` script
-
-
-### Config ideas
-
-Note: not checked that these are all needed or even work!
-
-```
-# Set Bluetooth Class of Device (for clients scanning)
-hciconfig hci0 up
-# Loudspeaker class
-hciconfig hci0 class 0x240414
-# could add Networking Service Class bit 0x260414
-
-tee -a /etc/bluetooth/audio.conf << EOF!
-[General]
-Enable=Source
-EOF!
-
-# example code from python dbus
-# detect connection
-bus.add_signal_receiver(property_changed, bus_name="org.bluez", signal_name = "PropertyChanged", path_keyword="path", interface_keyword="interface")
-# set up pulse loopback
-pactl load-module module-loopback source=bluez_source.%s sink=alsa_output.pci-0000_00_1b.0.analog-stereo" % bt_addr
-
-
-```
-
-Buildroot components required
-
-* rpi-bt-firmware
-* bluez-tools bluez5-utils
-* modules: bluetooth, bnep, btbcm, hci_uart
-* 
-
-### some techie background
-
-A single paired connection may set up multiple A2DP services in each direction. Each separate service is a uni-directional transfer 
-of an audio stream in up to 2 channel stereo. 
-The profile relies on AVDTP and GAVDP. 
-
-It includes mandatory support for the low-complexity SBC codec 
-(not to be confused with Bluetooth's voice-signal codecs such as CVSDM)
-and supports optionally MPEG-1 Part 3/MPEG-2 Part 3 (MP2 and MP3), MPEG-2 Part 7/MPEG-4 Part 3 (AAC and HE-AAC), and ATRAC, and is extensible to support manufacturer-defined codecs
-
-If a Bluetooth stack enforces the SCMS-T digital rights management (DRM) scheme, it may limit the transfer of high quality audio.
-
-~~~
-The A2DP standard operates in stereo and supports most of the standard audio compression codecs. The recommended sub-band coding (SBC) codec supports up to 345 kilobits per second at 48 kilohertz. That’s approximately one third the quality of standard CD audio—roughly the equivalent of a high-quality MP3 recording. Due to high “lossy” compression in the SBC codec, the reality of the audio quality is considerably lower, somewhere in the range of 256kbit/s.
-
-The system also supports other popular methods of encoding and compressing audio, like MP3 itself. If the audio source is already compressed in a format like MP3, AAC, or ATRAC, then it doesn’t need to be re-encoded in SBC in order to be broadcast from the source device. With A2DP’s maximum audio bandwidth of 728kbit/s, it’s at least possible to start approaching what we’d call “high-quality audio” with the basic standard alone. (CD quality audio, uncompressed, is approximately 1400kbit/s.)
-
-Unfortunately, very few hardware makers seem to be actually using this capability, and most A2DP-only devices are re-encoding audio to SBC and de-encoding on the receiver end. This makes the whole process more complicated, resulting in poorer audio quality.
-—— <cite>[HowToGeek][1]</cite>
-
-[1]:https://www.howtogeek.com/338750/whats-the-difference-between-bluetooth-a2dp-and-aptx/
-~~~
 

@@ -17,14 +17,15 @@
 
 Other topics dealt with elsewhere:
 
-* [Volumio and MPD](https://github.com/artmg/MuGammaPi/wiki/Volumio-and-MPD)
+* [Volumio-and-MPD](Volumio-and-MPD)
     * Dedicated headless music player distro based on MPD - see intro below
-* [Media Centre](https://github.com/artmg/MuGammaPi/wiki/Media-Center)
+* [Media Centre](Media-Center)
     * Full media centre solutions for Pi, rather than simple audio
-* [Multi-room audio](https://github.com/artmg/MuGammaPi/wiki/multi-room-audio)
+* [Multi-room audio](multi-room-audio)
 	* looks at technologies for local streaming of audio from one room to another
 	* includes SnapCast and SnapOS
-	* considers Bluetooth audio receivers (sinks)
+* [Bluetooth-audio-sink](Bluetooth-audio-sink.md)
+	* considers Bluetooth audio receivers (sinks) using the A2DP streaming protocol
 * [https://github.com/artmg/lubuild/blob/master/help/use/Music-and-multimedia.md]
     * Common clients for audio server software
     * options for remote control
