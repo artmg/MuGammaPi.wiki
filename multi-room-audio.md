@@ -345,7 +345,7 @@ Here are some suggested sources of audio input for snapcast:
 * Bluetooth
 	* the easy way to throw audio from most devices
 	* the simplest way to make the back-end can vary
-		* cornrow, though simple, has proven to be less reliable
+		* now using custom combined auto-configure script for BlueZ + ALSA combo
 * Airplay
 	* for your Apple (and compatible) devices
 	* Shairport-sync is a mature and packaged project
@@ -405,7 +405,9 @@ sudo systemctl disable --now shairport-sync
 FOLDER_MUSIC=/path/to/Music/
 FOLDER_PLAYLIST=/path/to/Playlists/
 BONJOUR_NAME="My MPD Player"
-  
+```
+
+```  
 ### mpd
 sudo apt install -y mpd
 sudo cp /etc/mpd{,.old}.conf
