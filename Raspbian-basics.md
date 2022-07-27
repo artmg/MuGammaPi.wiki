@@ -27,11 +27,12 @@ Filename | Edition | Use case
 raspios\_full\_armhf\_latest | Full | User desktop with apps
 raspios\_armhf\_latest | Desktop | Kiosk / basic desktop
 raspios\_lite\_armhf\_latest | Lite | Server / headless
-raspios\_oldstable\_lite\_armhf\_latest | Lite | if you are running a model BEFORE the Pi3, you will need the **legacy** version
+raspios\_oldstable\_lite\_armhf\_latest | Lite | the previous debian version
 
+If you are running a model 3 or 4 or other that you _know_ supports 64-bit, then you can change to use the **arm64** build instead of armhf (32-bit).
 
 ```
-wget https://downloads.raspberrypi.org/raspios_lite_armhf_latest --trust-server-names -P ~/Downloads
+wget --trust-server-names -P ~/Downloads https://downloads.raspberrypi.org/raspios_lite_armhf_latest
 ```
 
 Use `sha256sum filename` if you wish to validate the checksum.
@@ -40,26 +41,30 @@ Use `sha256sum filename` if you wish to validate the checksum.
 ### write image
 
 First set up environment variables to control 
-the process and answer certain questions:
+the process and answer certain questions - 
+see the section further down for a key and explanations
 
 ```
-MEDIA_DEVICE=
-MEDIA_LABEL=
-IMAGE_FILENAME=
+#### DESCRIPTION = 
 
 NEWHOSTNAME=
- ROOTUSER=
- ROOTDEFP=
-# leading spaces to stop this being captured by command history
+ ROOT_USER=
+ ROOT_INIP=
+# leave leading spaces to minimise this being captured by command history
 
-# Options...
-WIFI_SSID=      (or omitted if no wireless)
+MEDIA_LABEL=
+MEDIA_DEVICE=
+IMAGE_FILENAME=
+
+WIFI_SSID=
+# leave SSID blank if you want Ethernet only
  WIFI_PSK=
-WIFI_COUNTRY=   (country should be capitals, no quotes)
+WIFI_COUNTRY=
 
-ENABLE_SSH=true (or false or omitted)
-HEADLESS=true (or false or omitted)
+ENABLE_SSH=true
+#HEADLESS=true
 
+# https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics#prepare-install-media
 ```
 
 Then use these [commands to write the Distro to Flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#flash-two-partitions) **EXCEPT** the last section to Power it Down. 
@@ -167,11 +172,13 @@ so perhaps they could be merged at some point?
 NEWHOSTNAME=MyRaspbianName
  ROOT_USER=myUser
  ROOT_INIP=Sek-yr-P455word
-# leading spaces to stop this being captured by command history
+# leave leading spaces to minimise this being captured by command history
 # note that the command-line syntax used below _might_ 
 # limit your use of 'special characters' in the password
 
-# if you also want to set up your wifi then use
+MEDIA_DEVICE=
+
+# omit this or leave SSID blank if you want Ethernet only
 WIFI_SSID=your-station-name
  WIFI_PSK=Your_wifi_password
 # country should be capitals (no quotes)
@@ -179,8 +186,8 @@ WIFI_COUNTRY=GB
 
 #### other variables
 
-ENABLE_SSH=true
-#HEADLESS=true
+ENABLE_SSH=true  (or false or omitted)
+#HEADLESS=true   (or false or omitted)
 ```
 
 ```
