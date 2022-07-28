@@ -12,7 +12,52 @@ See also:
     * https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware
 
 
+## About partitions
+
+Before we dive into the semi-automated process for writing your image to the boot media, let's quickly consider the partitions in Raspberry Pi OS images.
+
+### initial layout
+
+Raspbian images are full disk images, 
+with an MBR (Master Boot Record, aka 'msdos'),
+and a small boot partition followed by 
+a main second partition truncated to the size required. 
+Here are some example sizes. 
+
+Partition | Bullseye Lite Apr'22 | Buster Desktop Jul'19 | Notes
+--- | --- | --- | ---
+Initial gap | 4.2 MB | 4.2 MB | sectors skipped before 8192
+FAT 'boot' | 256 MB | 256 MB | LBA, no bootable flag
+Main Linux | 1.6 GB | 3.3 GB |
+
+
+### expand partition
+
+Naturally you are likely to want to use the space on your microSD for programs and data, 
+so you are likely to want to expand that partition 
+to fill the free space otherwise left on the disk.
+
+This will expand the system partition to fill ALL the free space, but sometime you might not want that. For instance if you have a 64 GB microSD card, or you are booting on a 240 GB solid state drive (SDD), you might only need 20 or 40 GB for the main partition. If you want **to limit the size** to which the OS volume expands, you should create another (third) partition in the drive, as a limiting point for how far the OS expands.
+
+* Reasons to not limit
+	* Flexibility: to fix the sizes with partitions, you have to know how much will be taken by each - you cannot move the space very easily afterwards
+* Reasons to limit
+	* if you know that you will overwrite the OS by rebuilding it one day, it _might_ be possible to keep a third data partition intact
+		* there is a risk, as you will eed to recreate the third partition manually with exactly the same details in the partition table
+* 
+
+NB: some versions of Raspberry Pi OS might not support this! Currently (Bullseye 2022-04-04) if you add a third partition you will need to power on once, wait for the 'cannot expand partition unless it's the last' error, then power off and restart to ignore the issue. Other dialogs popping up include Kbd Layout (or was this from reseting boot options?)
+
+
 ## Prepare install media
+
+So let's get your boot medium (usually a MicroSD card) ready with an operating system image that we:
+
+1. Download
+2. Write
+3. Resize
+4. Configure
+
 
 ### download
 
@@ -69,41 +114,9 @@ ENABLE_SSH=true
 
 Then use these [commands to write the Distro to Flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#flash-two-partitions) **EXCEPT** the last section to Power it Down. 
 
-### initial layout
-
-Raspbian images are full disk images, 
-with an MBR (Master Boot Record, aka 'msdos'),
-and a small boot partition followed by 
-a main second partition truncated to the size required. 
-Here are some example sizes. 
-
-Partition | Bullseye Lite Apr'22 | Buster Desktop Jul'19 | Notes
---- | --- | --- | ---
-Initial gap | 4.2 MB | 4.2 MB | sectors skipped before 8192
-FAT 'boot' | 256 MB | 256 MB | LBA, no bootable flag
-Main Linux | 1.6 GB | 3.3 GB |
-
-
-### expand partition
-
-Naturally you are likely to want to use the space on your microSD for programs and data, 
-so you are likely to want to expand that partition 
-to fill the free space otherwise left on the disk.
-
-This will expand the system partition to fill ALL the free space, but sometime you might not want that. For instance if you have a 64 GB microSD card, or you are booting on a 240 GB solid state drive (SDD), you might only need 20 or 40 GB for the main partition. If you want **to limit the size** to which the OS volume expands, you should create another (third) partition in the drive, as a limiting point for how far the OS expands.
-
-* Reasons to not limit
-	* Flexibility: to fix the sizes with partitions, you have to know how much will be taken by each - you cannot move the space very easily afterwards
-* Reasons to limit
-	* if you know that you will overwrite the OS by rebuilding it one day, it _might_ be possible to keep a third data partition intact
-		* there is a risk, as you will eed to recreate the third partition manually with exactly the same details in the partition table
-* 
-
-NB: currently (Bullseye 2022-04-04) if you add a third partition you will need to power on once, wait for the 'cannot expand partition unless it's the last' error, then power off and restart to ignore the issue. Other dialogs popping up include Kbd Layout (or was this from reseting boot options?)
-
 ### commands to expand
 
-If you need to limit the second partition as above, then you must create a New partition number 3 BEFORE deleting partition number 2.
+If you need to limit the second partition as above, then you must create a New partition number 3 BEFORE deleting partition number 2, but see notes and warnings above.
 
 ```
 # credit - http://elinux.org/RPi_Resize_Flash_Partitions
@@ -319,7 +332,9 @@ sudo umount /dev/${MEDIA_DEVICE}2
 sudo rmdir $MOUNT_BOOT
 sudo rmdir $MOUNT_ROOT
 
-# imaged card now ready to boot from
+echo
+echo Image is READY!
+echo Remove ${MEDIA_LABEL} from device ${MEDIA_DEVICE} and boot it as ${NEWHOSTNAME}
 
 ```
 
