@@ -411,19 +411,19 @@ BONJOUR_NAME="My MPD Player"
 ### mpd
 sudo apt install -y mpd
 sudo cp /etc/mpd{,.old}.conf
-  
+
 sudo tee /etc/mpd.conf <<EOF!
 music_directory "${FOLDER_MUSIC}"
 #music_directory "/var/lib/mpd/music" # was default
 playlist_directory "${FOLDER_PLAYLIST}"
 #playlist_directory "/var/lib/mpd/playlists" # was default
-  
+
 user "mpd" # was default
 #user "pi" # this failed as installed granted perms to user mpd
 #bind_to_address "localhost" # was default
 bind_to_address "any" # was default
 #group "audio"
-  
+
 log_file "syslog"
 #log_file "/var/log/mpd/mpd.log" # was default
 #log_level "default"
@@ -433,16 +433,16 @@ state_file "/var/lib/mpd/state" # was default
 sticker_file "/var/lib/mpd/sticker.sql" # was default
 zeroconf_enabled "yes"
 zeroconf_name "${BONJOUR_NAME}"
-  
+
 #filesystem_charset "UTF-8" # was default
 #id3v1_encoding "UTF-8" # was default
-  
+
 # snapcast help - https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#mpd
-  
+
 audio_output {
-    enabled "yes"
-    type "fifo"
-    name "${BONJOUR_NAME} MPD to Snapserver"
+    enabled "yes"
+    type "fifo"
+    name "${BONJOUR_NAME} MPD to Snapserver"
     path "/tmp/snapMPDfifo"
     format "48000:16:2"
     mixer_type "software"
@@ -474,9 +474,54 @@ snd-aloop
 EOF!
 
 
+# direct the bluealsa sound into the loopback device
+
+sudo sed -i.orig 's/--pcm=default/--pcm=plughw:0,0,0/' /etc/systemd/system/bluealsa-aplay.service
+
+
+### Now set the source(s) you want in snapserver
+
+sudo tee /etc/snapserver.conf <<EOF!
+# help - https://github.com/badaix/snapcast/blob/master/doc/player_setup.md
+# and - https://github.com/badaix/snapcast/blob/master/doc/configuration.md
+
+# Name is what will appear when choosing the stream using snapcast API
+
+[stream]
+# when you send to device 0,0,0 it will loop back on the next device 0,1,0
+# to hear a bluetooth stream appears to need a silence trigger
+source = alsa://?name=Bluetooth&device=hw:0,1,0&silence_threshold_percent=0.1
+EOF!
+
+
+### and reboot ready to Test it out
+
+sudo reboot 0
+# you need to restart so the loopback device gets card #0
+
+
+#### diagnostics
+# list the alsa devices
+aplay -l
+# list the devices connected through bluetooth
+bluealsa-aplay -l
+
+SYSTEMD_PAGER=
+service bluealsa-aplay status
+service snapserver status
+
+sudo service snapserver stop
+snapserver --logging.filter debug
+
+```
+
+
+Previous configs used or tried
+
+```sh
 ### Create and use a 'PCM.bluetooth' device
 #
-# an alternative could be to directly specify the --pcm=hw:0,0,1 in bluealsa-aplay
+# this is an alternative to using --pcm=hw:0,0,0 in bluealsa-aplay
 # https://github.com/badaix/snapcast/blob/master/doc/configuration.md#alsa
 #
 # see section needing debugging below
@@ -499,14 +544,14 @@ pcm.snd_card {
     type hw
     card 0
     device 0
-    subdevice 1
+    subdevice 0
 }
 
 ctl.snd_card {
     type hw
     card 0
     device 0
-    subdevice 1
+    subdevice 0
 }
 
 # this is the device we name in the bluesalsa-aplay command
@@ -516,66 +561,11 @@ pcm.bluetooth {
 }
 EOF!
 
-
-### Now set the source(s) you want in snapserver
-
-sudo tee /etc/snapserver.conf <<EOF!
-# help - https://github.com/badaix/snapcast/blob/master/doc/player_setup.md
-# and - https://github.com/badaix/snapcast/blob/master/doc/configuration.md
-
-# Name is what will appear when choosing the stream using snapcast API
-
-[stream]
-# when you send to device 0,0,1 it will loop back on 0,1,1
-source = alsa://?name=Bluetooth&device=hw:0,1,1&send_silence=true&idle_threshold=100
-EOF!
-
-
-### and reboot ready to Test it out
-
-sudo reboot 0
-
-
-#### diagnostics
-# list the alsa devices
-aplay -l
-# list the devices connected through bluetooth
-bluealsa-aplay -l
-
-SYSTEMD_PAGER=
-service bluealsa-aplay status
-service snapserver status
-
-sudo service snapserver stop
-snapserver --logging.filter debug
-
-
-
-
 ```
-
-
-Still needs debugging
 
 ```sh
-# this config failed with the following errors in the service status:
-# /usr/bin/bluealsa-aplay: W: Couldn't open PCM: Set HW params: Set sampling rate: Invalid argument: 44100
-# what was missing in the default asounf config? `type plug` or the `ctl.`
 
-sudo sed -i.orig 's/--pcm=default/--pcm=hw:0,0,1/' /etc/systemd/system/bluealsa-aplay.service
-
-
-```
-
-Previous configs used or tried
-
-```
-```
-
-```
-
-
-sudo tee /etc/asound.conf.OLD <<EOF!
+sudo tee /etc/asound.conf <<EOF!
 # credit https://github.com/badaix/snapcast/blob/master/doc/player_setup.md#alsa
 pcm.!default {
     type plug
@@ -614,7 +604,7 @@ sudo tee /etc/snapserver.conf <<EOF!
 # Name is what will appear when choosing the stream using snapcast API
 
 [stream]
-source = alsa://?name=Bluetooth&device=hw:0,1,1&idle_threshold=100
+source = alsa://?name=Bluetooth&device=hw:0,1,0&silence_threshold_percent=0.2
 source = pipe:///tmp/snapMPDfifo?name=MPD
 source = airplay:///shairport-sync?name=Airplay&devicename=My%20Play%20TEST%20air&port=5050
 source = spotify:///librespot?name=Spotify&username=myUserName&password=myPassWord&devicename=MyServer&bitrate=320&params=--device-type%20avr
