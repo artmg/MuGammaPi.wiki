@@ -22,6 +22,9 @@ We use the Forced Command with Authorised Keys,
 so if a key is stolen it can only be used to execute that command. 
 It simply means we need one key for reboot and another for shutdown.
 
+Although remote operations using systemctl are now possible via dbus, we are sticking to this ssh solution as it means that the command can be authorised and executed in one simple command executed from any context. 
+
+
 ### User context
 
 The instructions below assume that you are in the 
@@ -53,13 +56,14 @@ EXISTING_USER=username
 
 # You'll need to paste this into the ssh session in a minute, too
 SYSMAIN_USER=sysmain
+```
 
-
+```
 Remote_Server=${EXISTING_USER}@${KEY_ID}${DOMAIN_SUFFIX}
 Key_Opts="${KEY_OPTIONS:-"-t ed25519"}"
-ssh-keygen $Key_Opts -f ${KEY_ROOT}/${KEY_ID}_sysmain_reboot_key -N "" -C "sysmain $HOSTNAME to $KEY_ID reboot `date +%y%m%d`"
-ssh-keygen $Key_Opts -f ${KEY_ROOT}/${KEY_ID}_sysmain_poweroff_key -N "" -C "sysmain $HOSTNAME to $KEY_ID power `date +%y%m%d`"
-
+# this will overwrite any existing key
+echo "y" | ssh-keygen $Key_Opts -f ${KEY_ROOT}/${KEY_ID}_sysmain_reboot_key -N "" -C "sysmain $HOSTNAME to $KEY_ID reboot `date +%y%m%d`"
+echo "y" | ssh-keygen $Key_Opts -f ${KEY_ROOT}/${KEY_ID}_sysmain_poweroff_key -N "" -C "sysmain $HOSTNAME to $KEY_ID power `date +%y%m%d`"
 
 # set up a socket to hold open the connection for multiple commands
 SSH_SOCKET=${KEY_ROOT}/$Remote_Server
@@ -81,21 +85,26 @@ ssh -M -f -N -o ControlPath=$SSH_SOCKET -o  StrictHostKeyChecking=no -o UserKnow
 scp -o ControlPath=$SSH_SOCKET ${KEY_ROOT}/${KEY_ID}_sysmain_reboot_key.pub $Remote_Server:/tmp/
 scp -o ControlPath=$SSH_SOCKET ${KEY_ROOT}/${KEY_ID}_sysmain_poweroff_key.pub $Remote_Server:/tmp/
 ssh -o ControlPath=$SSH_SOCKET $Remote_Server
+```
 
+```
 ###########
 # Now you are on the remote server, this will be the new username
 # Remember to paste in the **same** user you used **ABOVE**
 
 SYSMAIN_USER=sysmain
+```
 
+```
 # create a non-system user without any group memberships
 sudo useradd -m $SYSMAIN_USER
 
 #### ALLOW LOGIN AND SPECIFY COMMAND
-# In a properly hardened environment we could have specific a source server too
+# In a fully hardened environment we would specify a source server too
 sudo mkdir -p /home/$SYSMAIN_USER/.ssh
-echo command=\"/bin/systemctl reboot\" "$(cat /tmp/*_sysmain_reboot_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
-echo command=\"/bin/systemctl poweroff\" "$(cat /tmp/*_sysmain_poweroff_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
+echo command=\"/bin/systemctl reboot -i\" "$(cat /tmp/*_sysmain_reboot_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
+echo command=\"/bin/systemctl poweroff -i\" "$(cat /tmp/*_sysmain_poweroff_key.pub)" | sudo tee -a /home/$SYSMAIN_USER/.ssh/authorized_keys
+# systemctl with --ignore-inhibitors (-i) to force system down even if users logged on
 
 # ensure that permissions are correct on installed public keys
 # see https://unix.stackexchange.com/a/365958
@@ -117,6 +126,8 @@ $SYSMAIN_USER ALL=NOPASSWD: /bin/systemctl
 EOF!
 
 #### ALLOW THE ACTIONS IN POLKIT
+# help - 
+https://github.com/artmg/lubuild/blob/master/help/understand/layers-on-your-desktop.md
 # credit https://askubuntu.com/a/251942
 sudo tee /etc/polkit-1/localauthority/50-local.d/allow-$SYSMAIN_USER-to-shutdown.pkla<<EOF!
 [Allow this user to manage services]
@@ -132,22 +143,26 @@ ResultAny=yes
 [Allow this user to poweroff]
 Identity=unix-user:$SYSMAIN_USER
 Action=org.freedesktop.login1.power-off
-#Action=org.freedesktop.login1.power-off-multiple-sessions
+Action=org.freedesktop.login1.power-off-multiple-sessions
 ResultAny=yes
 
 [Allow this user to reboot]
 Identity=unix-user:$SYSMAIN_USER
 Action=org.freedesktop.login1.reboot
-#Action=org.freedesktop.login1.reboot-multiple-sessions
+Action=org.freedesktop.login1.reboot-multiple-sessions
 ResultAny=yes
 EOF!
 
-
+# does PolKit need restarting?
+#sudo invoke-rc.d dbus restart
 
 ### Cleanup
 
 # Exit remote shell
 exit
+```
+
+```
 # Need to paste the next bits separately #########
 
 # exit the SSH 'Master' socket to close that
@@ -164,12 +179,6 @@ exit
 # OR the folder
 popd
 ```
-
-#### Issues
-
-If you find that this is not carrying out 
-the commands because of inhibitors, then in the 
-authorized_keys file add the systemctl `-i` (--ignore-inhibitors) option.
 
 
 ## Footnotes
