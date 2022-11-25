@@ -506,10 +506,10 @@ MOUNT_POINT=/mnt/MyMountName
 # leave blank if Ext filesystem
 MOUNT_OPTS=
 # vfat - allow all other users RO access
-# MOUNT_OPTS=,uid=pi,gid=pi,umask=0002
+# MOUNT_OPTS=,uid=$USER,gid=$USER,umask=0002
 # vfat - allow all other users RW access 
-# MOUNT_OPTS=,uid=pi,gid=pi,umask=0000
-MOUNT_USER_GRP=pi:pi
+# MOUNT_OPTS=,uid=$USER,gid=$USER,umask=0000
+MOUNT_USER_GRP=$USER:$USER
 
 # format if required
 sudo mkfs.$MEDIA_FSTYPE /dev/$MEDIA_DEVICE
