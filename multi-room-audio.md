@@ -607,7 +607,7 @@ sudo tee /etc/snapserver.conf <<EOF!
 source = alsa://?name=Bluetooth&device=hw:0,1,0&silence_threshold_percent=0.2
 source = pipe:///tmp/snapMPDfifo?name=MPD
 source = airplay:///shairport-sync?name=Airplay&devicename=My%20Play%20TEST%20air&port=5050
-source = spotify:///librespot?name=Spotify&username=myUserName&password=myPassWord&devicename=MyServer&bitrate=320&params=--device-type%20avr
+source = spotify:///librespot?name=Spotify&username=myUserName&password=myPassWord&devicename=MyServer&bitrate=320&volume=40&params=--device-type%20avr
 EOF!
 ```
 
