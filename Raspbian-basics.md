@@ -31,22 +31,25 @@ FAT 'boot' | 256 MB | 256 MB | LBA, no bootable flag
 Main Linux | 1.6 GB | 3.3 GB |
 
 
-### expand partition
+### expand main partition
 
 Naturally you are likely to want to use the space on your microSD for programs and data, 
 so you are likely to want to expand that partition 
 to fill the free space otherwise left on the disk.
+And in fact, many distributions, including Raspberry Pi OS, will perform that expansion for you automatically.
 
-This will expand the system partition to fill ALL the free space, but sometime you might not want that. For instance if you have a 64 GB microSD card, or you are booting on a 240 GB solid state drive (SDD), you might only need 20 or 40 GB for the main partition. If you want **to limit the size** to which the OS volume expands, you should create another (third) partition in the drive, as a limiting point for how far the OS expands.
+#### Alternatively use a third partition
+
+That expansion will make the main system partition fill ALL the free space, but sometimes you might not want that. For instance if you have a 64 GB microSD card, or you are booting on a 240 GB solid state drive (SDD), you might only need 20 or 40 GB for the main partition. If you want **to limit the size** to which the OS volume expands, you should create another (third) partition in the drive, as a limiting point for how far the OS expands.
 
 * Reasons to not limit
 	* Flexibility: to fix the sizes with partitions, you have to know how much will be taken by each - you cannot move the space very easily afterwards
 * Reasons to limit
 	* if you know that you will overwrite the OS by rebuilding it one day, it _might_ be possible to keep a third data partition intact
-		* there is a risk, as you will eed to recreate the third partition manually with exactly the same details in the partition table
-* 
+		* there is a risk, as you will need to recreate the third partition manually with exactly the same details in the partition table
+		* because of the risks you would be wise to back up the data on that partition before a rebuild
 
-NB: some versions of Raspberry Pi OS might not support this! Currently (Bullseye 2022-04-04) if you add a third partition you will need to power on once, wait for the 'cannot expand partition unless it's the last' error, then power off and restart to ignore the issue. Other dialogs popping up include Kbd Layout (or was this from reseting boot options?)
+For more detail on different options and pros and cons of creating an additional partition to limit expansion, see [MuGammaPi Disks # additional partition](https://github.com/artmg/MuGammaPi/wiki/Disks#additional-persistent-data-partition-after-pi-os)
 
 
 ## Prepare install media
@@ -502,6 +505,8 @@ ls -l /dev/disk/by-uuid/
 MEDIA_UUID= # copy from above
 MEDIA_FSTYPE=vfat # or ext3 or ntfs-3g
 MEDIA_DEVICE=sdxY
+# NB: Linux FHS definition is ambiguous whether persistently mounted drives in fstab belong in /mnt or /media 
+# for now we follow the 'majority' of interpretations, which seem to use /mnt 
 MOUNT_POINT=/mnt/MyMountName
 # leave blank if Ext filesystem
 MOUNT_OPTS=
@@ -510,21 +515,23 @@ MOUNT_OPTS=
 # vfat - allow all other users RW access 
 # MOUNT_OPTS=,uid=$USER,gid=$USER,umask=0000
 MOUNT_USER_GRP=$USER:$USER
+```
 
-# format if required
-sudo mkfs.$MEDIA_FSTYPE /dev/$MEDIA_DEVICE
-# see also partition naming code from section Partitions / Rename in
-# https://github.com/artmg/lubuild/blob/master/help/configure/disks.md#rename
+```
+## ONLY format if required
+#sudo mkfs.$MEDIA_FSTYPE /dev/$MEDIA_DEVICE
+## see also partition naming code from section Partitions / Rename in
+## https://github.com/artmg/lubuild/blob/master/help/configure/disks.md#rename
+```
 
-# NB: Linux FHS definition is ambiguous whether persistently mounted drives in fstab belong in /mnt or /media 
-# for now we follow the 'majority' of interpretations, which seem to use /mnt 
+```
+# Now set up the AutoMount in fstab
 sudo mkdir -p $MOUNT_POINT
 sudo chown -R $MOUNT_USER_GRP $MOUNT_POINT
 
 cat <<EOF | sudo tee --append /etc/fstab
 UUID=$MEDIA_UUID $MOUNT_POINT $MEDIA_FSTYPE auto,nofail,noatime,users,rw$MOUNT_OPTS 0 0
 EOF
-
 ```
 
 ### non-interactive first boot

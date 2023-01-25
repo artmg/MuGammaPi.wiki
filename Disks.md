@@ -1,3 +1,8 @@
+A lot of the content in this is somewhat aged or underdeveloped. See also:
+
+* [other-devices # SSDs on Pi](other-devices.md#SSDs%20on%20Pi)
+* 
+
 The persistent storage on Raspberry Pi is provided by the MicroSD slot. This is where the operating system, applications and most user data are stored. You can add additional storage devices via the USB ports.
 
 Distributions such as NOOBS are loaded on to a FAT partition, but the install will convert to another partition format (type = Unknown?)
@@ -69,17 +74,51 @@ Most distributions come as a partition image which is sized just large enough fo
 
 If you do nothing special yourself, this is what will happen by default. The distro installer's Expand Filesystem option will make the main filesystem take over all the space on the SD card.
 
-#### Create a secondary data partition ####
+#### Create an additional data partition
 
-You may optionally wish to create a separate data partition to use up some of the SD card. The advantage to this approach is that your data will remain in place if ever you repeat the _Copy Distro Image to SD card_ process, for example if you later do a fresh installation of a new upgraded version.
+You may optionally wish to create a separate, secondary partition for data, to use up some of the SD card. Well, it's actually tertiary, as you have the boot and system partitions before it. The advantage to this approach is that your data will remain in place if ever you repeat the _Copy Distro Image to SD card_ process, for example if you later do a fresh installation of a new upgraded version.
 
 Use your Disk Partition management program (e.g. **gnome-disk**) to create a new parititon to occupy the _rest_ of the SD card, from wherever you want the main filesystem to end (say half way through the SD card) all the way to the last sector.
 
 Note that _some_ distros come with multiple partitions, and therefore expect to be written to the disk (e.g. _/dev/sdc_) rather than to an individual parititon (e.g. _/dev/sdc**1**_). In these cases the upgrade procedure would make you loose your secondary data partiton and all its data. Still, as long as you have kept a copy of this data somewhere, you can always recreate the secondary data partition before re-doing the expand filesystem. 
 
-### Alternative disk configurations ###
+#### Additional persistent data partition after Pi OS
 
-<Could do with some comparative facts about USB speed vs SD speed of the Pi here>
+This section looks at various techniques to create, and maintain post re-build, a third partition. This will come after the two partitions normally transferred from an OS disk image, for the dual purposes:
+
+* limit the size of the second ext4 'Disk' partition that holds most system and home files - this is normally expanded during the build process and on a large disk can be wasteful
+* to hold data in a way that can persist the rebuild, instead of having to recopy such data manually after the rebuild. 
+
+Raspberry Pi OS images, like Raspbian before them, are disk images: a DOS/MBR boot record and partition table, pointing to two partitions containing filesystem images, all designed to be copied in one lump to a disk device (e.g. /dev/sdx rather than /dev/sdx9).  
+
+We need a technique to write the disk that will keep the data on the additional partition intact. Needless to say, any supposed 'persistence' should not be relied on for data integrity, and you should have a backup copy of any important data, in case the partition does become in any way corrupt during this process.
+
+Possible techniques:
+* use (e.g.) `fdisk` to record the details of your third partition (start, end, type), then ensure that your disk image copy technique (e.g. `dd`) writes only what is needed into the to first data blocks on the disk. This technique relies on the disk image write completing before it reaches any part of the medium that might hold the signature and data of the third partition. It is unclear whether this would be reliable on an SSD, due to the difference between the supposed physical 'disk' layout and the places in flash where the data are actually stored. 
+* mount the image as a loop and copy the filesystem images from within it
+    * maybe, instead of dd the filesystem images, also create the filesystem and rsync copy the file and folder contents with permissions
+    * perhaps refer to [image-mount](https://github.com/seamusdemora/RonR-RPi-image-utils/blob/master/image-mount) or [this Q](https://raspberrypi.stackexchange.com/q/118848) for any queries?
+* does [LVM](https://raspberrypi.stackexchange.com/a/117768) allow more flexibility with disks vs filesystems?
+* simply back up the data from your third partition, the recreate it and re-copy it once your build is complete. Although this is probably the least efficient in terms of disk writes, it is definitely simpler, more reliable, and unless this is an operation you need to carry out very frequently, it may be the most pragmatic.
+
+Further reading:
+
+* [Other Devices # boot your pi from an SSD](https://github.com/artmg/MuGammaPi/wiki/other-devices#booting-your-pi-from-an-ssd) addresses how the bootloader manages to start your Pi when you boot from SSD
+    * see also [Boot sequence in RpiDocs](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#boot-sequence)
+* [MuGammaPi Disks # Expanding the filesystem](https://github.com/artmg/MuGammaPi/wiki/disks#expanding-the-filesystem) talks about having a second data partition, but does not go as far as to address how to restore the partition pointers in a way that maintains that partition's filesystem and the data inside it.
+* [Rasbian basics # expand parition](https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics#automount) has some pertinent knowledge about the pitfalls of an additional partition to limit the expansion of the main system partition.
+
+As it happens, the first technique outlined above DOES work, providing that: 
+
+* your disk image writing technique stops as soon as the image is finished
+* you expand your partition manually rather than relying on the auto-expansion in your distro setup
+
+Some versions of Raspberry Pi OS, for example, won't support auto-expansion to a third partition limit. On Bullseye (2022-04-04), if you add a third partition you will need to power on once, wait for the 'cannot expand partition unless it's the last' error, then power off and restart to ignore the issue. Other dialogs popping up include Kbd Layout (or was this from reseting boot options?)
+
+
+## Alternative disk configurations ###
+
+_==Could== do with some comparative facts about USB speed vs SD speed of the Pi here_ - see what is in [Other Devices # SSDs on Pi](other-devices.md#SSDs%20on%20Pi)
 
 As an alternative to storing the main OS on the SD card, you can use USB-connected devices. 
 These might be USB thumb (flash) drives, USB Hard disk drives (USB HDD) or USB Solid State Drives (USB SSD).
@@ -93,7 +132,10 @@ For more info see:
 * the Pi's Boot Process explained: [https://thekandyancode.wordpress.com/2013/09/21/how-the-raspberry-pi-boots-up/]
 * automatically mounting external drives in Raspbian: [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#Automount]
 
-### Headless setup ###
+## Headless setup 
+
+==Move this OUT== e.g. to Raspbian basics?
+
 
 It may be that you can't (or don't want) to connect a screen, keyboard and mouse to your Pi when you set it up - this is known as a _headless_ configuration. You will find some useful resources explaining the process in the following links:
 

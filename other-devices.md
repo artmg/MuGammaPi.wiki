@@ -30,7 +30,9 @@ What are the stages of upgrading your hardware?
 
 ### SSDs on Pi
 
-Firt some general SSD notes
+_==Consider moving OUT== to [Disks](Disks.md)_
+
+First some general SSD notes
 
 #### External SSD drives
 
@@ -60,6 +62,12 @@ see [this article showing commands and typical outputs](https://jamesachambers.c
 
 ### Connecting SSD to Pi
 
+#### Booting your Pi from an SSD
+
+_See also (/merge with?) notes from [MuGammaPi Disks # Alternative disk configurations](Disks.md#Alternative%20disk%20configurations) on the boot sequence Pi's go through._
+
+This section looks at different scenarios for the bootloader, which is the mechanism that allows you to boot your Pi from a storage device, such as these SSDs.
+
 If you have a newer model Raspberry, like a 3B or later, 
 then all you need to do is to write your
 image to an SSD then plug it in and turn it on. 
@@ -67,7 +75,6 @@ image to an SSD then plug it in and turn it on.
 With some models you may may need to set a USB boot bit. Using the command line raspi-config choose Boot / Boot Order / USB Boot. 
 Then restart.
 
-#### Bootloader
 
 ##### Pi 4 onboard firmware 
 
@@ -80,8 +87,6 @@ so it expects a wired Ethernet connection and a directly attached (wired)
 keyboard.
 
 https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#raspberry-pi-4-boot-eeprom
-
-
 
 
 ##### Update Pi 4 onboard firmware 
