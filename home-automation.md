@@ -464,6 +464,9 @@ dtoverlay=pi3-miniuart-bt
 
 See [product page](https://elelabs.com/products/elelabs_zigbee_shield.html) for more
 
+NB: You should consider [Elelabs firmware updates](https://github.com/Elelabs/elelabs-zigbee-ezsp-utility) 
+if you have found any inconsistencies with ZigBee device communications. 
+
 #### Alternatives
 
 * Linker ZigBee gateway module
