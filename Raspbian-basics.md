@@ -77,6 +77,8 @@ raspios\_armhf\_latest | Desktop | Kiosk / basic desktop
 raspios\_lite\_armhf\_latest | Lite | Server / headless
 raspios\_oldstable\_lite\_armhf\_latest | Lite | the previous debian version
 
+To understand the extra packages between the Lite and the basic Desktop versions, compare the lists of installed `BaselinePackages` in https://github.com/artmg/MuGammaPi/
+
 If you are running a model 3 or 4 or other that you _know_ supports 64-bit, then you can change to use the **arm64** build instead of armhf (32-bit).
 
 ```

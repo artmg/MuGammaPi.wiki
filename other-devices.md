@@ -112,7 +112,7 @@ The quick and simple way to edit the config is with the `sudo -E rpi-eeprom-conf
 
 With even older models you should be able to boot mainly from your SSD, but you might need a microSD card bootloader. First create an empty FAT32 partition, then copy the bootloader file `bootcode.bin` from the SSD. Then insert both and plug in. The microSD card will start the boot and then hand off to the SSD for the rest. However you may get issues if you have multiple USB storage devices attached, as the bootloader might just try to use the first device it finds, _whether or not_ there is an OS on that volume. For help see https://www.raspberrypi.org/forums/viewtopic.php?t=225812#p1385832
 
-#### Performance
+#### Performance over USB
 
 Of course you may hit other performance limitations if you are on anything before a Pi 4. Lower spec devices, even the 3B+, use USB 2.0
 
