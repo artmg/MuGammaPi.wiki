@@ -30,6 +30,9 @@ see also:
 * [Power](https://github.com/artmg/MuGammaPi/wiki/Power)
 	* alternative ways to power independent devices
 	* how to keep your CPU cool when watching long movies
+* [Kiosk Window Manager in layers on your desktop](https://github.com/artmg/lubuild/blob/master/help/understand/layers-on-your-desktop.md#kiosk-window-manager)
+	- Details of how you can run a window manager directly on a system with no desktop environment, and links to the [Cage](https://www.hjdskes.nl/projects/cage/) Wayland kiosk compositor.
+		- see also that project's solutions for [Cage on Ubuntu on Pi](https://github.com/cage-kiosk/cage/issues/238) and [Cage using Pi touch screen](https://github.com/cage-kiosk/cage/issues/306)
 
 
 
