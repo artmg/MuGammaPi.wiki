@@ -87,22 +87,22 @@ SNAPCAST_INCLUDE_CLIENT=TRUE
 
 # download packages for Raspberry Pi architecture 
 if [[ $SNAPCAST_INCLUDE_SERVER = TRUE ]] ; then ( 
-  wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+  wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_$(dpkg --print-architecture)_$(lsb_release --codename --short).deb
 ) ; 
 fi
 if [[ $SNAPCAST_INCLUDE_CLIENT = TRUE ]] ; then ( 
-  wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+  wget https://github.com/badaix/snapcast/releases/download/v$SNAPCAST_VERSION/snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_$(dpkg --print-architecture)_$(lsb_release --codename --short).deb
 ) ; 
 fi
 
 ### Install packages and dependencies
 
 if [[ $SNAPCAST_INCLUDE_SERVER = TRUE ]] ; then ( 
-  sudo apt install -y ./snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+  sudo apt install -y ./snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_$(dpkg --print-architecture)_$(lsb_release --codename --short).deb
   #sudo dpkg -i snapserver_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
 ) ; fi
 if [[ $SNAPCAST_INCLUDE_CLIENT = TRUE ]] ; then ( 
-  sudo apt install -y ./snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
+  sudo apt install -y ./snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_$(dpkg --print-architecture)_$(lsb_release --codename --short).deb
   #sudo dpkg -i snapclient_${SNAPCAST_DEB_SUFFIX:-$SNAPCAST_VERSION}_armhf.deb
 ) ; fi
 
