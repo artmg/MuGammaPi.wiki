@@ -12,6 +12,9 @@ see also:
 
 * If your application is outgrowing the Pi hardware
     * https://github.com/artmg/MuGammaPi/wiki/other-devices#how-to-outgrow-the-pi-hardware
+* If you decide to just start installing the default operating system
+	* https://github.com/artmg/MuGammaPi/wiki/Raspbian-basics.md
+	* 
 
 
 ### Media Centres ###
@@ -79,6 +82,49 @@ Also rans include:
 The Embedded Linux project has an extensive list of distributions that have been customised or adapted for the Raspberry Pi:
 
 * http://elinux.org/RPi_Distributions
+
+#### Comparing distros 
+
+See also:
+
+* [diagnosing (Debian-like) operating systems](https://github.com/artmg/lubuild/blob/master/help/diagnose/operating-system.md)
+* [diagnosing (Debian-like) applications and packages](https://github.com/artmg/lubuild/blob/master/help/diagnose/apps-and-packages.md)
+* 
+
+##### Package availability
+
+The simple way to check the versions of a package available in repositories when you are NOT in the OS itself is to browse the repos yourself. For example:
+* Raspberry Pi OS – http://archive.raspberrypi.com/debian/pool/main/s/
+* Raspbian - http://archive.raspbian.org/raspbian/pool/main/s/
+* Debian (incl. Raspi) – http://deb.debian.org/debian/pool/main/s/
+
+If you want to check availability from _within_ an installed OS, use the command
+` apt list packagename `
+
+##### Raspberry Pi OS
+
+Raspberry Pi OS is the recommended operating system produced by the hardware vendor, so you are expecting to get the best compatibility with built-in hardware. It offers a good balance of availability, features and reliability. It also provides the best architectural support if you really want to use all capabilities of the underlying processors, such as 64-bit where supported. 
+
+These 'official' images are based off Debian. However the distribution does not include such a wide range of packages in its repositories as some others, including Raspbian before it. 
+
+There are [historical reasons](https://news.ycombinator.com/item?id=37843821) why Raspbian developed independently, and market-related reasons why Raspberry Pi OS continues to have an independent approach, but for more modern boards like the Pi3 and Pi4 the core Debian should just work (as long as you don't need device overlays or other special configs).
+
+Debian is likely a sensible choice for a solid, stable system, whereas ArchLinuxArm will give you the latest, rolling-release version of everything you want – hoping you can keep it working as you wish. 
+
+##### Raspi Debian
+
+Although not an 'official' Debian project, this is maintained by the 'Raspi team' of Debian developers and some of those involved in the original Raspbian spins. Conveniently it uses the reliable Debian infrastructure. It also adheres to sensible principles, like adding only the minimal packages required on to of Debian to get going. Most importantly, though, from a usability point of view, this will feel the most like the official OS, as that is another Debian image (albeit with additional packages installed, thought fewer in the repos)
+
+See
+* [Instructions](https://wiki.debian.org/RaspberryPiImages)
+* [Raspi Debian defaults and settings](https://raspi.debian.net/defaults-and-settings/)
+* [FAQ](https://raspi.debian.net/faq/)
+but do note that the 'daily' images are not exactly daily, and the 'tested' images have not been produced frequently, of late. For the latest support status check their [Pi4 wiki](https://wiki.debian.org/RaspberryPi4)
+
+##### ArchLinuxArm
+
+This might not feel as comfortable as installing or using Debian-like systems, but ArchLinux is rarely about comfort - see [ArchLinux install](arch-linux-install)
+
 
 ## Installing ##
 
