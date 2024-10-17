@@ -119,9 +119,15 @@ ENABLE_SSH=true
 
 Then use these [commands to write the Distro to Flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#flash-two-partitions) **EXCEPT** the last section to Power it Down. 
 
-### commands to expand
+### expand secondary partition
+
+This now uses automated expansion of partition two using fdisk.
 
 If you need to limit the second partition as above, then you must create a New partition number 3 BEFORE deleting partition number 2, but see notes and warnings above.
+
+For more information about expanding partitions, and how other tools and distros do it, see https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#raspberry-pi
+
+#### example variables required
 
 ```
 # credit - http://elinux.org/RPi_Resize_Flash_Partitions
@@ -130,11 +136,54 @@ If you need to limit the second partition as above, then you must create a New p
 MEDIA_DEVICE=sdX9
 ```
 
-```
+#### code to expand
+
+```bash
+#!/bin/bash
+
 # to manipulate partitions they should not be mounted 
 udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}1
 udisksctl unmount --block-device /dev/${MEDIA_DEVICE:0:3}2
 
+# Print the current partition table
+echo "Current partition table:"
+sudo fdisk -l "/dev/${MEDIA_DEVICE:0:3}"
+
+# Read the starting sector of the second partition
+START_SECTOR=$(sudo fdisk -l "/dev/${MEDIA_DEVICE:0:3}" | grep "^/dev/${MEDIA_DEVICE:0:3}[0-9]" | sed -n '2p' | awk '{print $2}')
+
+if [[ -n "$START_SECTOR" ]]; then
+	echo "Starting sector of second partition: $START_SECTOR"
+
+	# Use fdisk in non-interactive mode to delete and recreate the partition
+	# extra n and newline on the end to NOT remove signature
+	echo -e "d\n2\nn\np\n2\n$START_SECTOR\n\nw" | sudo fdisk "/dev/${MEDIA_DEVICE:0:3}"
+	
+	# Print the new partition table
+	echo "New partition table:"
+	sudo fdisk -l "/dev/${MEDIA_DEVICE:0:3}"
+fi
+```
+
+You should **expect** to see a red warning for
+* Partition #2 contains a ext4 signature
+and you should not be overly concerned on occasions when you see
+* Re-reading the partition table failed.: Device or resource busy
+
+
+```bash
+# do a consistency check and resize the inner volume 
+sudo e2fsck -fy /dev/${MEDIA_DEVICE:0:3}2
+sudo resize2fs /dev/${MEDIA_DEVICE:0:3}2
+
+```
+
+
+#### Old manual expansion
+
+which you should now be able to skip
+
+```bash
 # sudo parted /dev/$MEDIA_DEVICE resize 
 # help
 
@@ -156,19 +205,6 @@ sudo fdisk /dev/${MEDIA_DEVICE:0:3}
 
 ```
 
-```
-# do a consistency check and resize the inner volume 
-sudo e2fsck -fy /dev/${MEDIA_DEVICE:0:3}2
-sudo resize2fs /dev/${MEDIA_DEVICE:0:3}2
-
-```
-
-For more information about expanding partitions, 
-and how other tools and distros do it, 
-see: 
-
-* https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md#raspberry-pi
-
 
 ### Set initial configuration
 
@@ -183,6 +219,7 @@ so perhaps they could be merged at some point?
 * [write Distro to flash](https://github.com/artmg/lubuild/blob/master/help/configure/write-Distro-to-flash.md) 
 * [disks - rename](https://github.com/artmg/lubuild/blob/master/help/configure/disks.md#rename)
 
+#### example variables required
 
 ```
 #### variables for hostname, user and wireless
@@ -207,6 +244,8 @@ WIFI_COUNTRY=GB
 ENABLE_SSH=true  (or false or omitted)
 #HEADLESS=true   (or false or omitted)
 ```
+
+#### code to configure
 
 ```
 #### set hostname before initial boot
@@ -312,6 +351,7 @@ fi
 # that will still work fine. 
 
 if [[ "$HEADLESS" = true ]] ; then
+# not moved when RasbPiOS bookworm changed mount point
 sudo tee -a $MOUNT_BOOT/config.txt <<EOF!
 
 # allocate less graphics memory for headless system
@@ -433,7 +473,8 @@ sudo echo
 # help - https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README
 
 if [[ $"DISABLE_WIRELESS"=true ]] ; then
- sudo tee -a /boot/config.txt <<EOF!
+ # was directly in Boot folder before RasbPiOS bookworm 
+ sudo tee -a /boot/firmware/config.txt <<EOF!
 
 # disable the onboard wireless network
 # rfkill now default in Pi OS, but this shouldn't hurt
