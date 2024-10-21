@@ -127,10 +127,20 @@ This is inspired by a historical version of the [Rpi ready install](#Rpi%20ready
 This [previous version](https://github.com/artmg/rpi-audio-receiver/blob/master/install-bluetooth.sh) of it used
 * alsa-base
 * bluealsa
-	* which you could still [obtain from the bookworm version of Raspbian](https://www.sigmdel.ca/michel/ha/rpi/bluetooth_in_rpios_02_en.html#bluealsa3)
+	* not available in Raspberry Pi OS repositories
+	* but you could still [obtain from the bookworm version of Raspbian](https://www.sigmdel.ca/michel/ha/rpi/bluetooth_in_rpios_02_en.html#bluealsa3)
+		* as long as you remain on 32-bit OS
+	* for more on OS choices for Pis see [Mugammapi Distros # Comparing distros](https://github.com/artmg/MuGammaPi/wiki/Distros#comparing-distros)
 * python
 	* similar to the bluez sample
 * and a smattering of automatically set-up config 
+
+
+NB the script below may require a workaround with later OS versions due to security improvements:
+```sh
+curl -O http://archive.raspbian.org/raspbian/pool/main/r/raspbian-archive-keyring/raspbian-archive-keyring_20120528.2_all.deb
+sudo dpkg -i raspbian-archive-keyring_20120528.2_all.deb
+```
 
 #### Scripted install for Bluetooth open A2DP receiver
 
