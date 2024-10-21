@@ -351,8 +351,8 @@ fi
 # that will still work fine. 
 
 if [[ "$HEADLESS" = true ]] ; then
-# not moved when RasbPiOS bookworm changed mount point
-sudo tee -a $MOUNT_BOOT/config.txt <<EOF!
+# RasbPiOS bookworm moved from the /boot/ parent
+sudo tee -a $MOUNT_BOOT/firmware/config.txt <<EOF!
 
 # allocate less graphics memory for headless system
 gpu_mem=16
