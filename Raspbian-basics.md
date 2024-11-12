@@ -295,27 +295,37 @@ fi
 
 
 
-# if you also want to set up your WIFI then use
-# credit [https://github.com/artmg/MuGammaPi/wiki/Rasbian-basics#configure-Wifi-from-command-line]
+# Raspberry Pi OS since bookworm uses 
+# NetworkManager persistent profiles 
 
 if [[ $WIFI_SSID ]] ; then
-sudo tee -a $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf <<EOF!
-country=$WIFI_COUNTRY
-network={
-    ssid="$WIFI_SSID"
-    psk="$WIFI_PSK"
-}
+sudo tee -a $MOUNT_ROOT/etc/NetworkManager/system-connections/Wifi-SSID-initial-config.nmconnection <<EOF!
+[connection]
+id=Wifi-SSID-initial-config
+uuid=96f19af8-ec79-4752-89df-8694b37453c1
+type=wifi
+interface-name=wlan0
+
+[wifi]
+mode=infrastructure
+ssid=$WIFI_SSID
+
+[wifi-security]
+auth-alg=open
+key-mgmt=wpa-psk
+psk=$WIFI_PSK
+
+[ipv4]
+method=auto
+
+[ipv6]
+addr-gen-mode=default
+method=auto
+
+[proxy]
 EOF!
 
-# Recent updates to WPA components mean that the country code 
-#  a) must be specified 
-#  b) must be in CAPITALS 
-#  c) should probably be without quotes.
-# Also, recent versions of RaspiOS may require this 
-# following file to be place in /boot instead
-# to avoid rfkill from blocking wifi
-
-sudo cp $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf $MOUNT_BOOT
+# country code not set in this file
 
 fi
 
@@ -613,6 +623,11 @@ sudo sed -i "s/$OLDHOSTNAME/$NEWHOSTNAME/g" /etc/hostname
 
 ### configure Wifi from command line
 
+The new mechanism, which applies since Raspberry Pi OS Bookworm (v12) is described in [NetworkManager connection profiles in keyfile format](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/configuring_and_managing_networking/assembly_networkmanager-connection-profiles-in-keyfile-format_configuring-and-managing-networking) but which is also covered in [Debian network configuration](https://wiki.debian.org/NetworkConfiguration). Thanks to [pi forums post](https://forums.raspberrypi.com/viewtopic.php?t=360175) for this news. 
+
+(see extract from [code to configure](#code%20to%20configure) above `/etc/NetworkManager/system-connections/Wifi-SSID-initial-config.nmconnection`)
+
+#### old version
 
 ```
 sudo editor /etc/wpa_supplicant/wpa_supplicant.conf
@@ -626,6 +641,12 @@ sudo editor /etc/wpa_supplicant/wpa_supplicant.conf
 # Sometimes it will autodetect the file change, or you can restart services, 
 # ... or you can simply reboot :)
 # help - [https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md] 
+
+# OLD
+
+sudo cp $MOUNT_ROOT/etc/wpa_supplicant/wpa_supplicant.conf $MOUNT_BOOT
+
+
 ```
 
 #### Disconnecting ethernet makes wireless drop
