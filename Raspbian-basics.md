@@ -587,6 +587,11 @@ UUID=$MEDIA_UUID $MOUNT_POINT $MEDIA_FSTYPE auto,nofail,noatime,users,rw$MOUNT_O
 EOF
 ```
 
+#### read-only filesystem
+
+If you want to see techniques to reduce wear on your fragile microSD cards, consider making your Pi filesystem Read Only. See [read-only-raspberry](read-only-raspberry.md) for a variety of techniques. 
+
+
 ### non-interactive first boot
 
 All of the above are interactive commands 
