@@ -111,6 +111,9 @@ if [[ $SNAPCAST_INCLUDE_CLIENT = TRUE ]] ; then (
 #sudo apt -f install -y
 ```
 
+You may get a warning at the end, `.deb couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)`. In most cases you can ignore this, especially if the snapcast component installation was carried out. Ideas to avoid the error altogether include switching to dpkg install or downloading the .deb into the more permissive location `/tmp`. 
+
+
 An example client configuration
 
 ```
@@ -367,27 +370,48 @@ are no direct packages from the developers, but it is quite straightforward to b
 
 ```
 # use the recommended command to install the rust compiler and its package manager
-curl https://sh.rustup.rs -sSf | sh
-
-# that might take a while, and you may need to ...
-source "$HOME/.cargo/env"
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+* when prompted, press Enter for default installation type
+* that might take a while, then you continue
+```bash
+# source the environment into your current shell
+. "$HOME/.cargo/env"
 
 # install the dependencies recommended by librespot https://github.com/librespot-org/librespot
 # (so also-sys build finds 'alsa.pc' and compiles without errors)
-sudo apt install -y build-essential libasound2-dev
+sudo apt install -y build-essential libasound2-dev cmake libclang-dev
 
 # now get the librespot package and dependencies and compile them
 cargo install librespot
 
-# that command may take some time to download and compile 260 units
+# that command may take some time to download and compile over 300 individual crates
   
 # finally, place the binary you just compiled into a common system path
 sudo cp ~/.cargo/bin/librespot /usr/local/bin/
 ```
 
-There were some tribulations behind getting that neat code - all the messing around is documented in [Snacast issue #1035](https://github.com/badaix/snapcast/issues/1035). Other options were used previously, but they have now been moved below for posterity.
+There were some tribulations behind getting that neat code - all the messing around is documented in [Snacast issue #1035](https://github.com/badaix/snapcast/issues/1035). The cmake and libclang-dev requirement came from 'ring' dependency 'aws-lc-sys' and from 'bindgen'. Other options were used previously, but they have now been moved below for posterity.
 
-##### Shairport sync
+###### Spotify headless OAuth
+
+Spotify has deprecated password login, so we suggest you use the new [Headless OAuth](https://github.com/librespot-org/librespot/wiki/Options#headless-oauth) to authenticate your Spotify account.
+
+```shell
+sudo -u snapserver librespot --cache /var/lib/snapserver --enable-oauth --oauth-port 0
+```
+
+- copy the `Browse to:` url to into any browser from where you can access the Spotify account
+    - You are asked to 'Allow Spotify', so click the button to 'Continue to the app'
+- you **WILL** get a 'Connection Refused' error, which is fine :)
+    - now simply copy the entire url from your browser address bar and paste it back into the command line where prompted `Provide redirect URL`
+- wait for the authentication to show in the command line
+    - CTRL C to break
+- the credentials should now be in place with snapserver having access
+    - to check `sudo ls -la /var/lib/snapserver/`
+    - to correct if not`sudo chown -R snapserver:snapserver /var/lib/snapserver`
+
+##### Shairport sync  
 
 The [Shairport-sync project](https://github.com/mikebrady/shairport-sync) now has debian packages, making it an easy install. 
 
@@ -612,6 +636,21 @@ EOF!
 ```
 
 For more help on configuring sources see https://github.com/badaix/snapcast/blob/master/doc/player_setup.md 
+
+#### Diagnosing Snapserver issues
+```bash
+# check the status
+sudo service snapserver status
+
+# stop for tests
+sudo service snapserver stop
+
+# test until you get it working
+snapserver --logging.filter debug
+
+# now restart the service
+sudo service snapserver start
+```
 
 #### Sources no longer used
 
