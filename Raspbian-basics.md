@@ -500,7 +500,7 @@ sudo echo
 # credit - https://raspberrypi.stackexchange.com/a/108553
 # help - https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README
 
-if [[ $"DISABLE_WIRELESS"=true ]] ; then
+if [[ ${DISABLE_WIRELESS,,} = true ]] ; then
  # was directly in Boot folder before RasbPiOS bookworm 
  sudo tee -a /boot/firmware/config.txt <<EOF!
 
@@ -517,7 +517,7 @@ fi
 # help - https://github.com/artmg/lubuild/blob/master/help/configure/Networked-Services.md
 # NB: recent Raspberry Pi OS (even Lite) may already include mDNS packages
 
-if [[ $"SERVICE_DISCOVERY"=true ]] ; then
+if [[ ${SERVICE_DISCOVERY,,} = true ]] ; then
   sudo apt update
   sudo apt install -y libnss-mdns
   # credit - https://www.raspberrypi.org/forums/viewtopic.php?f=66&t=18207
