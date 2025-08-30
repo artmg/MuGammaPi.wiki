@@ -380,7 +380,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # install the dependencies recommended by librespot https://github.com/librespot-org/librespot
 # (so also-sys build finds 'alsa.pc' and compiles without errors)
-sudo apt install -y build-essential libasound2-dev cmake libclang-dev
+sudo apt install -y build-essential libasound2-dev cmake libclang-dev libssl-dev pkg-config
 
 # now get the librespot package and dependencies and compile them
 cargo install librespot
